@@ -1,0 +1,173 @@
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+
+import '../models/date_key.dart';
+import '../models/enums.dart';
+import '../style/themes.dart';
+import 'app_localizations.dart';
+
+/// Đổi các giá trị trong code thành chữ đã dịch.
+///
+/// Mọi chữ hiển thị đều lấy từ file `.arb` qua đây, nên trong code nghiệp vụ
+/// không có câu tiếng Việt hay tiếng Anh nào (BRD 8.6).
+extension Labels on AppLocalizations {
+  String level(EducationLevel v) => switch (v) {
+    EducationLevel.primary => levelPrimary,
+    EducationLevel.secondary => levelSecondary,
+    EducationLevel.highSchool => levelHighSchool,
+  };
+
+  String dayPart(DayPart v) => switch (v) {
+    DayPart.morning => partMorning,
+    DayPart.afternoon => partAfternoon,
+    DayPart.evening => partEvening,
+  };
+
+  /// Tên thứ. [weekday] theo quy ước Dart: 1 = thứ Hai ... 7 = Chủ nhật.
+  String weekday(int weekday) => switch (weekday) {
+    DateTime.monday => weekdayMon,
+    DateTime.tuesday => weekdayTue,
+    DateTime.wednesday => weekdayWed,
+    DateTime.thursday => weekdayThu,
+    DateTime.friday => weekdayFri,
+    DateTime.saturday => weekdaySat,
+    _ => weekdaySun,
+  };
+
+  /// Tên thứ viết tắt, dùng cho dải chọn ngày và bảng lịch tuần.
+  String weekdayShort(int weekday) => switch (weekday) {
+    DateTime.monday => weekdayShortMon,
+    DateTime.tuesday => weekdayShortTue,
+    DateTime.wednesday => weekdayShortWed,
+    DateTime.thursday => weekdayShortThu,
+    DateTime.friday => weekdayShortFri,
+    DateTime.saturday => weekdayShortSat,
+    _ => weekdayShortSun,
+  };
+
+  String examKind(ExamKind v) => switch (v) {
+    ExamKind.quiz => examKindQuiz,
+    ExamKind.periodic => examKindPeriodic,
+    ExamKind.midterm => examKindMidterm,
+    ExamKind.finalTerm => examKindFinal,
+    ExamKind.other => examKindOther,
+  };
+
+  String exceptionKind(ScheduleExceptionKind v) => switch (v) {
+    ScheduleExceptionKind.dayOff => exceptionKindDayOff,
+    ScheduleExceptionKind.partOff => exceptionKindPartOff,
+    ScheduleExceptionKind.lessonOff => exceptionKindLessonOff,
+    ScheduleExceptionKind.lessonChanged => exceptionKindLessonChanged,
+    ScheduleExceptionKind.makeupLesson => exceptionKindMakeup,
+  };
+
+  String weekCycleMode(WeekCycleMode v) => switch (v) {
+    WeekCycleMode.none => weekCycleNone,
+    WeekCycleMode.abWeeks => weekCycleAb,
+    WeekCycleMode.oddEven => weekCycleOddEven,
+  };
+
+  String weekPattern(WeekPattern v) => switch (v) {
+    WeekPattern.every => weekPatternEvery,
+    WeekPattern.weekA => weekPatternA,
+    WeekPattern.weekB => weekPatternB,
+  };
+
+  String recurrence(RecurrenceMode v) => switch (v) {
+    RecurrenceMode.once => eventsRepeatOnce,
+    RecurrenceMode.weekly => eventsRepeatWeekly,
+  };
+
+  /// Tên theme đã dịch. Theme lạ thì trả tên theme mặc định, để giao diện
+  /// không bao giờ hiện chuỗi rỗng (BR-20.4).
+  String themeName(String id) => switch (id) {
+    'default' => themeDefault,
+    'ocean' => themeOcean,
+    'mint' => themeMint,
+    'leaf' => themeLeaf,
+    'sunrise' => themeSunrise,
+    'blossom' => themeBlossom,
+    'grape' => themeGrape,
+    'ink' => themeInk,
+    _ => themeDefault,
+  };
+
+  String themeGroup(ThemeGroup v) => switch (v) {
+    ThemeGroup.calm => themeGroupCalm,
+    ThemeGroup.playful => themeGroupPlayful,
+    ThemeGroup.modern => themeGroupModern,
+    ThemeGroup.nature => themeGroupNature,
+  };
+
+  /// Tên môn gợi ý, theo khóa trong [SubjectCatalog].
+  ///
+  /// Chỉ dùng cho danh mục **gợi ý**. Môn do người dùng tự nhập thì giữ nguyên
+  /// chữ người dùng viết, không bao giờ dịch (BRD 2.3).
+  String suggestedSubject(String key) => switch (key) {
+    'math' => subjectMath,
+    'vietnamese' => subjectVietnamese,
+    'literature' => subjectLiterature,
+    'english' => subjectEnglish,
+    'physics' => subjectPhysics,
+    'chemistry' => subjectChemistry,
+    'biology' => subjectBiology,
+    'history' => subjectHistory,
+    'geography' => subjectGeography,
+    'civics' => subjectCivics,
+    'nature_society' => subjectNatureSociety,
+    'ethics' => subjectEthics,
+    'art' => subjectArt,
+    'music' => subjectMusic,
+    'pe' => subjectPe,
+    'it' => subjectIt,
+    'technology' => subjectTechnology,
+    'defence' => subjectDefence,
+    'experience' => subjectExperience,
+    'career' => subjectCareer,
+    _ => key,
+  };
+
+  String importMode(ImportMode v) => switch (v) {
+    ImportMode.merge => receiveModeMerge,
+    ImportMode.replace => receiveModeReplace,
+  };
+}
+
+/// Định dạng ngày, giờ theo ngôn ngữ đang dùng.
+///
+/// Dùng `intl` với mã ngôn ngữ của app, nên tiếng Việt ra "29/11", tiếng Anh ra
+/// "Nov 29" (BRD 8.6: định dạng ngày giờ theo locale).
+class Fmt {
+  Fmt(this.locale);
+
+  factory Fmt.of(BuildContext context) =>
+      Fmt(Localizations.localeOf(context).toLanguageTag());
+
+  final String locale;
+
+  /// Ngày và tháng, ví dụ 29/11 hoặc Nov 29.
+  String dayMonth(DateKey d) =>
+      DateFormat.MMMd(locale).format(d.toDateTime());
+
+  /// Ngày đầy đủ, ví dụ 29 tháng 11, 2026.
+  String fullDate(DateKey d) =>
+      DateFormat.yMMMMd(locale).format(d.toDateTime());
+
+  /// Thứ và ngày, ví dụ Thứ Bảy, 29/11.
+  String weekdayAndDate(DateKey d) =>
+      DateFormat.MMMEd(locale).format(d.toDateTime());
+
+  /// Giờ trong ngày. Tiếng Việt dùng 24 giờ, tiếng Anh dùng AM/PM.
+  String time(MinuteOfDay m) {
+    final dt = DateTime(2000, 1, 1, m.hour, m.minute);
+    return DateFormat.jm(locale).format(dt);
+  }
+
+  /// Khoảng giờ của một tiết, ví dụ 07:00 – 07:45.
+  String timeRange(MinuteOfDay from, MinuteOfDay to) =>
+      '${time(from)} – ${time(to)}';
+
+  /// Tên tháng và năm, dùng cho tiêu đề lịch.
+  String monthYear(DateKey d) =>
+      DateFormat.yMMMM(locale).format(d.toDateTime());
+}

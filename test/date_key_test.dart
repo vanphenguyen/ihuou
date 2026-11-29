@@ -1,0 +1,155 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ihuou/models/date_key.dart';
+import 'package:ihuou/models/settings.dart';
+
+void main() {
+  group('DateKey', () {
+    test('ghi và đọc lại đúng chuỗi ISO', () {
+      const d = DateKey(2026, 11, 29);
+      expect(d.iso, '2026-11-29');
+      expect(DateKey.tryParse('2026-11-29'), d);
+    });
+
+    test('số tháng và ngày luôn có hai chữ số', () {
+      expect(const DateKey(2026, 1, 5).iso, '2026-01-05');
+    });
+
+    test('bỏ qua chuỗi không hợp lệ thay vì ném lỗi', () {
+      // Dữ liệu hỏng không được làm app văng (BRD 8.3).
+      expect(DateKey.tryParse(null), isNull);
+      expect(DateKey.tryParse(''), isNull);
+      expect(DateKey.tryParse('hôm nay'), isNull);
+      expect(DateKey.tryParse('2026-11'), isNull);
+      expect(DateKey.tryParse('2026-13-01'), isNull);
+      expect(DateKey.tryParse('2026-00-01'), isNull);
+      expect(DateKey.tryParse('2026-11-32'), isNull);
+      expect(DateKey.tryParse(20261129), isNull);
+    });
+
+    test('bỏ qua ngày không tồn tại', () {
+      // DateTime tự dồn 31/02 sang tháng sau, phải chặn lại.
+      expect(DateKey.tryParse('2026-02-31'), isNull);
+      expect(DateKey.tryParse('2026-04-31'), isNull);
+      // 2024 là năm nhuận nên 29/02 có thật.
+      expect(DateKey.tryParse('2024-02-29'), const DateKey(2024, 2, 29));
+      expect(DateKey.tryParse('2026-02-29'), isNull);
+    });
+
+    test('cộng ngày đi qua ranh giới tháng và năm', () {
+      expect(const DateKey(2026, 11, 29).addDays(2), const DateKey(2026, 12, 1));
+      expect(const DateKey(2026, 12, 31).addDays(1), const DateKey(2027, 1, 1));
+      expect(const DateKey(2027, 1, 1).addDays(-1), const DateKey(2026, 12, 31));
+    });
+
+    test('đếm số ngày không bị lệch vì giờ mùa hè', () {
+      // Tính trên UTC nên khoảng cách luôn đúng.
+      expect(
+        const DateKey(2026, 3, 30).daysSince(const DateKey(2026, 3, 28)),
+        2,
+      );
+      expect(
+        const DateKey(2026, 1, 1).daysSince(const DateKey(2026, 12, 31)),
+        -364,
+      );
+    });
+
+    test('thứ trong tuần theo quy ước Dart', () {
+      // 29/11/2026 là Chủ nhật.
+      expect(const DateKey(2026, 11, 29).weekday, DateTime.sunday);
+      expect(const DateKey(2026, 11, 30).weekday, DateTime.monday);
+    });
+
+    test('đầu tuần tính theo thứ Hai', () {
+      // Chủ nhật 29/11 thuộc tuần bắt đầu từ thứ Hai 23/11.
+      expect(
+        const DateKey(2026, 11, 29).startOfWeek(),
+        const DateKey(2026, 11, 23),
+      );
+      expect(
+        const DateKey(2026, 11, 23).startOfWeek(),
+        const DateKey(2026, 11, 23),
+      );
+    });
+
+    test('đầu tuần tính theo Chủ nhật khi người dùng chọn vậy', () {
+      expect(
+        const DateKey(2026, 11, 25).startOfWeek(firstWeekday: DateTime.sunday),
+        const DateKey(2026, 11, 22),
+      );
+    });
+
+    test('isWithin tính cả hai đầu khoảng', () {
+      const from = DateKey(2026, 11, 20);
+      const to = DateKey(2026, 11, 25);
+      expect(const DateKey(2026, 11, 20).isWithin(from, to), isTrue);
+      expect(const DateKey(2026, 11, 25).isWithin(from, to), isTrue);
+      expect(const DateKey(2026, 11, 22).isWithin(from, to), isTrue);
+      expect(const DateKey(2026, 11, 19).isWithin(from, to), isFalse);
+      expect(const DateKey(2026, 11, 26).isWithin(from, to), isFalse);
+    });
+
+    test('isWithin với ngày cuối rỗng chỉ khớp đúng một ngày', () {
+      const from = DateKey(2026, 11, 20);
+      expect(const DateKey(2026, 11, 20).isWithin(from, null), isTrue);
+      expect(const DateKey(2026, 11, 21).isWithin(from, null), isFalse);
+    });
+
+    test('so sánh và sắp xếp đúng thứ tự thời gian', () {
+      final list = [
+        const DateKey(2027, 1, 1),
+        const DateKey(2026, 11, 29),
+        const DateKey(2026, 12, 5),
+      ]..sort();
+      expect(list.first, const DateKey(2026, 11, 29));
+      expect(list.last, const DateKey(2027, 1, 1));
+    });
+  });
+
+  group('MinuteOfDay', () {
+    test('đổi qua lại giữa giờ phút và số phút', () {
+      final m = MinuteOfDay.of(7, 30);
+      expect(m.minutes, 450);
+      expect(m.hour, 7);
+      expect(m.minute, 30);
+      expect(m.toString(), '07:30');
+    });
+
+    test('chỉ nhận số phút trong một ngày', () {
+      expect(MinuteOfDay.tryParse(0)?.minutes, 0);
+      expect(MinuteOfDay.tryParse(1439)?.minutes, 1439);
+      expect(MinuteOfDay.tryParse(1440), isNull);
+      expect(MinuteOfDay.tryParse(-1), isNull);
+      expect(MinuteOfDay.tryParse('07:30'), isNull);
+      expect(MinuteOfDay.tryParse(null), isNull);
+    });
+
+    test('cộng phút bị kẹp lại trong ngày', () {
+      expect(MinuteOfDay.of(23, 50).addMinutes(30).minutes, 1439);
+      expect(MinuteOfDay.of(0, 10).addMinutes(-30).minutes, 0);
+    });
+  });
+
+  group('isoWeekNumber', () {
+    test('tuần đầu năm tính theo thứ Năm đầu tiên', () {
+      // 1/1/2026 là thứ Năm, nên tuần đó là tuần 1.
+      expect(isoWeekNumber(const DateKey(2026, 1, 1)), 1);
+      expect(isoWeekNumber(const DateKey(2026, 1, 5)), 2);
+    });
+
+    test('ngày cuối năm có thể thuộc tuần 1 của năm sau', () {
+      // 31/12/2026 là thứ Năm, thuộc tuần 53 của 2026.
+      expect(isoWeekNumber(const DateKey(2026, 12, 31)), 53);
+      // 1/1/2024 là thứ Hai, tuần 1.
+      expect(isoWeekNumber(const DateKey(2024, 1, 1)), 1);
+    });
+
+    test('mọi ngày trong cùng một tuần cho cùng số tuần', () {
+      // Tuần 23-29/11/2026.
+      final numbers = {
+        for (var i = 0; i < 7; i++)
+          isoWeekNumber(const DateKey(2026, 11, 23).addDays(i)),
+      };
+      expect(numbers.length, 1);
+    });
+  });
+}
