@@ -19,7 +19,7 @@ iHuou là một người bạn đồng hành học tập gần gũi, giúp học
 Giao diện phải đạt đồng thời các mục tiêu:
 
 1. **Đáng yêu nhưng không trẻ con hóa toàn bộ sản phẩm:** mascot hươu là điểm nhận diện thân thiện; giao diện vẫn đủ hiện đại, chỉn chu để học sinh THCS, THPT và phụ huynh sử dụng.
-2. **Cá nhân hóa thực chất:** 8 theme hiện có phải có cá tính thị giác rõ ràng, không phải chỉ thay màu nền.
+2. **Cá nhân hóa thực chất:** MVP phát hành với 3 theme có cá tính thị giác rõ ràng; kiến trúc phải sẵn sàng bổ sung theme trong các bản cập nhật mà không phải viết lại giao diện.
 3. **Dễ nhìn, dễ thao tác:** lịch hôm nay, tiết tiếp theo, bài tập sắp đến hạn và lịch kiểm tra phải được nhận biết nhanh.
 4. **Nhất quán:** mọi theme dùng chung cấu trúc điều hướng, quy tắc tương tác và phân cấp thông tin.
 5. **Đúng nghiệp vụ:** thiết kế không được làm thay đổi dữ liệu, quy tắc lịch, quyền riêng tư hoặc phạm vi tính năng trong BRD.
@@ -104,11 +104,11 @@ Một người dùng bất kỳ được chọn bất kỳ theme nào. Không t�
 
 ---
 
-## 4. Hệ thống 8 theme
+## 4. Hệ thống theme và lộ trình phát hành
 
 ### 4.1. Nguyên tắc
 
-BRD xác định theme là hệ thống cá nhân hóa đầy đủ, không chỉ đổi màu. Mỗi theme phải có:
+Theme là hệ thống cá nhân hóa đầy đủ, không chỉ đổi màu. Mỗi theme (bao gồm theme MVP và theme bổ sung về sau) phải có:
 
 - Bảng màu riêng: primary, secondary, background, surface, text, border, success, warning, error.
 - Typography và cấp độ chữ phù hợp.
@@ -119,20 +119,26 @@ BRD xác định theme là hệ thống cá nhân hóa đầy đủ, không ch�
 - Trạng thái pressed, selected, disabled, loading, empty và error.
 - Độ tương phản và khả năng đọc đạt yêu cầu.
 
-### 4.2. Bộ theme đề xuất
+### 4.2. Bộ theme theo từng giai đoạn
 
-Đây là định hướng thiết kế cho 8 theme. Nếu code hiện tại đã có ID/tên theme, AI phải kiểm kê và mapping theme cũ sang 8 hướng này; không xóa theme hoặc làm mất lựa chọn đã lưu nếu chưa được chủ sản phẩm chấp thuận.
+**Phạm vi MVP — chỉ triển khai 3 theme:**
 
-| # | Theme | Persona gợi ý | Định hướng hình ảnh |
+1. **Little Forest (mặc định):** khu rừng sáng, xanh lá non, kem, vàng nắng; hươu con và lá cây. Đây là diện mạo nhận diện mặc định của iHuou.
+2. **Sweet Bloom:** hồng phấn, lavender, kem; hoa nhỏ và sticker tinh tế, mềm mại, dễ thương.
+3. **Brave Explorer:** navy, xanh cobalt, cam hoặc vàng; cảm giác khám phá, năng động, huy hiệu/bản đồ và mascot đeo ba lô.
+
+**Định hướng tương lai — không triển khai trong MVP:**
+
+| # | Theme | Giai đoạn | Định hướng hình ảnh |
 |---|---|---|---|
-| 1 | Little Forest | Tiểu học, người thích sự vui tươi | Khu rừng sáng, xanh lá non, kem, vàng nắng; hươu con và lá cây |
-| 2 | Sweet Bloom | Người thích cute/pastel | Hồng phấn, lavender, kem; hoa nhỏ, nơ/sticker tinh tế, mascot đáng yêu |
-| 3 | Brave Explorer | Người thích năng động, thể thao/khám phá | Navy, xanh cobalt, cam hoặc vàng; huy hiệu, bản đồ, hành trình, mascot đeo ba lô |
-| 4 | Teen Minimal | THCS/THPT, người thích tối giản | Trắng/ghi, xanh hoặc tím nhấn; typography rõ, ít họa tiết, card gọn |
-| 5 | Midnight Focus | Người thích dark mode/gaming | Nền xanh đen/tím than, điểm nhấn neon tiết chế; tương phản cao, không cyberpunk rối mắt |
-| 6 | Parent Calm | Phụ huynh | Xanh sage, be, trắng ngà; bố cục chững chạc, sạch, ưu tiên dữ liệu |
-| 7 | Elegant Study | Người thích thanh lịch | Navy, ivory, champagne hoặc plum; đường nét tinh tế, khoảng trắng rộng |
-| 8 | Nature Classic | Người thích tự nhiên, trung tính | Xanh rừng, nâu gỗ, kem; texture giấy/thiên nhiên rất nhẹ |
+| 1 | Little Forest | MVP | Khu rừng sáng, xanh lá non, kem, vàng nắng; hươu con và lá cây |
+| 2 | Sweet Bloom | MVP | Hồng phấn, lavender, kem; hoa nhỏ, nơ/sticker tinh tế, mascot đáng yêu |
+| 3 | Brave Explorer | MVP | Navy, xanh cobalt, cam hoặc vàng; huy hiệu, bản đồ, hành trình, mascot đeo ba lô |
+| 4 | Teen Minimal | Tương lai | Trắng/ghi, xanh hoặc tím nhấn; typography rõ, ít họa tiết, card gọn |
+| 5 | Midnight Focus | Tương lai | Nền xanh đen/tím than, điểm nhấn neon tiết chế; tương phản cao, không cyberpunk rối mắt |
+| 6 | Parent Calm | Tương lai | Xanh sage, be, trắng ngà; bố cục chững chạc, sạch, ưu tiên dữ liệu |
+| 7 | Elegant Study | Tương lai | Navy, ivory, champagne hoặc plum; đường nét tinh tế, khoảng trắng rộng |
+| 8 | Nature Classic | Tương lai | Xanh rừng, nâu gỗ, kem; texture giấy/thiên nhiên rất nhẹ |
 
 **Lưu ý:** tên theme có thể được bản địa hóa khi hiển thị. Không dùng nhãn như “theme dành riêng cho bé trai/bé gái” để giới hạn quyền chọn. Có thể dùng mô tả “phong cách năng động”, “phong cách dễ thương” thay cho định kiến giới.
 
@@ -145,10 +151,10 @@ Màn hình chọn theme phải có:
 - Preview thực tế gồm ít nhất: header trang chủ, một card thời khóa biểu, một card bài tập và một thành phần điều hướng.
 - Trạng thái theme đang áp dụng.
 - Nút áp dụng rõ ràng; có thể xem thử trước khi xác nhận.
-- Lưu lựa chọn theo từng hồ sơ học sinh như BRD yêu cầu.
+- Lưu lựa chọn theo từng hồ sơ học sinh như yêu cầu nghiệp vụ đã được xác minh.
 - Không làm thay đổi dữ liệu hoặc nội dung nghiệp vụ khi đổi theme.
 
-Không chấp nhận 8 ô preview chỉ khác nhau ở màu nền trong khi card, icon, typography và minh họa giống hệt nhau.
+Trong MVP, không chấp nhận 3 ô preview chỉ khác nhau ở màu nền trong khi card, icon, typography và minh họa giống hệt nhau. Khi bổ sung theme, áp dụng cùng tiêu chuẩn này.
 
 ---
 
@@ -349,7 +355,7 @@ Nội dung và hành vi các trạng thái phải tuân thủ BRD; không tự t
 ## 12. Accessibility và chất lượng thị giác
 
 - Vùng chạm đủ lớn, khoảng cách giữa các hành động tránh bấm nhầm.
-- Tương phản chữ và nền tốt ở cả 8 theme.
+- Tương phản chữ và nền tốt ở cả 3 theme MVP; theme mới phải đạt cùng tiêu chuẩn trước khi phát hành.
 - Không truyền đạt trạng thái chỉ bằng màu.
 - Có semantic/accessibility label cho icon button và control.
 - Hỗ trợ Dynamic Type/cỡ chữ hệ thống trong giới hạn layout.
@@ -382,9 +388,9 @@ Nếu phát hiện BRD, code hiện tại và tài liệu này mâu thuẫn, hã
 
 ### Giai đoạn A — Audit hiện trạng
 
-1. Đọc toàn bộ `docs/BRD/BRD.md`, tài liệu UI/UX này và các tài liệu liên quan.
+1. Đọc tài liệu BRD tại đúng đường dẫn đã được xác minh, tài liệu UI/UX này và các tài liệu liên quan; nếu đường dẫn BRD trong tài liệu không tồn tại, tìm đúng file và báo lại, không tự giả định nội dung.
 2. Kiểm tra source code, route/navigation, toàn bộ màn hình, component, theme, asset và localization.
-3. Liệt kê 8 theme hiện tại: ID, tên, token, asset và nơi đang được sử dụng.
+3. Kiểm kê theme hiện tại: ID, tên, token, asset và nơi đang được sử dụng; phân loại 3 theme MVP và các theme ngoài phạm vi MVP. Không xóa dữ liệu/lựa chọn theme cũ nếu chưa được chủ sản phẩm chấp thuận.
 4. Liệt kê các màn hình hiện có và chức năng tương ứng; đánh dấu màn hình chưa có hoặc đang lỗi.
 5. Xác định mascot/logo hiện tại và các asset cần thay.
 6. Lập bảng đối chiếu chức năng hiện tại với BRD để bảo đảm không mất tính năng.
@@ -395,7 +401,7 @@ Nếu phát hiện BRD, code hiện tại và tài liệu này mâu thuẫn, hã
 
 1. Đề xuất design system và token chung.
 2. Đề xuất tạo hình mascot, app icon và bộ biểu cảm.
-3. Đề xuất 8 theme với palette, typography, icon/illustration, card/button/navigation và preview riêng.
+3. Đề xuất chi tiết 3 theme MVP với palette, typography, icon/illustration, card/button/navigation và preview riêng; ghi nhận 5 theme tương lai ở mức định hướng, không tạo asset hoặc triển khai chúng trong MVP.
 4. Thiết kế user flow và screen inventory cho các chức năng hiện có.
 5. Thiết kế riêng Home, timetable, task, exam, profile switcher và theme gallery.
 6. Có phương án responsive iPhone/iPad và song ngữ Việt/Anh.
@@ -409,9 +415,8 @@ Tạo prototype hoặc mockup tối thiểu cho:
 - Home — Little Forest.
 - Home — Sweet Bloom.
 - Home — Brave Explorer.
-- Home — Parent Calm.
-- Timetable — một theme sáng và một theme tối.
-- Theme gallery — preview 8 theme.
+- Timetable — áp dụng cho 3 theme MVP.
+- Theme gallery — preview 3 theme MVP; có thể ghi chú trong tài liệu roadmap về các theme tương lai nhưng không hiển thị lựa chọn chưa được triển khai.
 - Một layout iPad cho timetable.
 
 Không được lấy một màn hình rồi chỉ đổi màu để giả lập 8 theme. Chờ chủ sản phẩm duyệt hướng thiết kế trước khi áp dụng toàn bộ.
@@ -431,7 +436,8 @@ Không được lấy một màn hình rồi chỉ đổi màu để giả lập
 Kiểm tra tối thiểu:
 
 - Tất cả chức năng cũ vẫn hoạt động.
-- Đủ 8 theme, mỗi theme có cá tính riêng và preview đúng.
+- Đủ 3 theme MVP, mỗi theme có cá tính riêng và preview đúng.
+- Kiến trúc cho phép bổ sung theme mới bằng cách thêm token/asset/đăng ký theme; không cần sửa logic nghiệp vụ hoặc viết lại từng màn hình.
 - Mascot luôn là hươu con hiền lành, dễ thương, nhất quán.
 - Không có màn hình trống, chữ tràn, nút bị che hoặc trạng thái không rõ.
 - iPhone và iPad đều có layout phù hợp.
@@ -451,7 +457,8 @@ Chỉ xem việc thiết kế lại hoàn tất khi:
 
 - [ ] Mascot/logo đúng hình tượng hươu con dễ thương, thân thiện; không còn tạo hình quái vật.
 - [ ] Có bộ asset mascot nhất quán và app icon rõ ở kích thước nhỏ.
-- [ ] 8 theme khác biệt thực sự về phong cách, không chỉ đổi màu.
+- [ ] MVP có đúng 3 theme khác biệt thực sự về phong cách, không chỉ đổi màu.
+- [ ] Kiến trúc theme có thể mở rộng để bổ sung theme sau này mà không phải viết lại màn hình hoặc nghiệp vụ.
 - [ ] Người dùng được tự do chọn bất kỳ theme nào.
 - [ ] Theme preference được lưu đúng theo hồ sơ.
 - [ ] Home ưu tiên thông tin học tập, mascot không lấn át nội dung.
@@ -469,6 +476,6 @@ Chỉ xem việc thiết kế lại hoàn tất khi:
 
 Hãy coi tài liệu này là **baseline thiết kế bắt buộc**, BRD là **baseline nghiệp vụ** và source code hiện tại là **cơ sở để bảo toàn chức năng**.
 
-Ưu tiên số một là sửa đúng nhận diện iHuou: một chú hươu con đáng yêu, hiền lành và dễ nhận ra. Ưu tiên số hai là tạo ra hệ thống 8 theme có cá tính rõ ràng để học sinh nhiều độ tuổi và phụ huynh đều tìm được phong cách mình thích. Ưu tiên số ba là làm cho các tác vụ học tập hằng ngày dễ nhìn, dễ hiểu và nhanh thao tác.
+Ưu tiên số một là sửa đúng nhận diện iHuou: một chú hươu con đáng yêu, hiền lành và dễ nhận ra. Ưu tiên số hai là hoàn thiện 3 theme MVP có cá tính rõ ràng (Little Forest, Sweet Bloom, Brave Explorer), đồng thời xây kiến trúc mở rộng để bổ sung các theme khác trong bản cập nhật tương lai. Ưu tiên số ba là làm cho các tác vụ học tập hằng ngày dễ nhìn, dễ hiểu và nhanh thao tác.
 
 **Không tự ý code lại toàn bộ app, không thay đổi nghiệp vụ và không triển khai đại trà trước khi có audit và mockup được duyệt.**
