@@ -1,0 +1,10 @@
+/* Chữ hiển thị trên widget, bản tiếng Việt.
+   Widget là target riêng nên không đọc được file .arb của Flutter. */
+
+"widget.next" = "Tiết tiếp theo";
+"widget.today" = "Hôm nay";
+"widget.tomorrow" = "Mai";
+"widget.noLesson" = "Không có tiết";
+"widget.dayOff" = "Được nghỉ";
+"widget.openApp" = "Mở app iHuou để xem lịch học";
+"widget.description" = "Xem nhanh lịch học hôm nay.";

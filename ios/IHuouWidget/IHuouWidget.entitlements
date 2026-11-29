@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Widget và app phải dùng chung App Group này, nếu không widget không
+	     đọc được dữ liệu lịch. Phải khớp WidgetBridge.appGroupId trong Dart. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.phenv.ihuou</string>
+	</array>
+</dict>
+</plist>

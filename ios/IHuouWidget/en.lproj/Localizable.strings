@@ -1,0 +1,10 @@
+/* Widget strings, English.
+   The widget is a separate target, so it cannot read Flutter .arb files. */
+
+"widget.next" = "Next lesson";
+"widget.today" = "Today";
+"widget.tomorrow" = "Tomorrow";
+"widget.noLesson" = "No lessons";
+"widget.dayOff" = "Day off";
+"widget.openApp" = "Open iHuou to see your timetable";
+"widget.description" = "See today's lessons at a glance.";
