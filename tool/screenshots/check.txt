@@ -1,0 +1,26 @@
+OK  ipad-en-1-today.png            mau= 1699 chitiet= 43% 
+OK  ipad-en-2-timetable.png        mau= 3052 chitiet= 30% 
+OK  ipad-en-3-homework.png         mau= 1583 chitiet= 34% 
+OK  ipad-en-4-exams.png            mau=  804 chitiet= 23% 
+OK  ipad-en-5-supplies.png         mau= 1599 chitiet= 33% 
+OK  ipad-en-6-themes.png           mau=  535 chitiet= 15% 
+OK  ipad-vi-1-today.png            mau= 1781 chitiet= 44% 
+OK  ipad-vi-2-timetable.png        mau= 3021 chitiet= 30% 
+OK  ipad-vi-3-homework.png         mau= 1701 chitiet= 37% 
+OK  ipad-vi-4-exams.png            mau=  820 chitiet= 23% 
+OK  ipad-vi-5-supplies.png         mau= 1734 chitiet= 34% 
+OK  ipad-vi-6-themes.png           mau=  567 chitiet= 17% 
+OK  iphone-en-1-today.png          mau= 2404 chitiet= 40% 
+OK  iphone-en-2-timetable.png      mau= 4891 chitiet= 38% 
+OK  iphone-en-3-homework.png       mau= 2575 chitiet= 44% 
+OK  iphone-en-4-exams.png          mau= 1341 chitiet= 39% 
+OK  iphone-en-5-supplies.png       mau= 2462 chitiet= 37% 
+OK  iphone-en-6-themes.png         mau=  958 chitiet= 24% 
+OK  iphone-vi-1-today.png          mau= 2540 chitiet= 42% 
+OK  iphone-vi-2-timetable.png      mau= 4807 chitiet= 41% 
+OK  iphone-vi-3-homework.png       mau= 2704 chitiet= 46% 
+OK  iphone-vi-4-exams.png          mau= 1342 chitiet= 41% 
+OK  iphone-vi-5-supplies.png       mau= 2684 chitiet= 38% 
+OK  iphone-vi-6-themes.png         mau= 1003 chitiet= 27% 
+
+Tong 24 anh, loi 0.
