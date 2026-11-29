@@ -1,0 +1,123 @@
+# Codemagic thay cho máy Mac: nó build bản iPhone/iPad và tải lên App Store
+# Connect (mục TestFlight). Chạy bằng tay trong Codemagic:
+# Start new build > chọn nhánh main > chọn workflow.
+# Thiết lập một lần ở phía Apple và Codemagic: xem docs/APP_STORE.md.
+#
+# Không workflow nào có mục `triggering:`, nghĩa là không có build nào tự chạy
+# khi đẩy code. Mọi build đều do bạn bấm.
+workflows:
+  # Build thử, không cần tài khoản Apple: chỉ kiểm tra bản iOS biên dịch được.
+  # Kết quả không cài được lên máy thật.
+  ios-check:
+    name: iOS - Build thử (không cần Apple)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: 3.50.0
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Check and test
+        script: flutter analyze && flutter test
+      - name: Build the app without signing
+        script: flutter build ios --release --no-codesign
+    artifacts:
+      - /tmp/xcodebuild_logs/*.log
+
+  # Build cho máy ảo iPhone (không cần tài khoản Apple), để xem thử ngay trên
+  # trình duyệt bằng nút Quick Launch của Codemagic. Bản máy ảo là bản debug.
+  # Lưu ý: widget ngoài màn hình chính chỉ xem được trên máy thật hoặc trong
+  # Simulator trên máy Mac, không xem được qua Quick Launch.
+  ios-simulator:
+    name: iOS - Bản cho máy ảo iPhone (xem thử)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: 3.50.0
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Build for the simulator
+        script: flutter build ios --simulator --debug
+      - name: Show where the app was built
+        script: find build/ios -maxdepth 3 -name "*.app" -print || true
+    artifacts:
+      # Khai báo là file .app trơn: Codemagic chỉ hiện nút Quick Launch
+      # (xem thử app) bên cạnh artifact dạng .app hoặc .apk.
+      - build/ios/iphonesimulator/*.app
+
+  # CHỈ ĐỂ KIỂM TRA, KHÔNG PHẢI BẢN PHÁT HÀNH.
+  # Giai đoạn này app chỉ phát hành trên App Store; Android không phải đích
+  # phát hành. Workflow này chỉ để biết code còn build được trên Android hay
+  # không. File APK ký bằng khóa debug nên không dùng cho Google Play.
+  android-apk:
+    name: Android - APK chỉ để kiểm tra (không phát hành)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: 3.50.0
+      java: 17
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Check and test
+        script: flutter analyze && flutter test
+      - name: Build the APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+
+  # Bản phát hành App Store. Ký thật và tự tải lên App Store Connect.
+  ios-release:
+    name: iOS - App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # Tên của khóa API App Store Connect đã tạo trong Codemagic.
+      # Phải đặt tên đúng là `codemagic`, xem docs/APP_STORE.md mục 3.
+      app_store_connect: codemagic
+    environment:
+      flutter: 3.50.0
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.phenv.ihuou
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Check and test
+        script: flutter analyze && flutter test
+      - name: Apply code signing
+        # Lấy profile của app chính com.phenv.ihuou đã nạp vào Codemagic và
+        # gắn vào project Xcode. Bản IPA đầu chưa có target widget; chỉ thêm
+        # profile com.phenv.ihuou.widget sau khi đã làm IOS_WIDGET.md trên Mac.
+        # Bước này cũng tự sinh file /Users/builder/export_options.plist mà
+        # bước build dưới đây dùng.
+        script: xcode-project use-profiles
+      - name: Build the app
+        script: |
+          # Số build là ngày giờ UTC (YYMMDDHHMM), nên luôn tăng dù build ở
+          # tài khoản Codemagic nào hay máy nào.
+          BUILD_NUMBER_NOW=$(date -u +%y%m%d%H%M)
+          echo "Build number: $BUILD_NUMBER_NOW"
+          # Giữ đúng lệnh `flutter build ipa` chuẩn: lệnh này đóng gói cả
+          # widget extension cùng app chính. Không thêm cờ loại trừ target.
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER_NOW" \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_drive.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Chỉ tải bản build lên; nó xuất hiện ở mục TestFlight của App Store
+        # Connect. Việc gửi duyệt App Store làm bằng tay trên web của Apple.
+        submit_to_testflight: false
+        submit_to_app_store: false

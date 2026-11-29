@@ -1,0 +1,91 @@
+name: ihuou
+description: "iHuou - thời khóa biểu và kế hoạch học tập cho học sinh phổ thông."
+publish_to: 'none'
+
+# x.y.z+build. Số build chỉ dùng cho Android; bản iOS lấy số build theo ngày giờ UTC
+# lúc build (xem codemagic.yaml), nên số build luôn tăng.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Từ Flutter 3.50, bộ widget Material tách thành gói riêng và
+  # `package:flutter/material.dart` bị đánh dấu deprecated. Phải dùng gói này,
+  # nếu không `flutter analyze` báo lỗi và CI không qua.
+  material_ui: ^1.11.1
+
+  # Định dạng ngày, giờ và số theo ngôn ngữ (BRD 8.6).
+  intl: any
+
+  # Lưu dữ liệu trên máy. Không máy chủ, không tài khoản (BRD DEC-03, DEC-04).
+  shared_preferences: ^2.5.6
+
+  # Vẽ mã QR để chia sẻ ngoại tuyến (BR-11). Thuần Dart, không có mã native.
+  qr_flutter: ^4.1.0
+
+  # Xuất PDF thời khóa biểu để xem và in (BR-12). Thuần Dart.
+  pdf: ^3.11.1
+
+  # Chỗ lưu file tạm khi xuất ảnh/PDF và khi sao lưu (BR-12, BR-19).
+  path_provider: ^2.1.5
+
+  # Mở bảng Chia sẻ của iOS để gửi file đi (BR-11, BR-12, BR-19).
+  share_plus: ^10.1.4
+
+  # Chọn file khi nhập dữ liệu hoặc khôi phục sao lưu (BR-09, BR-19).
+  file_picker: ^8.1.7
+
+  # Nhắc tiết học, bài tập, kiểm tra (BR-07). Chỉ nhắc trên máy.
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.0
+
+  # Widget ngoài màn hình chính của iPhone (BR-08).
+  home_widget: ^0.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/subjects/
+
+  fonts:
+    # Nunito: chữ bo tròn, thân thiện với học sinh, có đủ dấu tiếng Việt.
+    # Giấy phép OFL, bản gốc trong assets/fonts/OFL.txt.
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-400.ttf
+        - asset: assets/fonts/Nunito-600.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-700.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-800.ttf
+          weight: 800
+        - asset: assets/fonts/Nunito-900.ttf
+          weight: 900
+
+# Biểu tượng app. Sửa ảnh trong assets/icon/ rồi chạy: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/icon/icon.png
+  ios: true
+  remove_alpha_ios: true
+  android: true
+  adaptive_icon_background: "#146B5C"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
+  web:
+    generate: true
+    image_path: assets/icon/icon.png
+    background_color: "#146B5C"
+    theme_color: "#146B5C"
