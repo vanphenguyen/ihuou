@@ -10,6 +10,7 @@ import '../models/lesson.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Nhận thời khóa biểu từ chuỗi mã hoặc từ file (BR-09).
 ///
@@ -150,6 +151,13 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
               onPressed: _busy || _code.text.trim().isEmpty
                   ? null
                   : () => _decode(_code.text),
+              // Lúc chưa có mã: chữ phụ của theme trên nền thẻ, vẫn đọc được,
+              // không trông như nút hỏng (L-18).
+              style: FilledButton.styleFrom(
+                disabledBackgroundColor: t.card,
+                disabledForegroundColor: t.secondaryLabel,
+                side: BorderSide(color: t.separator),
+              ),
               icon: const Icon(Icons.search_outlined),
               label: Text(l10n.receivePreviewTitle),
             ),
@@ -172,9 +180,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                     padding: const EdgeInsets.only(right: Insets.md),
                     child: Icon(
                       Icons.error_outline,
-                      color: t.isDark
-                          ? AppleColors.redDark
-                          : AppleColors.redLight,
+                      color: t.danger,
                     ),
                   ),
                   Expanded(
@@ -267,7 +273,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.receiveTitle)),
+      appBar: ContentAppBar(title: Text(l10n.receiveTitle)),
       body: GlassBackdrop(child: _constrain(context, body)),
     );
   }

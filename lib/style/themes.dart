@@ -1,12 +1,50 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'mascot.dart';
 import 'tokens.dart';
+
+export 'mascot.dart' show MascotArt, MascotPose;
 
 /// Nhóm gợi ý theme (BR-20.2).
 ///
 /// Chỉ để giúp tìm theme cho dễ. **Không** giới hạn theme theo độ tuổi hay giới
 /// tính: người dùng chọn theme nào cũng được (BRD 20.2).
 enum ThemeGroup { playful, calm, modern, nature }
+
+/// Bảng màu của một chế độ (sáng hoặc tối) trong một theme.
+///
+/// Mọi cặp chữ/nền đã đo bằng `tool/mockup/palette_check.py`: chữ >= 4,5:1,
+/// màu chính và icon >= 3:1. Sửa màu ở đây thì sửa cả file đó rồi chạy lại.
+@immutable
+class ThemePalette {
+  const ThemePalette({
+    required this.bg,
+    required this.surface,
+    required this.text,
+    required this.text2,
+    required this.primary,
+    required this.onPrimary,
+    required this.accent,
+    required this.onAccent,
+    required this.line,
+    required this.deco,
+  });
+
+  final Color bg;
+  final Color surface;
+  final Color text;
+  final Color text2;
+  final Color primary;
+  final Color onPrimary;
+
+  /// Nền nhấn nhẹ (tiết đang học, thẻ kiểm tra) và chữ đặt trên nó.
+  final Color accent;
+  final Color onAccent;
+  final Color line;
+
+  /// Màu trang trí, không dùng cho chữ.
+  final Color deco;
+}
 
 /// Mô tả một theme: phần dữ liệu, không phải code.
 ///
@@ -18,11 +56,8 @@ class ThemeSpec {
     required this.id,
     required this.version,
     required this.group,
-    required this.accentLight,
-    required this.accentDark,
-    this.onAccent = Colors.white,
-    this.sigma = Blur.regular,
-    this.saturation = 1.6,
+    required this.light,
+    required this.dark,
   });
 
   /// Mã định danh lưu vào hồ sơ. **Không đổi** sau khi đã phát hành, vì hồ sơ
@@ -31,34 +66,47 @@ class ThemeSpec {
   final int version;
   final ThemeGroup group;
 
-  final Color accentLight;
-  final Color accentDark;
-  final Color onAccent;
-  final double sigma;
-  final double saturation;
+  final ThemePalette light;
+  final ThemePalette dark;
+
+  Color get accentLight => light.primary;
+  Color get accentDark => dark.primary;
+
+  /// Thư mục ảnh linh vật của theme (xem [MascotArt.setByTheme]).
+  String get mascotSet => MascotArt.setFor(id);
 
   /// Tính bộ giá trị giao diện cho một chế độ sáng/tối.
-  GlassTokens tokens({required bool dark}) => GlassTokens(
-    themeId: id,
-    themeVersion: version,
-    accent: dark ? accentDark : accentLight,
-    onAccent: onAccent,
-    background: dark ? AppleColors.groupedBgDark : AppleColors.groupedBgLight,
-    card: dark ? AppleColors.cardDark : AppleColors.cardLight,
-    label: dark ? AppleColors.labelDark : AppleColors.labelLight,
-    secondaryLabel: dark
-        ? AppleColors.secondaryLabelDark
-        : AppleColors.secondaryLabelLight,
-    tertiaryLabel: dark
-        ? AppleColors.tertiaryLabelDark
-        : AppleColors.tertiaryLabelLight,
-    separator: dark ? AppleColors.separatorDark : AppleColors.separatorLight,
-    glassTint: dark ? const Color(0x6B1C1C1E) : const Color(0x9EFFFFFF),
-    glassBorder: dark ? const Color(0x38FFFFFF) : const Color(0x8CFFFFFF),
-    glassSigma: sigma,
-    saturation: saturation,
-    isDark: dark,
-  );
+  ///
+  /// Không còn kính mờ: [GlassTokens.glassSigma] luôn bằng 0 và lớp "kính"
+  /// chỉ là nền đặc [ThemePalette.surface]. Máy cũ của học sinh không phải
+  /// làm mờ nền nữa.
+  GlassTokens tokens({required bool dark}) {
+    final p = dark ? this.dark : light;
+    return GlassTokens(
+      themeId: id,
+      themeVersion: version,
+      accent: p.primary,
+      onAccent: p.onPrimary,
+      background: p.bg,
+      card: p.surface,
+      label: p.text,
+      secondaryLabel: p.text2,
+      // Chữ "mờ" vẫn phải đọc được, nên dùng đúng màu chữ phụ (>= 4,5:1).
+      tertiaryLabel: p.text2,
+      separator: p.line,
+      glassTint: p.surface,
+      glassBorder: p.line,
+      glassSigma: 0,
+      saturation: 1,
+      isDark: dark,
+      highlight: p.accent,
+      onHighlight: p.onAccent,
+      deco: p.deco,
+      warning: dark ? const Color(0xFFFF9466) : const Color(0xFFC2410C),
+      danger: dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E),
+      mascotSet: mascotSet,
+    );
+  }
 }
 
 /// Danh sách theme có trong app.
@@ -70,70 +118,122 @@ abstract final class ThemeCatalog {
   /// tại (BR-20.4: luôn phải có theme dự phòng).
   static const String defaultId = 'default';
 
+  static const String bloomId = 'bloom';
+  static const String explorerId = 'explorer';
+
+  /// Ba theme, mỗi theme có bản sáng và bản tối. Tên không theo giới tính.
   static const List<ThemeSpec> all = [
     ThemeSpec(
-      id: defaultId,
-      version: 1,
-      group: ThemeGroup.calm,
-      accentLight: AppleColors.tealLight,
-      accentDark: AppleColors.tealDark,
-    ),
-    ThemeSpec(
-      id: 'ocean',
-      version: 1,
-      group: ThemeGroup.calm,
-      accentLight: AppleColors.blueLight,
-      accentDark: AppleColors.blueDark,
-    ),
-    ThemeSpec(
-      id: 'mint',
-      version: 1,
+      id: defaultId, // Little Forest
+      version: 2,
       group: ThemeGroup.nature,
-      accentLight: AppleColors.mintLight,
-      accentDark: AppleColors.mintDark,
+      light: ThemePalette(
+        bg: Color(0xFFF4F9EF),
+        surface: Color(0xFFFFFFFF),
+        text: Color(0xFF1F2A1C),
+        text2: Color(0xFF4D5B48),
+        primary: Color(0xFF2E7D32),
+        onPrimary: Color(0xFFFFFFFF),
+        accent: Color(0xFFFFF4D6),
+        onAccent: Color(0xFF7A4E00),
+        line: Color(0xFFDCE8D3),
+        deco: Color(0xFFCFE8B5),
+      ),
+      dark: ThemePalette(
+        bg: Color(0xFF101A12),
+        surface: Color(0xFF1A271C),
+        text: Color(0xFFEEF5EA),
+        text2: Color(0xFFB4C4AE),
+        primary: Color(0xFF7FD48A),
+        onPrimary: Color(0xFF0C2410),
+        accent: Color(0xFF3A3214),
+        onAccent: Color(0xFFFFD27A),
+        line: Color(0xFF2A3A2C),
+        deco: Color(0xFF2F4A2A),
+      ),
     ),
     ThemeSpec(
-      id: 'leaf',
-      version: 1,
-      group: ThemeGroup.nature,
-      accentLight: AppleColors.greenLight,
-      accentDark: AppleColors.greenDark,
-    ),
-    ThemeSpec(
-      id: 'sunrise',
+      id: bloomId, // Sweet Bloom
       version: 1,
       group: ThemeGroup.playful,
-      accentLight: AppleColors.orangeLight,
-      accentDark: AppleColors.orangeDark,
+      light: ThemePalette(
+        bg: Color(0xFFFFF6F8),
+        surface: Color(0xFFFFFFFF),
+        text: Color(0xFF3A2230),
+        text2: Color(0xFF6E5160),
+        primary: Color(0xFFC2185B),
+        onPrimary: Color(0xFFFFFFFF),
+        accent: Color(0xFFFCE4EC),
+        onAccent: Color(0xFF8E1446),
+        line: Color(0xFFF0DCE4),
+        deco: Color(0xFFF8BBD0),
+      ),
+      dark: ThemePalette(
+        bg: Color(0xFF1E1418),
+        surface: Color(0xFF2A1C22),
+        text: Color(0xFFFCEFF3),
+        text2: Color(0xFFD2B7C1),
+        primary: Color(0xFFF48FB1),
+        onPrimary: Color(0xFF3A0E1F),
+        accent: Color(0xFF4A2A36),
+        onAccent: Color(0xFFFFD1E0),
+        line: Color(0xFF3D2A32),
+        deco: Color(0xFF6A3A4C),
+      ),
     ),
     ThemeSpec(
-      id: 'blossom',
-      version: 1,
-      group: ThemeGroup.playful,
-      accentLight: AppleColors.pinkLight,
-      accentDark: AppleColors.pinkDark,
-    ),
-    ThemeSpec(
-      id: 'grape',
-      version: 1,
-      group: ThemeGroup.playful,
-      accentLight: AppleColors.purpleLight,
-      accentDark: AppleColors.purpleDark,
-    ),
-    ThemeSpec(
-      id: 'ink',
+      id: explorerId, // Brave Explorer
       version: 1,
       group: ThemeGroup.modern,
-      accentLight: AppleColors.indigoLight,
-      accentDark: AppleColors.indigoDark,
+      light: ThemePalette(
+        bg: Color(0xFFF3F6FC),
+        surface: Color(0xFFFFFFFF),
+        text: Color(0xFF14203A),
+        text2: Color(0xFF4A5874),
+        primary: Color(0xFF1D4ED8),
+        onPrimary: Color(0xFFFFFFFF),
+        accent: Color(0xFFFFF1D6),
+        onAccent: Color(0xFF8A4B00),
+        line: Color(0xFFDCE3F0),
+        deco: Color(0xFFFFD58A),
+      ),
+      dark: ThemePalette(
+        bg: Color(0xFF0E1526),
+        surface: Color(0xFF18223A),
+        text: Color(0xFFEEF2FA),
+        text2: Color(0xFFAEB9D0),
+        primary: Color(0xFF7FA6FF),
+        onPrimary: Color(0xFF0B1A3D),
+        accent: Color(0xFF3A2E12),
+        onAccent: Color(0xFFFFC861),
+        line: Color(0xFF26324F),
+        deco: Color(0xFF5A4718),
+      ),
     ),
   ];
 
-  /// Tìm theme theo mã. Mã lạ hoặc rỗng thì trả về theme mặc định, để app
-  /// không bao giờ lỗi vì theme không hợp lệ (BR-20.4).
+  /// Mã theme cũ (bản có 8 theme màu) đổi sang theme mới gần giống nhất.
+  /// Hồ sơ cũ vẫn lưu mã cũ; chỉ đổi lúc hiển thị, không sửa dữ liệu.
+  static const Map<String, String> legacyIds = {
+    'blossom': bloomId,
+    'ink': explorerId,
+    'ocean': explorerId,
+    'mint': defaultId,
+    'leaf': defaultId,
+    'sunrise': defaultId,
+    'grape': defaultId,
+  };
+
+  /// Mã theme thật sẽ dùng cho [id] (đã đổi mã cũ, mã lạ về mặc định).
+  static String resolveId(String? id) => byId(id).id;
+
+  /// Tìm theme theo mã. Mã cũ được đổi theo [legacyIds]; mã lạ hoặc rỗng thì
+  /// trả về theme mặc định, để app không bao giờ lỗi vì theme không hợp lệ
+  /// (BR-20.4).
   static ThemeSpec byId(String? id) {
+    final key = legacyIds[id] ?? id;
     for (final t in all) {
-      if (t.id == id) return t;
+      if (t.id == key) return t;
     }
     return all.first;
   }
@@ -156,6 +256,9 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
         primary: t.accent,
         onPrimary: t.onAccent,
         surface: t.background,
+        // Chữ lỗi (errorText của ô nhập) phải >= 4,5:1 trên mọi theme (L-03).
+        error: t.danger,
+        onError: dark ? const Color(0xFF3B0A06) : const Color(0xFFFFFFFF),
       );
 
   return ThemeData(
@@ -250,6 +353,62 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
         horizontal: Insets.md,
         vertical: Insets.md,
       ),
+      errorStyle: TextStyle(
+        fontFamily: 'Nunito',
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: t.danger,
+      ),
+      errorMaxLines: 3,
+    ),
+    // Thanh thẻ dưới: nền đặc, chữ 13pt, không có lớp mờ.
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: t.card,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: t.accent.withValues(alpha: 0.14),
+      elevation: 0,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(
+          size: 28,
+          color: s.contains(WidgetState.selected) ? t.accent : t.secondaryLabel,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: s.contains(WidgetState.selected) ? t.accent : t.secondaryLabel,
+        ),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: t.card,
+      indicatorColor: t.accent.withValues(alpha: 0.14),
+      selectedIconTheme: IconThemeData(color: t.accent, size: 28),
+      unselectedIconTheme: IconThemeData(color: t.secondaryLabel, size: 28),
+      selectedLabelTextStyle: TextStyle(
+        fontFamily: 'Nunito',
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+        color: t.accent,
+      ),
+      unselectedLabelTextStyle: TextStyle(
+        fontFamily: 'Nunito',
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: t.secondaryLabel,
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: t.label,
+      contentTextStyle: TextStyle(
+        fontFamily: 'Nunito',
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: t.background,
+      ),
     ),
     listTileTheme: ListTileThemeData(
       iconColor: t.secondaryLabel,
@@ -310,8 +469,9 @@ TextTheme _textTheme(Color label, Color secondary) {
     // Footnote 13/18.
     bodySmall: s(13, 18, FontWeight.w400, color: secondary),
     labelLarge: s(15, 20, FontWeight.w700),
-    // Caption 1 12/16, Caption 2 11/13.
-    labelMedium: s(12, 16, FontWeight.w600, color: secondary),
-    labelSmall: s(11, 13, FontWeight.w600, color: secondary),
+    // Chữ phụ nhỏ nhất của app là 13pt (Footnote). Không dùng Caption 11–12pt:
+    // học sinh đọc trên máy cũ, chữ 11pt quá nhỏ (báo cáo A-13).
+    labelMedium: s(13, 18, FontWeight.w700, color: secondary),
+    labelSmall: s(13, 18, FontWeight.w600, color: secondary),
   );
 }

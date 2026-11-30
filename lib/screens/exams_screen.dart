@@ -11,6 +11,22 @@ import '../models/tasks.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
+
+/// Mở biểu mẫu thêm hoặc sửa lịch kiểm tra (dùng chung cho thẻ Việc cần làm).
+Future<void> showExamForm(
+  BuildContext context,
+  AppController controller, {
+  Exam? initial,
+}) {
+  final l10n = AppLocalizations.of(context);
+  return showFormSheet<void>(
+    context,
+    title: initial == null ? l10n.examsAdd : l10n.examsEdit,
+    builder: (_) => _ExamForm(controller: controller, initial: initial),
+  );
+}
 
 /// Màn hình Kiểm tra (BR-06).
 ///
@@ -39,15 +55,19 @@ class ExamsScreen extends StatelessWidget {
         final profile = controller.activeProfile;
 
         return Scaffold(
-          appBar: AppBar(
+          appBar: ContentAppBar(
             title: Text(l10n.examsTitle),
             actions: profile == null
                 ? null
                 : [
-                    IconButton(
-                      tooltip: l10n.examsAdd,
-                      onPressed: () => _openForm(context),
-                      icon: const Icon(Icons.add),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: RoundButton(
+                        icon: Icons.add,
+                        tooltip: l10n.examsAdd,
+                        onPressed: () => _openForm(context),
+                        filled: true,
+                      ),
                     ),
                   ],
           ),
@@ -158,7 +178,7 @@ class _ExamTile extends StatelessWidget {
     final room = exam.room;
     final scope = exam.scope;
     final remind = exam.remindDaysBefore;
-    final orange = t.isDark ? AppleColors.orangeDark : AppleColors.orangeLight;
+    final orange = t.warning;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.sm),
@@ -280,7 +300,9 @@ class _ExamFormState extends State<_ExamForm> {
   DateKey? _date;
   MinuteOfDay? _start;
   int? _remind;
-  String? _error;
+  /// Lỗi của từng chỗ, hiện ngay dưới chỗ đó (không gom về cuối bảng).
+  String? _subjectError;
+  String? _dateError;
 
   /// Các mức nhắc trước hay dùng. Null nghĩa là theo cài đặt chung.
   static const List<int?> _remindChoices = [null, 0, 1, 2, 3, 7];
@@ -310,7 +332,7 @@ class _ExamFormState extends State<_ExamForm> {
     if (picked == null || !mounted) return;
     setState(() {
       _date = picked;
-      _error = null;
+      _dateError = null;
     });
   }
 
@@ -322,15 +344,13 @@ class _ExamFormState extends State<_ExamForm> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    if (_subjectId.isEmpty) {
-      setState(() => _error = l10n.validationPickSubject);
-      return;
-    }
     final date = _date;
-    if (date == null) {
-      setState(() => _error = l10n.validationPickDate);
-      return;
-    }
+    // Báo mọi chỗ thiếu cùng lúc.
+    setState(() {
+      _subjectError = _subjectId.isEmpty ? l10n.validationPickSubject : null;
+      _dateError = date == null ? l10n.validationPickDate : null;
+    });
+    if (_subjectId.isEmpty || date == null) return;
     final room = _room.text.trim();
     final scope = _scope.text.trim();
     final old = widget.initial;
@@ -408,9 +428,10 @@ class _ExamFormState extends State<_ExamForm> {
           },
           onPick: (id) => setState(() {
             _subjectId = id;
-            _error = null;
+            _subjectError = null;
           }),
         ),
+        if (_subjectError != null) _ErrorText(_subjectError!),
         _ChoiceWrap<ExamKind>(
           label: l10n.examsKind,
           options: ExamKind.values,
@@ -423,6 +444,7 @@ class _ExamFormState extends State<_ExamForm> {
           value: date == null ? l10n.valueNotSet : fmt.fullDate(date),
           onTap: _pickDay,
         ),
+        if (_dateError != null) _ErrorText(_dateError!),
         _PickerRow(
           label: l10n.examsTime,
           value: start == null ? l10n.valueNotSet : fmt.time(start),
@@ -445,7 +467,6 @@ class _ExamFormState extends State<_ExamForm> {
               : l10n.remindersDaysBefore(v),
           onPick: (v) => setState(() => _remind = v),
         ),
-        if (_error != null) _ErrorText(_error!),
         Padding(
           padding: const EdgeInsets.only(top: Insets.sm),
           child: Row(
@@ -472,9 +493,7 @@ class _ExamFormState extends State<_ExamForm> {
             child: TextButton(
               onPressed: _delete,
               style: TextButton.styleFrom(
-                foregroundColor: context.glass.isDark
-                    ? AppleColors.redDark
-                    : AppleColors.redLight,
+                foregroundColor: context.glass.danger,
               ),
               child: Text(l10n.actionDelete),
             ),
@@ -722,7 +741,7 @@ class _ErrorText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
-    final red = t.isDark ? AppleColors.redDark : AppleColors.redLight;
+    final red = t.danger;
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.sm, left: 2),
       child: Row(

@@ -10,6 +10,8 @@ import '../models/tasks.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
 
 /// Màn hình Sách vở cần mang (BR-18).
 ///
@@ -61,8 +63,8 @@ class _SuppliesScreenState extends State<SuppliesScreen> {
         final profile = widget.controller.activeProfile;
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.suppliesTitle),
+          appBar: ContentAppBar(
+            title: Text(l10n.suppliesTitle, maxLines: 2, softWrap: true),
             actions: profile == null
                 ? null
                 : [
@@ -71,10 +73,14 @@ class _SuppliesScreenState extends State<SuppliesScreen> {
                       onPressed: _suggest,
                       icon: const Icon(Icons.auto_awesome),
                     ),
-                    IconButton(
-                      tooltip: l10n.suppliesAdd,
-                      onPressed: _openForm,
-                      icon: const Icon(Icons.add),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: RoundButton(
+                        icon: Icons.add,
+                        tooltip: l10n.suppliesAdd,
+                        onPressed: _openForm,
+                        filled: true,
+                      ),
                     ),
                   ],
           ),
@@ -623,6 +629,10 @@ class _SupplyFormState extends State<_SupplyForm> {
           controller: _name,
           label: l10n.suppliesName,
           hint: l10n.suppliesNameHint,
+          error: _error,
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
         ),
         AppField(controller: _quantity, label: l10n.suppliesQuantity),
         _ChoiceWrap<String?>(
@@ -647,7 +657,7 @@ class _SupplyFormState extends State<_SupplyForm> {
           labelOf: (v) => v == null ? l10n.suppliesEveryDay : l10n.weekdayShort(v),
           onPick: (v) => setState(() => _weekday = v),
         ),
-        if (_error != null) _ErrorText(_error!),
+
         Padding(
           padding: const EdgeInsets.only(top: Insets.sm),
           child: Row(
@@ -674,9 +684,7 @@ class _SupplyFormState extends State<_SupplyForm> {
             child: TextButton(
               onPressed: _delete,
               style: TextButton.styleFrom(
-                foregroundColor: context.glass.isDark
-                    ? AppleColors.redDark
-                    : AppleColors.redLight,
+                foregroundColor: context.glass.danger,
               ),
               child: Text(l10n.actionDelete),
             ),
@@ -812,37 +820,6 @@ class _ChoiceWrap<T> extends StatelessWidget {
                 ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Lời nhắc khi biểu mẫu còn thiếu thông tin.
-class _ErrorText extends StatelessWidget {
-  const _ErrorText(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.glass;
-    final red = t.isDark ? AppleColors.redDark : AppleColors.redLight;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.sm, left: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.error_outline, size: 16, color: red),
-          const SizedBox(width: Insets.xs),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: red),
-            ),
-          ),
         ],
       ),
     );

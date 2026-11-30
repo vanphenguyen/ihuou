@@ -12,6 +12,7 @@ import '../services/store.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Sao lưu và khôi phục toàn bộ dữ liệu app (BR-19).
 ///
@@ -53,14 +54,18 @@ class _BackupScreenState extends State<BackupScreen> {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/ihuou-backup-${DateKey.today().iso}.json');
       await file.writeAsString(json);
-      await Share.shareXFiles(
+      final result = await Share.shareXFiles(
         [XFile(file.path)],
         subject: l10n.backupTitle,
         sharePositionOrigin: origin,
       );
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.backupExportDone)),
-      );
+      // Người dùng bấm hủy bảng chia sẻ thì file chưa được lưu đi đâu, nên
+      // không được báo "đã tạo file" (A-24).
+      if (result.status == ShareResultStatus.success) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.backupExportDone)),
+        );
+      }
     } catch (_) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.errorSomethingWrong)),
@@ -152,13 +157,16 @@ class _BackupScreenState extends State<BackupScreen> {
               subtitle: l10n.backupWarning,
               leading: Icon(
                 Icons.lock_outline,
-                color: t.isDark ? AppleColors.orangeDark : AppleColors.orangeLight,
+                // Cam của theme (>= 3:1 trên thẻ), không dùng cam Apple (L-02).
+                color: t.warning,
               ),
             ),
             AppRow(
               title: l10n.shareTitle,
               subtitle: l10n.sharePrivacyNote,
-              leading: Icon(Icons.qr_code_2_outlined, color: t.accent),
+              // Dòng giải thích, không phải nút: dùng icon thông tin, không
+              // dùng icon QR (app chưa có QR).
+              leading: Icon(Icons.info_outline, color: t.accent),
             ),
           ],
         ),
@@ -210,9 +218,7 @@ class _BackupScreenState extends State<BackupScreen> {
                     padding: const EdgeInsets.only(right: Insets.md),
                     child: Icon(
                       Icons.error_outline,
-                      color: t.isDark
-                          ? AppleColors.redDark
-                          : AppleColors.redLight,
+                      color: t.danger,
                     ),
                   ),
                   Expanded(
@@ -280,7 +286,7 @@ class _BackupScreenState extends State<BackupScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.backupTitle)),
+      appBar: ContentAppBar(title: Text(l10n.backupTitle)),
       body: GlassBackdrop(child: _constrain(context, body)),
     );
   }

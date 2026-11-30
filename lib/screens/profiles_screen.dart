@@ -6,6 +6,8 @@ import '../l10n/labels.dart';
 import '../models/profile.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
 
 /// Quản lý hồ sơ học sinh (BR-01).
 ///
@@ -44,18 +46,15 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
 
   Future<void> _editProfile(StudentProfile profile) async {
     final l10n = AppLocalizations.of(context);
-    // Chỉ sửa được hồ sơ đang mở: controller chỉ có hàm sửa hồ sơ hiện hành.
-    if (_c.activeProfile?.id != profile.id) {
-      await _c.switchProfile(profile.id);
-    }
-    if (!mounted) return;
+    // Sửa hồ sơ nào thì chỉ sửa hồ sơ đó; hồ sơ đang mở giữ nguyên (A-10).
     final result = await showFormSheet<_ProfileDraft>(
       context,
       title: l10n.actionEdit,
       builder: (_) => _ProfileForm(initial: profile),
     );
     if (result == null) return;
-    await _c.updateActiveProfile(
+    await _c.updateProfile(
+      profile.id,
       displayName: result.name,
       grade: result.grade,
       className: result.className,
@@ -91,13 +90,17 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: ContentAppBar(
         title: Text(l10n.profileTitle),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: l10n.profileNew,
-            onPressed: _addProfile,
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: RoundButton(
+              icon: Icons.add,
+              tooltip: l10n.profileNew,
+              onPressed: _addProfile,
+              filled: true,
+            ),
           ),
         ],
       ),
@@ -151,9 +154,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                           IconButton(
                             icon: const Icon(Icons.delete_outline),
                             tooltip: l10n.actionDelete,
-                            color: t.isDark
-                                ? AppleColors.redDark
-                                : AppleColors.redLight,
+                            color: t.danger,
                             onPressed: () => _deleteProfile(p),
                           ),
                         ],
@@ -292,17 +293,11 @@ class _ProfileFormState extends State<_ProfileForm> {
           label: l10n.profileName,
           hint: l10n.profileNameHint,
           help: _nameMissing ? null : l10n.profileNameHelp,
+          error: _nameMissing ? l10n.profileEmptyName : null,
+          onChanged: (_) {
+            if (_nameMissing) setState(() => _nameMissing = false);
+          },
         ),
-        if (_nameMissing)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Insets.md, left: 2),
-            child: Text(
-              l10n.profileEmptyName,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: t.isDark ? AppleColors.redDark : AppleColors.redLight,
-              ),
-            ),
-          ),
 
         Padding(
           padding: const EdgeInsets.only(bottom: Insets.xs, left: 2),

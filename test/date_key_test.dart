@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ihuou/models/date_key.dart';
+import 'package:ihuou/models/period_slot.dart';
 import 'package:ihuou/models/settings.dart';
 
 void main() {
@@ -150,6 +151,43 @@ void main() {
           isoWeekNumber(const DateKey(2026, 11, 23).addDays(i)),
       };
       expect(numbers.length, 1);
+    });
+  });
+
+  group('SchoolYear.weekNumberOn', () {
+    // Khai giảng thứ Bảy 5/9/2026; tuần đó là tuần 1.
+    final year = SchoolYear(
+      id: 'y',
+      name: '2026-2027',
+      start: const DateKey(2026, 9, 5),
+      end: const DateKey(2027, 5, 31),
+    );
+
+    test('tuần chứa ngày khai giảng là tuần 1', () {
+      expect(year.weekNumberOn(const DateKey(2026, 9, 5)), 1);
+      expect(year.weekNumberOn(const DateKey(2026, 9, 6)), 1);
+    });
+
+    test('thứ Hai kế tiếp sang tuần 2, 23/11/2026 là tuần 13', () {
+      expect(year.weekNumberOn(const DateKey(2026, 9, 7)), 2);
+      // Thứ Hai tuần 1 là 31/8; 31/8 → 23/11 là 84 ngày = 12 tuần.
+      expect(year.weekNumberOn(const DateKey(2026, 11, 23)), 13);
+    });
+
+    test('ngày ngoài năm học trả null', () {
+      expect(year.weekNumberOn(const DateKey(2026, 9, 4)), isNull);
+      expect(year.weekNumberOn(const DateKey(2027, 6, 1)), isNull);
+    });
+
+    test('tôn trọng ngày đầu tuần là Chủ nhật', () {
+      // Tuần bắt đầu Chủ nhật: 30/8–5/9 là tuần 1, Chủ nhật 6/9 sang tuần 2.
+      expect(
+        year.weekNumberOn(
+          const DateKey(2026, 9, 6),
+          firstWeekday: DateTime.sunday,
+        ),
+        2,
+      );
     });
   });
 }

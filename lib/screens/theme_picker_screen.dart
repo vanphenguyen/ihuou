@@ -3,14 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import '../style/mascot.dart';
 import '../style/themes.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
 
 /// Chọn giao diện (BR-20).
 ///
-/// Danh sách lấy thẳng từ [ThemeCatalog.all], nên thêm theme mới vào danh mục
-/// là màn hình này tự có thêm lựa chọn, không phải sửa gì ở đây (BR-20.4).
+/// Chỉ có ba theme trong [ThemeCatalog.all]. Mỗi theme hiện một ô xem trước
+/// thật: linh vật của theme và màu nền, thẻ, nút của chính theme đó, ở cả bản
+/// sáng và bản tối. Theme lưu theo từng hồ sơ.
 class ThemePickerScreen extends StatefulWidget {
   const ThemePickerScreen({super.key, required this.controller});
 
@@ -24,12 +28,11 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
   Future<void> _apply(String id) async {
     final l10n = AppLocalizations.of(context);
     await widget.controller.setTheme(id);
-    // Áp dụng ngay rồi báo, để người dùng thấy kết quả thật thay vì phải đoán
-    // (BR-20.1).
+    // Áp dụng ngay rồi báo, để người dùng thấy kết quả thật (BR-20.1).
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.themeApplied)),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.themeApplied)));
   }
 
   @override
@@ -37,60 +40,43 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsThemePick)),
+      appBar: ContentAppBar(title: Text(l10n.settingsThemePick)),
       body: ListenableBuilder(
         listenable: widget.controller,
         builder: (context, _) {
           final t = context.glass;
           final profile = widget.controller.activeProfile;
           if (profile == null) {
-            return EmptyState(
-              title: l10n.emptyNoData,
-              icon: Icons.palette_outlined,
-            );
+            return EmptyState(title: l10n.emptyNoData);
           }
+          // Mã cũ (ocean, blossom...) đã được đổi sang theme mới khi hiển thị.
+          final currentId = ThemeCatalog.resolveId(profile.settings.themeId);
 
-          final currentId = profile.settings.themeId;
-
-          final body = ListView(
-            padding: const EdgeInsets.all(Insets.screen),
-            children: [
-              for (final group in ThemeGroup.values)
-                if (ThemeCatalog.inGroup(group).isNotEmpty) ...[
-                  SectionHeader(l10n.themeGroup(group)),
-                  RowGroup(
-                    children: [
-                      for (final spec in ThemeCatalog.inGroup(group))
-                        AppRow(
-                          title: l10n.themeName(spec.id),
-                          leading: _ThemeSwatch(spec: spec, dark: t.isDark),
-                          trailing: spec.id == currentId
-                              ? Icon(Icons.check, color: t.accent)
-                              : null,
-                          onTap: () => _apply(spec.id),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: Insets.lg),
-                ],
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
-                child: Text(
-                  l10n.themeSavedPerProfile,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
-                ),
-              ),
-              const SizedBox(height: Insets.xl),
-            ],
-          );
-
-          if (MediaQuery.of(context).size.width <= 700) return body;
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 700),
-              child: body,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, Insets.xl),
+                children: [
+                  for (final spec in ThemeCatalog.all)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Insets.md),
+                      child: _ThemeCard(
+                        spec: spec,
+                        name: l10n.themeName(spec.id),
+                        selected: spec.id == currentId,
+                        onTap: () => _apply(spec.id),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      l10n.themeSavedPerProfile,
+                      style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -99,49 +85,79 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
   }
 }
 
-/// Ô xem trước một theme: nền thẻ, màu nhấn và màu chữ của chính theme đó.
-///
-/// Không có chữ bên trong nên đặt kích thước cố định được; người dùng cần thấy
-/// màu trước khi đổi (BR-20.1).
-class _ThemeSwatch extends StatelessWidget {
-  const _ThemeSwatch({required this.spec, required this.dark});
+/// Thẻ một theme: tên, nhãn "Đang dùng", và hai ô xem trước sáng/tối.
+class _ThemeCard extends StatelessWidget {
+  const _ThemeCard({
+    required this.spec,
+    required this.name,
+    required this.selected,
+    required this.onTap,
+  });
 
   final ThemeSpec spec;
-  final bool dark;
+  final String name;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final p = spec.tokens(dark: dark);
-    return SizedBox(
-      width: Insets.minTouch,
-      height: 32,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: p.card,
-          shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(Radii.chip),
-            side: BorderSide(color: p.separator, width: 0.5),
+    final l10n = AppLocalizations.of(context);
+    final t = context.glass;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: name,
+      child: Material(
+        color: t.card,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(Radii.card),
+          side: BorderSide(
+            color: selected ? t.accent : t.separator,
+            width: selected ? 2.5 : 1,
           ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.xs),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              ColorDot(p.accent, size: 12),
-              const SizedBox(width: Insets.xs),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    _Bar(color: p.label, widthFactor: 1),
-                    const SizedBox(height: 3),
-                    _Bar(color: p.secondaryLabel, widthFactor: 0.6),
+                    Expanded(
+                      child: Text(
+                        name,
+                        style: uiText(19, FontWeight.w800, t.label),
+                      ),
+                    ),
+                    if (selected)
+                      TagChip(l10n.themeInUse, bg: t.accent, fg: t.onAccent),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: Insets.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Preview(
+                        palette: spec.light,
+                        mascotSet: spec.mascotSet,
+                        label: l10n.themeLight,
+                      ),
+                    ),
+                    const SizedBox(width: Insets.md),
+                    Expanded(
+                      child: _Preview(
+                        palette: spec.dark,
+                        mascotSet: spec.mascotSet,
+                        label: l10n.themeDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -149,20 +165,186 @@ class _ThemeSwatch extends StatelessWidget {
   }
 }
 
-/// Vạch giả làm chữ trong ô xem trước.
-class _Bar extends StatelessWidget {
-  const _Bar({required this.color, required this.widthFactor});
+/// Ô xem trước nhỏ vẽ bằng đúng màu của theme: nền, thẻ, chữ, nút chính và
+/// linh vật vẫy tay. Chữ trong ô cũng dùng cặp màu đã kiểm tương phản.
+class _Preview extends StatelessWidget {
+  const _Preview({
+    required this.palette,
+    required this.mascotSet,
+    required this.label,
+  });
 
-  final Color color;
-  final double widthFactor;
+  final ThemePalette palette;
+  final String mascotSet;
+  final String label;
 
   @override
-  Widget build(BuildContext context) => FractionallySizedBox(
-    alignment: Alignment.centerLeft,
-    widthFactor: widthFactor,
-    child: DecoratedBox(
-      decoration: ShapeDecoration(color: color, shape: const StadiumBorder()),
-      child: const SizedBox(height: 3, width: double.infinity),
+  Widget build(BuildContext context) {
+    final p = palette;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: p.bg,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: p.line),
+        ),
+      ),
+      // Trang chủ thu nhỏ (hướng dẫn mục 4.3): đầu trang có linh vật, thẻ
+      // thời khóa biểu 2 tiết, thẻ bài tập, thanh 4 thẻ. Chỉ để nhìn, không
+      // có chữ ngoài nhãn Sáng/Tối (L-13).
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: p.accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Mascot(MascotPose.face, size: 22, set: mascotSet),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: uiText(15, FontWeight.w800, p.text),
+                  ),
+                ),
+                Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: p.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.add, size: 14, color: p.onPrimary),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            _card(
+              p,
+              trailing: Mascot(MascotPose.wave, size: 34, set: mascotSet),
+              children: [
+                _lesson(p, const Color(0xFF0088FF), Icons.calculate_outlined),
+                const SizedBox(height: 4),
+                _lesson(p, const Color(0xFFFF383C), Icons.menu_book_outlined),
+              ],
+            ),
+            const SizedBox(height: 5),
+            _card(
+              p,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.check_circle, size: 13, color: p.primary),
+                    const SizedBox(width: 5),
+                    Expanded(child: _bar(p.text, widthFactor: 0.8)),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            // Thanh 4 thẻ, thẻ đầu đang chọn.
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              decoration: BoxDecoration(
+                color: p.surface,
+                border: Border(top: BorderSide(color: p.line)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  for (final (i, icon) in const [
+                    Icons.home_rounded,
+                    Icons.calendar_month_outlined,
+                    Icons.task_alt_outlined,
+                    Icons.more_horiz,
+                  ].indexed)
+                    Icon(icon, size: 14, color: i == 0 ? p.primary : p.text2),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Thẻ giả trên nền thẻ của theme.
+  static Widget _card(
+    ThemePalette p, {
+    required List<Widget> children,
+    Widget? trailing,
+  }) => Container(
+    padding: const EdgeInsets.all(6),
+    decoration: BoxDecoration(
+      color: p.surface,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: p.line),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+        ?trailing,
+      ],
     ),
   );
+
+  /// Một dòng tiết học: ô icon môn (màu đã kiểm tương phản) và 2 vạch chữ.
+  static Widget _lesson(ThemePalette p, Color subject, IconData icon) {
+    final ink = readableOn(subject, p.surface, min: 3.4);
+    final fill = Color.alphaBlend(ink.withValues(alpha: 0.16), p.surface);
+    return Row(
+      children: [
+        Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Icon(icon, size: 12, color: readableOn(ink, fill, min: 3.4)),
+        ),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _bar(p.text, widthFactor: 0.75),
+              const SizedBox(height: 3),
+              _bar(p.text2, widthFactor: 0.45),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Widget _bar(Color c, {required double widthFactor}) =>
+      FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: widthFactor,
+        child: Container(
+          height: 5,
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      );
 }

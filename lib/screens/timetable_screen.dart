@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_controller.dart';
@@ -7,11 +8,16 @@ import '../logic/day_schedule.dart';
 import '../models/date_key.dart';
 import '../models/enums.dart';
 import '../models/lesson.dart';
+import '../models/period_slot.dart';
 import '../models/profile.dart';
+import '../models/settings.dart' show isoWeekNumber;
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/ui_kit.dart';
 import 'subjects_screen.dart';
+
+part 'timetable_forms.dart';
 
 /// Hai cách xem thời khóa biểu (BR-02).
 enum _ViewMode { week, day }
@@ -21,16 +27,23 @@ enum _ViewMode { week, day }
 /// Mọi tiết hiển thị đều do [ScheduleEngine] tính, nên ngày nghỉ, đổi tiết và
 /// học bù luôn đúng thứ tự ưu tiên mà không cần màn hình tự xử lý.
 class TimetableScreen extends StatefulWidget {
-  const TimetableScreen({super.key, required this.controller});
+  const TimetableScreen({
+    super.key,
+    required this.controller,
+    this.preferDayView = false,
+  });
 
   final AppController controller;
+
+  /// Mở bằng chế độ xem theo ngày (iPhone). iPad mở bằng lưới tuần đầy đủ.
+  final bool preferDayView;
 
   @override
   State<TimetableScreen> createState() => _TimetableScreenState();
 }
 
 class _TimetableScreenState extends State<TimetableScreen> {
-  _ViewMode _mode = _ViewMode.week;
+  late _ViewMode _mode = widget.preferDayView ? _ViewMode.day : _ViewMode.week;
 
   /// Một ngày bất kỳ trong tuần đang xem; engine tự lùi về đầu tuần của hồ sơ.
   DateKey _anchor = DateKey.today();
@@ -51,36 +64,18 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final profile = widget.controller.activeProfile;
     final engine = widget.controller.engine;
 
+    // Thẻ này nằm trong HomeShell (đã có nền và SafeArea), nhưng test và màn
+    // hình cũ có thể mở riêng, nên vẫn bọc Scaffold trong suốt.
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.tabTimetable),
-        actions: profile == null
-            ? null
-            : [
-                IconButton(
-                  tooltip: l10n.timetableCopyDay,
-                  onPressed: _openCopyDayForm,
-                  icon: const Icon(Icons.copy_all_outlined),
-                ),
-                IconButton(
-                  tooltip: l10n.timetableAddLesson,
-                  onPressed: () => _openLessonForm(),
-                  icon: const Icon(Icons.add),
-                ),
-              ],
-      ),
-      body: GlassBackdrop(
-        child: SafeArea(
-          top: false,
-          // Chưa có hồ sơ thì vẫn phải vẽ được, không được làm app văng.
-          child: profile == null || engine == null
-              ? EmptyState(
-                  title: l10n.emptyNoData,
-                  hint: l10n.timetableEmptyHint,
-                  icon: Icons.calendar_month_outlined,
-                )
-              : _content(context, profile, engine),
-        ),
+      backgroundColor: context.glass.background,
+      body: SafeArea(
+        bottom: false,
+        child: profile == null || engine == null
+            ? EmptyState(
+                title: l10n.emptyNoData,
+                hint: l10n.timetableEmptyHint,
+              )
+            : _content(context, profile, engine),
       ),
     );
   }
@@ -90,119 +85,171 @@ class _TimetableScreenState extends State<TimetableScreen> {
     StudentProfile profile,
     ScheduleEngine engine,
   ) {
+    final l10n = AppLocalizations.of(context);
     final week = engine.resolveWeek(_anchor);
-    return Column(
+    final cycleOn = profile.settings.weekCycle.mode != WeekCycleMode.none;
+    final pattern = week.isEmpty ? WeekPattern.every : week.first.weekPattern;
+
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.all(Insets.screen),
-          child: _constrain(
-            GlassSurface(
-              radius: Radii.panel,
-              padding: const EdgeInsets.all(Insets.md),
-              child: _header(context, profile, week),
+        PageHeader(
+          l10n.navSchedule,
+          actionIcon: Icons.add,
+          actionTooltip: l10n.timetableAddLesson,
+          onAction: () => _openLessonForm(),
+          trailing: Padding(
+            padding: const EdgeInsets.only(right: Insets.sm),
+            child: RoundButton(
+              icon: Icons.copy_all_outlined,
+              tooltip: l10n.timetableCopyDay,
+              onPressed: _openCopyDayForm,
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            children: [
+              Expanded(
+                child: PillSegments<_ViewMode>(
+                  options: [
+                    (_ViewMode.day, l10n.timetableDayView),
+                    (_ViewMode.week, l10n.timetableWeekView),
+                  ],
+                  selected: _mode,
+                  onChanged: (v) => setState(() => _mode = v),
+                ),
+              ),
+              // Tuần A/B chỉ hiện khi hồ sơ bật chu kỳ hai tuần.
+              if (cycleOn && pattern != WeekPattern.every) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: PillSegments<WeekPattern>(
+                    options: [
+                      (WeekPattern.weekA, l10n.weekPatternA),
+                      (WeekPattern.weekB, l10n.weekPatternB),
+                    ],
+                    selected: pattern,
+                    onChanged: (v) {
+                      // Nhảy sang tuần kế tiếp nếu tuần đang xem khác loại.
+                      if (v != pattern) {
+                        setState(() => _anchor = _anchor.addDays(7));
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _constrain(header),
         Expanded(
           child: _mode == _ViewMode.week
-              ? _weekGrid(context, profile, week)
-              : _dayList(context, week),
+              ? Column(
+                  children: [
+                    _constrain(_weekNav(context, week)),
+                    Expanded(child: _weekGrid(context, profile, week)),
+                  ],
+                )
+              : _dayList(context, profile, week),
         ),
       ],
     );
   }
 
-  // --- Phần đầu: chọn cách xem và chuyển tuần ---
-
-  Widget _header(
-    BuildContext context,
-    StudentProfile profile,
-    List<ResolvedDay> week,
-  ) {
+  /// Dòng chuyển tuần: mũi tên hai bên, giữa là khoảng ngày và số tuần.
+  Widget _weekNav(BuildContext context, List<ResolvedDay> week) {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
-    final cycleOn = profile.settings.weekCycle.mode != WeekCycleMode.none;
-    final pattern = week.isEmpty ? WeekPattern.every : week.first.weekPattern;
+    final title = week.isEmpty
+        ? l10n.timetableThisWeek
+        : l10n.timetableWeekOf(
+            fmt.dayMonth(week.first.date),
+            fmt.dayMonth(week.last.date),
+          );
+    return _navRow(
+      context,
+      title: title,
+      subtitle: week.isEmpty ? null : _weekSubtitle(l10n, week.first),
+      prevTooltip: l10n.timetablePrevWeek,
+      nextTooltip: l10n.timetableNextWeek,
+      onPrev: () => setState(() => _anchor = _anchor.addDays(-7)),
+      onNext: () => setState(() => _anchor = _anchor.addDays(7)),
+    );
+  }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SegmentedButton<_ViewMode>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment<_ViewMode>(
-              value: _ViewMode.week,
-              label: Text(l10n.timetableWeekView),
-            ),
-            ButtonSegment<_ViewMode>(
-              value: _ViewMode.day,
-              label: Text(l10n.timetableDayView),
-            ),
-          ],
-          selected: {_mode},
-          onSelectionChanged: (value) =>
-              setState(() => _mode = value.first),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: Insets.md),
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: l10n.timetablePrevWeek,
-                onPressed: () => setState(() => _anchor = _anchor.addDays(-7)),
-                icon: const Icon(Icons.chevron_left),
-              ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      week.isEmpty
-                          ? l10n.timetableThisWeek
-                          : l10n.timetableWeekOf(
-                              fmt.dayMonth(week.first.date),
-                              fmt.dayMonth(week.last.date),
-                            ),
-                      textAlign: TextAlign.center,
-                      style: text.titleLarge,
-                    ),
-                    // Chu kỳ tuần đang bật thì phải nói rõ tuần nào, nếu không
-                    // người dùng không biết lưới đang vẽ mẫu lịch nào (BR-15).
-                    if (cycleOn && pattern != WeekPattern.every)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          pattern == WeekPattern.weekA
-                              ? l10n.weekCycleNowA
-                              : l10n.weekCycleNowB,
-                          textAlign: TextAlign.center,
-                          style: text.bodySmall?.copyWith(
-                            color: t.secondaryLabel,
-                          ),
-                        ),
-                      ),
-                  ],
+  /// "Tuần 12 · Tuần A". Số tuần đếm từ ngày khai giảng của năm học đang dùng;
+  /// chưa có năm học (hoặc ngày nằm ngoài năm học) thì dùng số tuần ISO.
+  /// Phần A/B chỉ có khi bật chu kỳ tuần.
+  String _weekSubtitle(AppLocalizations l10n, ResolvedDay day) {
+    final profile = widget.controller.activeProfile;
+    int? schoolWeek;
+    if (profile != null) {
+      schoolWeek = profile.activeYear?.weekNumberOn(
+        day.date,
+        firstWeekday: profile.settings.firstWeekday,
+      );
+    }
+    final number = l10n.timetableWeekNumber(
+      schoolWeek ?? isoWeekNumber(day.date),
+    );
+    return switch (day.weekPattern) {
+      WeekPattern.every => number,
+      final p => '$number · ${l10n.weekPattern(p)}',
+    };
+  }
+
+  Widget _navRow(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    required String prevTooltip,
+    required String nextTooltip,
+    required VoidCallback onPrev,
+    required VoidCallback onNext,
+  }) {
+    final t = context.glass;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Row(
+        children: [
+          RoundButton(
+            icon: Icons.chevron_left,
+            tooltip: prevTooltip,
+            onPressed: onPrev,
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: uiText(20, FontWeight.w800, t.label),
                 ),
-              ),
-              IconButton(
-                tooltip: l10n.timetableNextWeek,
-                onPressed: () => setState(() => _anchor = _anchor.addDays(7)),
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                  ),
+              ],
+            ),
           ),
-        ),
-        Center(
-          child: TextButton(
-            onPressed: () => setState(() {
-              _anchor = DateKey.today();
-              _weekday = DateKey.today().weekday;
-            }),
-            child: Text(l10n.timetableThisWeek),
+          RoundButton(
+            icon: Icons.chevron_right,
+            tooltip: nextTooltip,
+            onPressed: onNext,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -213,8 +260,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
     StudentProfile profile,
     List<ResolvedDay> week,
   ) {
-    final l10n = AppLocalizations.of(context);
-
     if (week.every((d) => d.lessons.isEmpty)) {
       return _emptyWeek(context);
     }
@@ -225,11 +270,31 @@ class _TimetableScreenState extends State<TimetableScreen> {
         if (d.date.weekday != DateTime.sunday || d.lessons.isNotEmpty) d,
     ];
 
-    final width = MediaQuery.of(context).size.width;
+    // Đo chỗ trống thật (LayoutBuilder), không đo cả màn hình: trên iPad
+    // thanh bên đã chiếm một phần bề ngang (L-04).
+    return LayoutBuilder(
+      builder: (context, constraints) => _weekGridSized(
+        context,
+        profile,
+        week,
+        days,
+        constraints.maxWidth,
+      ),
+    );
+  }
+
+  Widget _weekGridSized(
+    BuildContext context,
+    StudentProfile profile,
+    List<ResolvedDay> week,
+    List<ResolvedDay> days,
+    double width,
+  ) {
+    final l10n = AppLocalizations.of(context);
     const timeWidth = 68.0;
     final free = width - Insets.screen * 2 - timeWidth;
     final even = days.isEmpty ? free : free / days.length;
-    // iPad: lưới tuần được dùng cả bề ngang màn hình (BRD mục iPad).
+    // iPad: lưới tuần được dùng cả bề ngang còn trống (BRD mục iPad).
     final cellWidth = width > 700 ? (even < 104 ? 104.0 : even) : 96.0;
 
     final rows = <Widget>[_headerRow(context, days, timeWidth, cellWidth)];
@@ -377,10 +442,18 @@ class _TimetableScreenState extends State<TimetableScreen> {
                     style: text.labelMedium?.copyWith(color: t.label),
                   ),
                   if (slot != null)
-                    Text(
-                      fmt.time(slot.start),
-                      style: text.labelSmall?.copyWith(
-                        color: t.secondaryLabel,
+                    // "10:35 AM" (tiếng Anh) dài hơn cột; thu nhỏ vừa cột
+                    // thay vì xuống dòng thành "10:35 A / M".
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        fmt.time(slot.start),
+                        maxLines: 1,
+                        softWrap: false,
+                        style: text.labelSmall?.copyWith(
+                          color: t.secondaryLabel,
+                        ),
                       ),
                     ),
                 ],
@@ -532,26 +605,46 @@ class _TimetableScreenState extends State<TimetableScreen> {
     );
   }
 
-  // --- Danh sách theo ngày ---
+  // --- Xem theo ngày (mặc định trên iPhone) ---
 
-  Widget _dayList(BuildContext context, List<ResolvedDay> week) {
+  /// Ngày đang xem ở chế độ ngày.
+  DateKey _selectedDay(List<ResolvedDay> week) {
+    for (final d in week) {
+      if (d.date.weekday == _weekday) return d.date;
+    }
+    return _anchor;
+  }
+
+  void _goDay(DateKey day) => setState(() {
+    _anchor = day;
+    _weekday = day.weekday;
+  });
+
+  Widget _dayList(
+    BuildContext context,
+    StudentProfile profile,
+    List<ResolvedDay> week,
+  ) {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
-
-    if (week.isEmpty) return _emptyWeek(context);
-    var day = week.first;
-    for (final d in week) {
-      if (d.date.weekday == _weekday) {
-        day = d;
-        break;
-      }
-    }
+    final engine = widget.controller.engine!;
+    final date = _selectedDay(week);
+    final day = engine.resolve(date);
 
     final items = <Widget>[
-      _dayPicker(context, week, day),
-      if (day.dayOff)
+      _navRow(
+        context,
+        title: fmt.weekdayAndDate(date),
+        subtitle: _weekSubtitle(l10n, day),
+        prevTooltip: l10n.timetablePrevDay,
+        nextTooltip: l10n.timetableNextDay,
+        onPrev: () => _goDay(date.addDays(-1)),
+        onNext: () => _goDay(date.addDays(1)),
+      ),
+    ];
+
+    if (day.dayOff) {
+      items.add(
         Padding(
           padding: const EdgeInsets.only(bottom: Insets.md),
           child: AppCard(
@@ -559,238 +652,269 @@ class _TimetableScreenState extends State<TimetableScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _statusPill(context, LessonStatus.cancelled),
-                Padding(
-                  padding: const EdgeInsets.only(top: Insets.sm),
-                  child: Text(l10n.timetableDayOff, style: text.titleLarge),
+                const SizedBox(height: Insets.sm),
+                Text(
+                  l10n.timetableDayOff,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 if (day.dayOffNote != null && day.dayOffNote!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.xs),
-                    child: Text(
-                      day.dayOffNote!,
-                      style: text.bodyMedium?.copyWith(
-                        color: t.secondaryLabel,
-                      ),
-                    ),
+                  Text(
+                    day.dayOffNote!,
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
               ],
-            ),
-          ),
-        ),
-    ];
-
-    if (day.lessons.isEmpty) {
-      items.add(
-        Padding(
-          padding: const EdgeInsets.only(top: Insets.xl),
-          child: EmptyState(
-            title: l10n.timetableEmpty,
-            hint: l10n.timetableEmptyHint,
-            icon: Icons.event_available_outlined,
-            action: FilledButton(
-              onPressed: () => _openLessonForm(weekday: day.date.weekday),
-              child: Text(l10n.timetableAddLesson),
             ),
           ),
         ),
       );
+    }
+
+    if (day.lessons.isEmpty) {
+      items.add(
+        EmptyState(
+          title: l10n.timetableEmpty,
+          hint: l10n.timetableEmptyHint,
+          action: FilledButton(
+            onPressed: () => _openLessonForm(weekday: date.weekday),
+            child: Text(l10n.timetableAddLesson),
+          ),
+        ),
+      );
     } else {
-      for (final part in DayPart.values) {
+      for (final part in _visibleParts(profile, [day])) {
         final ofPart = day.lessons.where((l) => l.dayPart == part).toList();
         if (ofPart.isEmpty) continue;
-        items.add(SectionHeader(l10n.dayPart(part)));
-        for (final lesson in ofPart) {
-          items.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: Insets.sm),
-              child: _dayRow(context, day, lesson),
-            ),
-          );
+        items.add(GroupLabel(l10n.dayPart(part), line: true));
+        ResolvedLesson? prev;
+        for (final index in _periodIndices(profile, part, [day])) {
+          ResolvedLesson? found;
+          for (final l in ofPart) {
+            if (l.periodIndex == index) found = l;
+          }
+          final slot = found?.slot ?? profile.periodFor(part, index);
+          // Ra chơi: khoảng nghỉ từ 10 phút giữa hai tiết liền nhau.
+          final prevEnd = prev?.slot?.end;
+          if (prevEnd != null && slot != null) {
+            final gap = slot.start.minutes - prevEnd.minutes;
+            if (gap >= 10) items.add(_breakRow(context, gap));
+          }
+          if (found == null) {
+            items.add(_freeRow(context, date, part, index));
+          } else {
+            items.add(_dayCard(context, day, found));
+          }
+          prev = found ?? (slot == null ? null : _slotOnly(part, index, slot));
         }
-        items.add(const SizedBox(height: Insets.sm));
       }
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        Insets.screen,
-        0,
-        Insets.screen,
-        Insets.xl,
-      ),
+      padding: const EdgeInsets.only(bottom: Insets.xl),
       children: [
-        Center(
-          child: Text(
-            fmt.weekdayAndDate(day.date),
-            style: text.headlineSmall,
+        for (final w in items)
+          _constrain(
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: w),
           ),
-        ),
-        const SizedBox(height: Insets.md),
-        ...items.map(_constrain),
       ],
     );
   }
 
-  Widget _dayPicker(
-    BuildContext context,
-    List<ResolvedDay> week,
-    ResolvedDay selected,
-  ) {
+  ResolvedLesson _slotOnly(DayPart part, int index, PeriodSlot slot) =>
+      ResolvedLesson(
+        periodIndex: index,
+        dayPart: part,
+        status: LessonStatus.normal,
+        slot: slot,
+      );
+
+  Widget _breakRow(BuildContext context, int minutes) {
+    final t = context.glass;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(70, 0, 0, 8),
+      child: Text(
+        AppLocalizations.of(context).timetableBreak(minutes),
+        style: uiText(15, FontWeight.w600, t.secondaryLabel),
+      ),
+    );
+  }
+
+  Widget _freeRow(BuildContext context, DateKey date, DayPart part, int index) {
     final l10n = AppLocalizations.of(context);
     final t = context.glass;
-    final text = Theme.of(context).textTheme;
-
     return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.md),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final d in week)
-              Padding(
-                padding: const EdgeInsets.only(right: Insets.sm),
-                child: Material(
-                  color: d.date == selected.date ? t.accent : t.card,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(Radii.chip),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () =>
-                        setState(() => _weekday = d.date.weekday),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: Insets.minTouch,
-                        minHeight: Insets.minTouch,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Insets.md,
-                          vertical: Insets.sm,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              l10n.weekdayShort(d.date.weekday),
-                              style: text.titleSmall?.copyWith(
-                                color: d.date == selected.date
-                                    ? t.onAccent
-                                    : t.label,
-                              ),
-                            ),
-                            Text(
-                              d.date.day.toString(),
-                              style: text.labelMedium?.copyWith(
-                                color: d.date == selected.date
-                                    ? t.onAccent
-                                    : t.secondaryLabel,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: t.separator, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () =>
+              _openLessonForm(weekday: date.weekday, part: part, period: index),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Insets.md,
+              runSpacing: Insets.xs,
+              children: [
+                Text(
+                  '${l10n.periodLabel(index)} · ${l10n.timetableFreePeriod}',
+                  style: uiText(17, FontWeight.w700, t.secondaryLabel),
                 ),
-              ),
-          ],
+                Text(
+                  l10n.timetableAddLesson,
+                  style: uiText(15, FontWeight.w800, t.accent),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _dayRow(
-    BuildContext context,
-    ResolvedDay day,
-    ResolvedLesson lesson,
-  ) {
+  /// Tiết đang diễn ra (chỉ khi đang xem hôm nay).
+  bool _isNow(DateKey date, ResolvedLesson l) {
+    final slot = l.slot;
+    if (slot == null || l.isCancelled || date != DateKey.today()) return false;
+    final now = clock.now();
+    final m = now.hour * 60 + now.minute;
+    return m >= slot.start.minutes && m < slot.end.minutes;
+  }
+
+  Widget _dayCard(BuildContext context, ResolvedDay day, ResolvedLesson lesson) {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
     final t = context.glass;
-    final text = Theme.of(context).textTheme;
-
     final subject = lesson.subject ?? lesson.originalSubject;
-    final color = subject == null ? t.tertiaryLabel : Color(subject.colorValue);
     final slot = lesson.slot;
-    final details = <String>[
-      if (lesson.teacher != null && lesson.teacher!.isNotEmpty) lesson.teacher!,
+    final now = _isNow(day.date, lesson);
+    final cancelled = lesson.isCancelled;
+    final bar = subject == null
+        ? t.separator
+        : t.subjectInk(subject.colorValue);
+    final details = [
       if (lesson.room != null && lesson.room!.isNotEmpty) lesson.room!,
-    ];
+      if (lesson.teacher != null && lesson.teacher!.isNotEmpty) lesson.teacher!,
+    ].join(' · ');
+    final textColor = now ? t.onHighlight : t.secondaryLabel;
 
-    return AppCard(
-      onTap: () => _tapCell(day, lesson.dayPart, lesson.periodIndex, lesson),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 6, right: Insets.md),
-            child: ColorDot(color, size: 12),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  slot == null
-                      ? l10n.periodLabel(lesson.periodIndex)
-                      : '${l10n.periodLabel(lesson.periodIndex)} · '
-                            '${fmt.timeRange(slot.start, slot.end)}',
-                  style: text.labelMedium?.copyWith(color: t.secondaryLabel),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    // Tên môn là chữ người dùng nhập: không bao giờ dịch.
-                    subject?.name ?? l10n.timetableFreePeriod,
-                    style: text.bodyLarge,
-                  ),
-                ),
-                if (details.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      details.join(' · '),
-                      style: text.bodySmall?.copyWith(
-                        color: t.secondaryLabel,
-                      ),
-                    ),
-                  ),
-                if (lesson.status != LessonStatus.normal)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.sm),
-                    child: Wrap(
-                      spacing: Insets.sm,
-                      runSpacing: Insets.xs,
-                      children: [
-                        _statusPill(context, lesson.status),
-                        if (lesson.status == LessonStatus.changed &&
-                            lesson.originalSubject != null)
-                          Text(
-                            l10n.lessonChangedFrom(
-                              lesson.originalSubject!.name,
-                            ),
-                            style: text.bodySmall?.copyWith(
-                              color: t.secondaryLabel,
-                            ),
-                          ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        color: now ? t.highlight : null,
+        border: BorderSide(color: now ? t.highlight : t.separator),
+        onTap: () => _tapCell(day, lesson.dayPart, lesson.periodIndex, lesson),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 6, color: bar),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 64),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (slot != null) ...[
+                        Text(
+                          fmt.time(slot.start),
+                          style: uiText(17, FontWeight.w800, t.label),
+                        ),
+                        Text(
+                          fmt.time(slot.end),
+                          style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                if (lesson.note != null && lesson.note!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.xs),
-                    child: Text(
-                      lesson.note!,
-                      style: text.bodySmall?.copyWith(
-                        color: t.secondaryLabel,
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 12, 8, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: Insets.sm,
+                        runSpacing: Insets.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            // Tên môn là chữ người dùng nhập: không dịch.
+                            '${l10n.periodLabel(lesson.periodIndex)} · '
+                            '${subject?.name ?? l10n.timetableFreePeriod}',
+                            style: uiText(17, FontWeight.w800, t.label)
+                                .copyWith(
+                                  decoration: cancelled
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                          ),
+                          if (now) TagChip(l10n.lessonNow, bg: t.accent, fg: t.onAccent),
+                        ],
                       ),
-                    ),
+                      if (details.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            details,
+                            style: uiText(15, FontWeight.w600, textColor),
+                          ),
+                        ),
+                      if (lesson.status != LessonStatus.normal)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Insets.sm),
+                          child: Wrap(
+                            spacing: Insets.sm,
+                            runSpacing: Insets.xs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _statusPill(context, lesson.status),
+                              if (lesson.status == LessonStatus.changed &&
+                                  lesson.originalSubject != null &&
+                                  lesson.originalSubject != lesson.subject)
+                                Text(
+                                  l10n.lessonChangedFrom(
+                                    lesson.originalSubject!.name,
+                                  ),
+                                  style: uiText(15, FontWeight.w600, textColor),
+                                ),
+                            ],
+                          ),
+                        ),
+                      if (lesson.note != null && lesson.note!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Insets.xs),
+                          child: Text(
+                            lesson.note!,
+                            style: uiText(15, FontWeight.w600, textColor),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Center(
+                  child: SubjectTile(
+                    colorValue: subject?.colorValue,
+                    name: subject?.name,
+                    size: 40,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -879,405 +1003,19 @@ Widget _statusPill(BuildContext context, LessonStatus status) {
   return switch (status) {
     LessonStatus.cancelled => StatusPill(
       l10n.lessonStatusCancelled,
-      color: t.isDark ? AppleColors.redDark : AppleColors.redLight,
+      color: t.danger,
       icon: Icons.block,
     ),
     LessonStatus.changed => StatusPill(
       l10n.lessonStatusChanged,
-      color: t.isDark ? AppleColors.orangeDark : AppleColors.orangeLight,
+      color: t.accent,
       icon: Icons.swap_horiz,
     ),
     LessonStatus.makeup => StatusPill(
       l10n.lessonStatusMakeup,
-      color: t.isDark ? AppleColors.indigoDark : AppleColors.indigoLight,
+      color: t.onHighlight,
       icon: Icons.add_circle_outline,
     ),
     LessonStatus.normal => const SizedBox.shrink(),
   };
-}
-
-/// Biểu mẫu thêm hoặc sửa một tiết trong mẫu lịch tuần.
-class _LessonForm extends StatefulWidget {
-  const _LessonForm({
-    required this.controller,
-    required this.weekday,
-    required this.part,
-    required this.period,
-    this.lesson,
-  });
-
-  final AppController controller;
-  final Lesson? lesson;
-  final int weekday;
-  final DayPart part;
-  final int period;
-
-  @override
-  State<_LessonForm> createState() => _LessonFormState();
-}
-
-class _LessonFormState extends State<_LessonForm> {
-  late String? _subjectId;
-  late int _weekday;
-  late DayPart _part;
-  late int _period;
-  late WeekPattern _pattern;
-  late final TextEditingController _teacher;
-  late final TextEditingController _room;
-  late final TextEditingController _note;
-
-  @override
-  void initState() {
-    super.initState();
-    final lesson = widget.lesson;
-    final subjects = widget.controller.activeProfile?.subjects ?? const [];
-    _subjectId =
-        lesson?.subjectId ?? (subjects.isEmpty ? null : subjects.first.id);
-    _weekday = lesson?.weekday ?? widget.weekday;
-    _part = lesson?.dayPart ?? widget.part;
-    _period = lesson?.periodIndex ?? widget.period;
-    _pattern = lesson?.weekPattern ?? WeekPattern.every;
-    _teacher = TextEditingController(text: lesson?.teacher ?? '');
-    _room = TextEditingController(text: lesson?.room ?? '');
-    _note = TextEditingController(text: lesson?.note ?? '');
-  }
-
-  @override
-  void dispose() {
-    _teacher.dispose();
-    _room.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
-    final profile = widget.controller.activeProfile;
-    if (profile == null) return const SizedBox.shrink();
-
-    final cycleOn = profile.settings.weekCycle.mode != WeekCycleMode.none;
-    final slots = profile.periodsOf(_part);
-    // Buổi chưa khai báo khung giờ thì vẫn cho chọn vài tiết đầu, nếu không
-    // biểu mẫu sẽ bế tắc.
-    final indices = slots.isEmpty
-        ? const [1, 2, 3, 4, 5]
-        : [for (final s in slots) s.index];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(l10n.lessonPickSubject, style: text.titleSmall),
-        Padding(
-          padding: const EdgeInsets.only(top: Insets.sm, bottom: Insets.md),
-          child: profile.subjects.isEmpty
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.lessonNoSubjectYet,
-                      style: text.bodyMedium?.copyWith(
-                        color: t.secondaryLabel,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.sm),
-                      child: FilledButton(
-                        onPressed: _goToSubjects,
-                        child: Text(l10n.subjectsAdd),
-                      ),
-                    ),
-                  ],
-                )
-              : Wrap(
-                  spacing: Insets.sm,
-                  runSpacing: Insets.sm,
-                  children: [
-                    for (final s in profile.subjects)
-                      ChoiceChip(
-                        selected: s.id == _subjectId,
-                        onSelected: (_) => setState(() => _subjectId = s.id),
-                        avatar: ColorDot(Color(s.colorValue)),
-                        label: Text(s.name),
-                      ),
-                  ],
-                ),
-        ),
-        _label(context, l10n.lessonWeekday),
-        Wrap(
-          spacing: Insets.sm,
-          runSpacing: Insets.sm,
-          children: [
-            for (var d = DateTime.monday; d <= DateTime.sunday; d++)
-              ChoiceChip(
-                selected: d == _weekday,
-                onSelected: (_) => setState(() => _weekday = d),
-                label: Text(l10n.weekdayShort(d)),
-              ),
-          ],
-        ),
-        const SizedBox(height: Insets.md),
-        _label(context, l10n.lessonPart),
-        Wrap(
-          spacing: Insets.sm,
-          runSpacing: Insets.sm,
-          children: [
-            for (final p in DayPart.values)
-              if (p != DayPart.evening ||
-                  profile.settings.showEveningPart ||
-                  _part == DayPart.evening)
-                ChoiceChip(
-                  selected: p == _part,
-                  onSelected: (_) => setState(() => _part = p),
-                  label: Text(l10n.dayPart(p)),
-                ),
-          ],
-        ),
-        const SizedBox(height: Insets.md),
-        _label(context, l10n.lessonPeriod),
-        Wrap(
-          spacing: Insets.sm,
-          runSpacing: Insets.sm,
-          children: [
-            for (final i in indices)
-              ChoiceChip(
-                selected: i == _period,
-                onSelected: (_) => setState(() => _period = i),
-                label: Text(l10n.periodLabel(i)),
-              ),
-          ],
-        ),
-        const SizedBox(height: Insets.md),
-        // Chỉ hỏi mẫu tuần khi hồ sơ thật sự dùng chu kỳ tuần (BR-15).
-        if (cycleOn) ...[
-          _label(context, l10n.lessonWeekPattern),
-          Wrap(
-            spacing: Insets.sm,
-            runSpacing: Insets.sm,
-            children: [
-              for (final p in WeekPattern.values)
-                ChoiceChip(
-                  selected: p == _pattern,
-                  onSelected: (_) => setState(() => _pattern = p),
-                  label: Text(l10n.weekPattern(p)),
-                ),
-            ],
-          ),
-          const SizedBox(height: Insets.md),
-        ],
-        AppField(controller: _teacher, label: l10n.lessonTeacher),
-        AppField(controller: _room, label: l10n.lessonRoom),
-        AppField(controller: _note, label: l10n.lessonNote, maxLines: 3),
-        const SizedBox(height: Insets.sm),
-        FilledButton(onPressed: _save, child: Text(l10n.actionSave)),
-        if (widget.lesson != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Insets.sm),
-            child: TextButton(
-              onPressed: _delete,
-              style: TextButton.styleFrom(
-                foregroundColor: t.isDark
-                    ? AppleColors.redDark
-                    : AppleColors.redLight,
-              ),
-              child: Text(l10n.actionDelete),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _label(BuildContext context, String title) => Padding(
-    padding: const EdgeInsets.only(bottom: Insets.sm, left: 2),
-    child: Text(title, style: Theme.of(context).textTheme.titleSmall),
-  );
-
-  void _goToSubjects() {
-    final navigator = Navigator.of(context);
-    navigator.pop();
-    navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => SubjectsScreen(controller: widget.controller),
-      ),
-    );
-  }
-
-  Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-
-    final subjectId = _subjectId;
-    if (subjectId == null || subjectId.isEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.validationPickSubject)),
-      );
-      return;
-    }
-
-    // Không xếp hai môn vào cùng một tiết: hỏi lõi trước khi lưu.
-    final clash = widget.controller.lessonAt(
-      weekday: _weekday,
-      part: _part,
-      period: _period,
-      pattern: _pattern,
-      ignoreId: widget.lesson?.id,
-    );
-    if (clash != null) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.timetableSlotTaken)),
-      );
-      return;
-    }
-
-    final teacher = _teacher.text.trim();
-    final room = _room.text.trim();
-    final note = _note.text.trim();
-    final old = widget.lesson;
-
-    if (old == null) {
-      await widget.controller.addLesson(
-        Lesson.create(
-          subjectId: subjectId,
-          weekday: _weekday,
-          dayPart: _part,
-          periodIndex: _period,
-          weekPattern: _pattern,
-          teacher: teacher.isEmpty ? null : teacher,
-          room: room.isEmpty ? null : room,
-          note: note.isEmpty ? null : note,
-        ),
-      );
-    } else {
-      await widget.controller.updateLesson(
-        old.copyWith(
-          subjectId: subjectId,
-          weekday: _weekday,
-          dayPart: _part,
-          periodIndex: _period,
-          weekPattern: _pattern,
-          teacher: teacher.isEmpty ? null : teacher,
-          room: room.isEmpty ? null : room,
-          note: note.isEmpty ? null : note,
-          clearTeacher: teacher.isEmpty,
-          clearRoom: room.isEmpty,
-          clearNote: note.isEmpty,
-        ),
-      );
-    }
-    if (!mounted) return;
-    navigator.pop();
-  }
-
-  Future<void> _delete() async {
-    final old = widget.lesson;
-    if (old == null) return;
-    final l10n = AppLocalizations.of(context);
-    final navigator = Navigator.of(context);
-    final ok = await confirmAction(
-      context,
-      title: l10n.timetableDeleteLessonTitle,
-      message: l10n.timetableDeleteLessonBody,
-      confirmLabel: l10n.actionDelete,
-      cancelLabel: l10n.actionCancel,
-    );
-    if (!ok) return;
-    await widget.controller.deleteLesson(old.id);
-    if (!mounted) return;
-    navigator.pop();
-  }
-}
-
-/// Biểu mẫu chép lịch của một thứ sang thứ khác.
-class _CopyDayForm extends StatefulWidget {
-  const _CopyDayForm({required this.controller});
-
-  final AppController controller;
-
-  @override
-  State<_CopyDayForm> createState() => _CopyDayFormState();
-}
-
-class _CopyDayFormState extends State<_CopyDayForm> {
-  int _from = DateTime.monday;
-  int _to = DateTime.tuesday;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(l10n.timetableCopyFrom, style: text.titleSmall),
-        Padding(
-          padding: const EdgeInsets.only(top: Insets.sm, bottom: Insets.md),
-          child: Wrap(
-            spacing: Insets.sm,
-            runSpacing: Insets.sm,
-            children: [
-              for (var d = DateTime.monday; d <= DateTime.sunday; d++)
-                ChoiceChip(
-                  selected: d == _from,
-                  onSelected: (_) => setState(() {
-                    _from = d;
-                    // Không cho chép vào chính ngày nguồn.
-                    if (_to == _from) {
-                      _to = _from == DateTime.sunday
-                          ? DateTime.monday
-                          : _from + 1;
-                    }
-                  }),
-                  label: Text(l10n.weekdayShort(d)),
-                ),
-            ],
-          ),
-        ),
-        Text(l10n.timetableCopyTo, style: text.titleSmall),
-        Padding(
-          padding: const EdgeInsets.only(top: Insets.sm, bottom: Insets.md),
-          child: Wrap(
-            spacing: Insets.sm,
-            runSpacing: Insets.sm,
-            children: [
-              for (var d = DateTime.monday; d <= DateTime.sunday; d++)
-                if (d != _from)
-                  ChoiceChip(
-                    selected: d == _to,
-                    onSelected: (_) => setState(() => _to = d),
-                    label: Text(l10n.weekdayShort(d)),
-                  ),
-            ],
-          ),
-        ),
-        FilledButton(onPressed: _copy, child: Text(l10n.actionCopy)),
-      ],
-    );
-  }
-
-  Future<void> _copy() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    // Chép là thay sạch lịch ngày đích, nên phải hỏi trước (BRD 7.11).
-    final ok = await confirmAction(
-      context,
-      title: l10n.timetableCopyConfirmTitle(l10n.weekday(_to)),
-      message: l10n.timetableCopyConfirmBody,
-      confirmLabel: l10n.actionConfirm,
-      cancelLabel: l10n.actionCancel,
-    );
-    if (!ok) return;
-    await widget.controller.copyDay(fromWeekday: _from, toWeekday: _to);
-    if (!mounted) return;
-    navigator.pop();
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.timetableCopiedDay(l10n.weekday(_from)))),
-    );
-  }
 }

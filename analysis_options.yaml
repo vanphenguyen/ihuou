@@ -20,6 +20,8 @@ analyzer:
     # "deprecated"; bỏ qua ở đây để `flutter analyze` còn sạch (lệnh này coi
     # cả mức info là lỗi, nên một dòng info cũng làm CI đỏ).
     - lib/l10n/app_localizations*.dart
+    # Ảnh mẫu thiết kế để chủ dự án duyệt, không nằm trong app phát hành.
+    - tool/mockup/**
 
 linter:
   # The lint rules applied to this project can be customized in the

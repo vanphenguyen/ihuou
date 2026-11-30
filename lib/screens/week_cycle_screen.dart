@@ -8,6 +8,7 @@ import '../models/enums.dart';
 import '../models/settings.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Chu kỳ tuần: mọi tuần giống nhau, tuần A/B, hay tuần chẵn/lẻ (BR-15).
 ///
@@ -27,7 +28,22 @@ class _WeekCycleScreenState extends State<WeekCycleScreen> {
   WeekCycleMode? _mode;
   DateKey? _anchor;
 
+  /// Giá trị lúc mở màn hình, để biết người dùng đã đổi gì chưa (A-22).
+  WeekCycleMode? _savedMode;
+  DateKey? _savedAnchor;
+
+  /// Lỗi hiện ngay dưới dòng "Mốc tuần A", không dùng SnackBar.
+  String? _anchorError;
+
   AppController get _c => widget.controller;
+
+  bool get _dirty {
+    final mode = _mode ?? WeekCycleMode.none;
+    final anchor = mode == WeekCycleMode.abWeeks ? _anchor : null;
+    final savedAnchor =
+        _savedMode == WeekCycleMode.abWeeks ? _savedAnchor : null;
+    return mode != _savedMode || anchor != savedAnchor;
+  }
 
   @override
   void initState() {
@@ -35,6 +51,26 @@ class _WeekCycleScreenState extends State<WeekCycleScreen> {
     final cycle = _c.activeProfile?.settings.weekCycle;
     _mode = cycle?.mode ?? WeekCycleMode.none;
     _anchor = cycle?.cycleAnchor;
+    _savedMode = _mode;
+    _savedAnchor = _anchor;
+  }
+
+  /// Bấm quay lại khi còn thay đổi chưa lưu thì hỏi trước.
+  Future<void> _confirmLeave() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmAction(
+      context,
+      title: l10n.unsavedTitle,
+      message: l10n.unsavedBody,
+      confirmLabel: l10n.actionDiscard,
+      cancelLabel: l10n.unsavedKeepEditing,
+    );
+    if (!ok || !mounted) return;
+    setState(() {
+      _mode = _savedMode;
+      _anchor = _savedAnchor;
+    });
+    Navigator.of(context).pop();
   }
 
   Future<void> _pickAnchor() async {
@@ -48,18 +84,24 @@ class _WeekCycleScreenState extends State<WeekCycleScreen> {
       lastDate: DateTime(today.year + 3, 12, 31),
     );
     if (picked == null || !mounted) return;
-    setState(() => _anchor = DateKey.fromDateTime(picked));
+    setState(() {
+      _anchor = DateKey.fromDateTime(picked);
+      _anchorError = null;
+    });
   }
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final mode = _mode ?? WeekCycleMode.none;
     if (mode == WeekCycleMode.abWeeks && _anchor == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.weekCycleNeedsAnchor)),
-      );
+      setState(() => _anchorError = l10n.weekCycleNeedsAnchor);
       return;
     }
+    // Đánh dấu đã lưu trước khi đóng, để PopScope không hỏi lại.
+    setState(() {
+      _savedMode = mode;
+      _savedAnchor = _anchor;
+    });
     await _c.setWeekCycle(
       WeekCycle(
         mode: mode,
@@ -75,8 +117,18 @@ class _WeekCycleScreenState extends State<WeekCycleScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: _scaffold(context, l10n),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AppLocalizations l10n) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: ContentAppBar(
         title: Text(l10n.weekCycleTitle),
         actions: [
           TextButton(onPressed: _save, child: Text(l10n.actionSave)),
@@ -132,7 +184,10 @@ class _WeekCycleScreenState extends State<WeekCycleScreen> {
                       trailing: m == mode
                           ? Icon(Icons.check, color: t.accent)
                           : null,
-                      onTap: () => setState(() => _mode = m),
+                      onTap: () => setState(() {
+                        _mode = m;
+                        _anchorError = null;
+                      }),
                     ),
                 ],
               ),
@@ -154,6 +209,7 @@ class _WeekCycleScreenState extends State<WeekCycleScreen> {
                     ),
                   ],
                 ),
+                if (_anchorError != null) FieldError(_anchorError!),
                 Padding(
                   padding: const EdgeInsets.only(
                     left: Insets.xs,
@@ -183,11 +239,7 @@ class _WeekCycleScreenState extends State<WeekCycleScreen> {
                 ),
               ],
 
-              const SizedBox(height: Insets.xl),
-              FilledButton(
-                onPressed: _save,
-                child: Text(l10n.actionSave),
-              ),
+              // Chỉ một nút Lưu, ở góc trên (A-22).
               const SizedBox(height: Insets.xl),
             ],
           );

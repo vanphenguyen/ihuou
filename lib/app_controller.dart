@@ -118,6 +118,36 @@ class AppController extends ChangeNotifier {
     ),
   );
 
+  /// Sửa một hồ sơ bất kỳ mà không đổi hồ sơ đang mở (A-10).
+  ///
+  /// [className] hoặc [schoolName] là null hay chuỗi rỗng thì xóa giá trị cũ
+  /// (A-11): ô để trống nghĩa là người dùng muốn bỏ thông tin đó.
+  Future<void> updateProfile(
+    String id, {
+    required String displayName,
+    required int grade,
+    String? className,
+    String? schoolName,
+  }) async {
+    final target = _data.profileById(id);
+    if (target == null) return;
+    final cls = className?.trim() ?? '';
+    final school = schoolName?.trim() ?? '';
+    await _commit(
+      _data.withProfile(
+        target.copyWith(
+          displayName: displayName,
+          grade: grade,
+          level: StudentProfile.levelForGrade(grade),
+          className: cls.isEmpty ? null : cls,
+          clearClassName: cls.isEmpty,
+          schoolName: school.isEmpty ? null : school,
+          clearSchoolName: school.isEmpty,
+        ),
+      ),
+    );
+  }
+
   Future<void> switchProfile(String id) => _commit(
     _data.copyWith(
       settings: _data.settings.copyWith(activeProfileId: id),
@@ -155,9 +185,18 @@ class AppController extends ChangeNotifier {
     ),
   );
 
-  Future<void> markWelcomeSeen() => _commit(
-    _data.copyWith(settings: _data.settings.copyWith(seenWelcome: true)),
-  );
+  Future<void> markWelcomeSeen() async {
+    await _commit(
+      _data.copyWith(settings: _data.settings.copyWith(seenWelcome: true)),
+    );
+    // Hồ sơ mới bật sẵn vài loại nhắc. Không xin quyền lúc này thì người
+    // không mở màn Nhắc nhở sẽ không bao giờ nhận được nhắc, trong khi app
+    // vẫn ghi "Đang bật". Hỏi ngay khi vừa thiết lập xong (đúng ngữ cảnh),
+    // không hỏi lúc mở app.
+    if (activeProfile?.settings.reminders.anyEnabled ?? false) {
+      await requestNotificationPermission();
+    }
+  }
 
   // --- Cài đặt của hồ sơ (BR-13, BR-20) ---
 
@@ -176,6 +215,25 @@ class AppController extends ChangeNotifier {
   Future<void> setReminders(ReminderSettings reminders) => _editActive(
     (p) => p.copyWith(settings: p.settings.copyWith(reminders: reminders)),
   );
+
+  /// Kết quả lần xin quyền thông báo gần nhất trong phiên này.
+  ///
+  /// null: chưa hỏi, hoặc máy không hỏi được (web, test). false: người dùng
+  /// đã từ chối. Không lưu xuống máy, vì người dùng có thể bật lại trong Cài
+  /// đặt của iPhone bất cứ lúc nào; lần bật nhắc sau sẽ hỏi lại hệ thống.
+  bool? get notificationPermission => _notificationPermission;
+  bool? _notificationPermission;
+
+  /// Xin quyền hiện thông báo. Gọi khi người dùng bật một loại nhắc, không
+  /// gọi lúc mở app (để hộp thoại của iOS hiện đúng lúc người dùng hiểu vì
+  /// sao cần).
+  Future<bool?> requestNotificationPermission() async {
+    final granted = await _notifications.requestPermissionStatus();
+    _notificationPermission = granted;
+    notifyListeners();
+    if (granted == true) await _syncOutside();
+    return granted;
+  }
 
   Future<void> setWeekCycle(WeekCycle cycle) => _editActive(
     (p) => p.copyWith(settings: p.settings.copyWith(weekCycle: cycle)),
@@ -207,10 +265,16 @@ class AppController extends ChangeNotifier {
     ),
   );
 
-  /// Xóa môn học. Các tiết đang dùng môn này vẫn giữ chỗ nhưng không còn môn,
-  /// để thời khóa biểu không bị thay đổi ngoài ý muốn (BR-03).
+  /// Xóa môn học và các tiết của môn đó.
+  ///
+  /// Trước đây tiết được giữ lại nhưng không còn môn: ô hiện "Tiết trống" mà
+  /// vẫn bị coi là đã có môn, nên không thêm được tiết mới vào đó. Câu xác
+  /// nhận xóa nói rõ số tiết sẽ mất (BRD quy tắc 7.11).
   Future<void> deleteSubject(String id) => _editActive(
-    (p) => p.copyWith(subjects: p.subjects.where((s) => s.id != id).toList()),
+    (p) => p.copyWith(
+      subjects: p.subjects.where((s) => s.id != id).toList(),
+      lessons: p.lessons.where((l) => l.subjectId != id).toList(),
+    ),
   );
 
   /// Số tiết đang dùng một môn, để hiện cảnh báo trước khi xóa.
@@ -248,6 +312,8 @@ class AppController extends ChangeNotifier {
   }) {
     final p = activeProfile;
     if (p == null) return null;
+    // Chu kỳ tuần tắt thì mọi tiết coi như "mọi tuần" (F-05).
+    final cycleOff = p.settings.weekCycle.mode == WeekCycleMode.none;
     for (final l in p.lessons) {
       if (l.id == ignoreId) continue;
       if (l.weekday != weekday ||
@@ -256,7 +322,8 @@ class AppController extends ChangeNotifier {
         continue;
       }
       // Tiết "mọi tuần" chiếm chỗ của cả tuần A và tuần B.
-      if (l.weekPattern == WeekPattern.every ||
+      if (cycleOff ||
+          l.weekPattern == WeekPattern.every ||
           pattern == WeekPattern.every ||
           l.weekPattern == pattern) {
         return l;
@@ -293,6 +360,16 @@ class AppController extends ChangeNotifier {
 
   Future<void> addException(ScheduleException e) =>
       _editActive((p) => p.copyWith(exceptions: [...p.exceptions, e]));
+
+  /// Sửa một thay đổi lịch đã tạo, giữ nguyên mã của nó (A-09).
+  Future<void> updateException(ScheduleException e) => _editActive(
+    (p) => p.copyWith(
+      exceptions: [
+        for (final x in p.exceptions)
+          if (x.id == e.id) e else x,
+      ],
+    ),
+  );
 
   Future<void> deleteException(String id) => _editActive(
     (p) =>

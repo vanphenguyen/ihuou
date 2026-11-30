@@ -63,8 +63,12 @@ class Lesson {
   String get slotKey => '${dayPart.name}#$periodIndex';
 
   /// Tiết này có áp dụng cho tuần đã cho hay không.
+  ///
+  /// Tuần "mọi tuần" (chu kỳ đang tắt) thì tiết tuần A/B cũ vẫn hiện, để người
+  /// dùng thấy và sửa được, thay vì bị ẩn mà vẫn chiếm chỗ (F-05).
   bool appliesTo(WeekPattern patternOfWeek) {
     if (weekPattern == WeekPattern.every) return true;
+    if (patternOfWeek == WeekPattern.every) return true;
     return weekPattern == patternOfWeek;
   }
 

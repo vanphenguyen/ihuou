@@ -10,6 +10,8 @@ import '../models/tasks.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
 
 /// Màn hình Lịch riêng (BR-17).
 ///
@@ -38,15 +40,19 @@ class EventsScreen extends StatelessWidget {
         final profile = controller.activeProfile;
 
         return Scaffold(
-          appBar: AppBar(
+          appBar: ContentAppBar(
             title: Text(l10n.eventsTitle),
             actions: profile == null
                 ? null
                 : [
-                    IconButton(
-                      tooltip: l10n.eventsAdd,
-                      onPressed: () => _openForm(context),
-                      icon: const Icon(Icons.add),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: RoundButton(
+                        icon: Icons.add,
+                        tooltip: l10n.eventsAdd,
+                        onPressed: () => _openForm(context),
+                        filled: true,
+                      ),
                     ),
                   ],
           ),
@@ -272,7 +278,11 @@ class _EventFormState extends State<_EventForm> {
   late MinuteOfDay _end;
   DateKey? _date;
   int? _weekday;
-  String? _error;
+
+  /// Lỗi của từng chỗ, hiện ngay dưới chỗ đó (không gom về cuối bảng).
+  String? _titleError;
+  String? _whenError;
+  String? _timeError;
 
   @override
   void initState() {
@@ -301,7 +311,7 @@ class _EventFormState extends State<_EventForm> {
     if (picked == null || !mounted) return;
     setState(() {
       _date = picked;
-      _error = null;
+      _whenError = null;
     });
   }
 
@@ -310,7 +320,7 @@ class _EventFormState extends State<_EventForm> {
     if (picked == null || !mounted) return;
     setState(() {
       _start = picked;
-      _error = null;
+      _timeError = null;
     });
   }
 
@@ -319,30 +329,28 @@ class _EventFormState extends State<_EventForm> {
     if (picked == null || !mounted) return;
     setState(() {
       _end = picked;
-      _error = null;
+      _timeError = null;
     });
   }
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final title = _title.text.trim();
-    if (title.isEmpty) {
-      setState(() => _error = l10n.errorRequiredField);
-      return;
-    }
-    if (_mode == RecurrenceMode.once && _date == null) {
-      setState(() => _error = l10n.validationPickDate);
-      return;
-    }
-    if (_mode == RecurrenceMode.weekly && _weekday == null) {
-      setState(() => _error = l10n.validationPickWeekday);
-      return;
-    }
+    final missingWhen = (_mode == RecurrenceMode.once && _date == null) ||
+        (_mode == RecurrenceMode.weekly && _weekday == null);
     // Giờ kết thúc phải sau giờ bắt đầu, nếu không dòng thời gian vô nghĩa.
-    if (_end.minutes <= _start.minutes) {
-      setState(() => _error = l10n.eventsEndBeforeStart);
-      return;
-    }
+    final badTime = _end.minutes <= _start.minutes;
+    // Báo mọi chỗ sai cùng lúc, mỗi lỗi ngay dưới ô của nó.
+    setState(() {
+      _titleError = title.isEmpty ? l10n.errorRequiredField : null;
+      _whenError = !missingWhen
+          ? null
+          : (_mode == RecurrenceMode.once
+                ? l10n.validationPickDate
+                : l10n.validationPickWeekday);
+      _timeError = badTime ? l10n.eventsEndBeforeStart : null;
+    });
+    if (title.isEmpty || missingWhen || badTime) return;
 
     final place = _place.text.trim();
     final note = _note.text.trim();
@@ -417,6 +425,10 @@ class _EventFormState extends State<_EventForm> {
           controller: _title,
           label: l10n.eventsName,
           hint: l10n.eventsNameHint,
+          error: _titleError,
+          onChanged: (_) {
+            if (_titleError != null) setState(() => _titleError = null);
+          },
         ),
         _ChoiceWrap<RecurrenceMode>(
           label: l10n.eventsRepeat,
@@ -425,7 +437,7 @@ class _EventFormState extends State<_EventForm> {
           labelOf: l10n.recurrence,
           onPick: (v) => setState(() {
             _mode = v;
-            _error = null;
+            _whenError = null;
           }),
         ),
         if (_mode == RecurrenceMode.once)
@@ -442,9 +454,10 @@ class _EventFormState extends State<_EventForm> {
             labelOf: l10n.weekdayShort,
             onPick: (v) => setState(() {
               _weekday = v;
-              _error = null;
+              _whenError = null;
             }),
           ),
+        if (_whenError != null) _ErrorText(_whenError!),
         _PickerRow(
           label: l10n.eventsStart,
           value: fmt.time(_start),
@@ -455,9 +468,9 @@ class _EventFormState extends State<_EventForm> {
           value: fmt.time(_end),
           onTap: _pickEnd,
         ),
+        if (_timeError != null) _ErrorText(_timeError!),
         AppField(controller: _place, label: l10n.eventsPlace),
         AppField(controller: _note, label: l10n.lessonNote, maxLines: 3),
-        if (_error != null) _ErrorText(_error!),
         Padding(
           padding: const EdgeInsets.only(top: Insets.sm),
           child: Row(
@@ -484,9 +497,7 @@ class _EventFormState extends State<_EventForm> {
             child: TextButton(
               onPressed: _delete,
               style: TextButton.styleFrom(
-                foregroundColor: context.glass.isDark
-                    ? AppleColors.redDark
-                    : AppleColors.redLight,
+                foregroundColor: context.glass.danger,
               ),
               child: Text(l10n.actionDelete),
             ),
@@ -691,7 +702,7 @@ class _ErrorText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
-    final red = t.isDark ? AppleColors.redDark : AppleColors.redLight;
+    final red = t.danger;
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.sm, left: 2),
       child: Row(

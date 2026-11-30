@@ -9,6 +9,8 @@ import '../models/subject.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
 
 /// Màn hình môn học (BR-03).
 ///
@@ -28,15 +30,19 @@ class SubjectsScreen extends StatelessWidget {
         final profile = controller.activeProfile;
 
         return Scaffold(
-          appBar: AppBar(
+          appBar: ContentAppBar(
             title: Text(l10n.subjectsTitle),
             actions: profile == null
                 ? null
                 : [
-                    IconButton(
-                      tooltip: l10n.subjectsAdd,
-                      onPressed: () => _openForm(context),
-                      icon: const Icon(Icons.add),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: RoundButton(
+                        icon: Icons.add,
+                        tooltip: l10n.subjectsAdd,
+                        onPressed: () => _openForm(context),
+                        filled: true,
+                      ),
                     ),
                   ],
           ),
@@ -282,6 +288,9 @@ class _SubjectFormState extends State<_SubjectForm> {
   late final TextEditingController _room;
   late int _color;
 
+  /// Lỗi của ô tên, hiện ngay dưới ô (SnackBar bị bảng nhập che mất).
+  String? _nameError;
+
   @override
   void initState() {
     super.initState();
@@ -312,7 +321,14 @@ class _SubjectFormState extends State<_SubjectForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppField(controller: _name, label: l10n.subjectsName),
+        AppField(
+          controller: _name,
+          label: l10n.subjectsName,
+          error: _nameError,
+          onChanged: (_) {
+            if (_nameError != null) setState(() => _nameError = null);
+          },
+        ),
         AppField(
           controller: _shortName,
           label: l10n.subjectsShortName,
@@ -372,14 +388,20 @@ class _SubjectFormState extends State<_SubjectForm> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     final name = _name.text.trim();
     if (name.isEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.errorRequiredField)),
-      );
+      setState(() => _nameError = l10n.errorRequiredField);
+      return;
+    }
+    // Hai môn cùng tên thì không phân biệt được ở các bảng khác (F-11).
+    final key = subjectNameKey(name);
+    final dup = widget.controller.activeProfile?.subjects.where(
+      (s) => s.id != widget.subject?.id && subjectNameKey(s.name) == key,
+    );
+    if (dup != null && dup.isNotEmpty) {
+      setState(() => _nameError = l10n.subjectsDuplicateName(dup.first.name));
       return;
     }
 
@@ -415,4 +437,19 @@ class _SubjectFormState extends State<_SubjectForm> {
     if (!mounted) return;
     navigator.pop();
   }
+}
+
+const _viFrom = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+const _viTo = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
+
+/// Khóa so tên môn: bỏ khoảng trắng thừa, không phân biệt hoa thường và dấu
+/// tiếng Việt, để "toan " và "Toán" bị coi là trùng (F-11).
+String subjectNameKey(String name) {
+  final lower = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  final out = StringBuffer();
+  for (final ch in lower.split('')) {
+    final i = _viFrom.indexOf(ch);
+    out.write(i < 0 ? ch : _viTo[i]);
+  }
+  return out.toString();
 }

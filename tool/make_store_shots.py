@@ -28,11 +28,12 @@ OUT = ROOT / 'docs' / 'app-store' / 'screenshots'
 HEAD_FONT = str(ROOT / 'assets' / 'fonts' / 'Nunito-900.ttf')
 STATUS_FONT = str(ROOT / 'assets' / 'fonts' / 'Nunito-800.ttf')
 
-# Mau nen, cung tong xanh ngoc voi theme mac dinh va voi bieu tuong app.
-BG_TOP = (232, 246, 242)
-BG_BOTTOM = (198, 231, 223)
-INK = (13, 61, 53)
-SHADOW = (10, 50, 44)
+# Mau nen theo theme mac dinh Little Forest (lib/style/themes.dart): nen
+# F4F9EF, mau trang tri CFE8B5, chu 1F2A1C.
+BG_TOP = (244, 249, 239)
+BG_BOTTOM = (207, 232, 181)
+INK = (31, 42, 28)
+SHADOW = (30, 60, 25)
 
 # Hai co man hinh iPhone App Store Connect nhan: 6.9 inch va 6.3 inch.
 IPHONE_SIZES = [(1290, 2796), (1206, 2622)]
@@ -42,11 +43,11 @@ IPAD = (2064, 2752)
 
 # Thu tu anh tren store, va cau tieu de di kem.
 SHOTS = [
-    '1-today',
-    '2-timetable',
-    '3-homework',
-    '4-exams',
-    '5-supplies',
+    '1-home',
+    '2-day',
+    '3-week',
+    '4-tasks',
+    '5-share',
     '6-themes',
 ]
 
@@ -55,19 +56,19 @@ SHOTS = [
 HEADLINES = {
     'vi': [
         'Hôm nay học gì,\nmở ra là thấy',
+        'Biết ngay\ntiết đang học',
         'Cả tuần học\ngọn trong một trang',
-        'Bài tập nào\nđến hạn trước',
-        'Biết trước\nlịch kiểm tra',
-        'Soạn cặp\ntừ tối hôm trước',
-        'Tám giao diện,\nchọn cái mình thích',
+        'Bài tập và kiểm tra\nchung một danh sách',
+        'Gửi thời khóa biểu\ncho bạn cùng lớp',
+        'Ba giao diện,\nchọn cái mình thích',
     ],
     'en': [
         "Today's lessons,\nthe moment you open it",
+        "See which lesson\nis on right now",
         'Your whole week\non one screen',
-        'See which homework\nis due first',
-        'Know every exam\nbefore it arrives',
-        'Pack your bag\nthe night before',
-        'Eight looks.\nPick your favourite.',
+        'Homework and tests\nin one list',
+        'Send your timetable\nto classmates',
+        'Three looks.\nPick your favourite.',
     ],
 }
 
@@ -398,23 +399,27 @@ def main() -> None:
 
     print(f'Da tao {made} anh trong {OUT}')
 
-    # Anh gop de xem nhanh ca bo, khong gui len store.
+    # Anh gop de xem nhanh, moi co mot tam: hang tren vi, hang duoi en.
+    # Khong gui len store.
     sheets = ROOT / 'tool' / 'screenshots'
-    n = len(SHOTS)
-    for lang in HEADLINES:
-        sheet = Image.new('RGB', (n * 402 + (n + 1) * 20, 874 + 40), (255, 255, 255))
-        for i in range(n):
-            im = Image.open(OUT / '1290x2796' / lang / f'{i + 1}.png')
-            sheet.paste(im.resize((402, 874), Image.LANCZOS), (20 + i * 422, 20))
-        sheet.save(sheets / f'sheet_iphone_{lang}.png')
+    for old in glob.glob(str(sheets / 'sheet_*.png')):
+        os.remove(old)
+    n, gap, th = len(SHOTS), 20, 900
+    for W, H in IPHONE_SIZES + [IPAD]:
+        tw = round(W * th / H)
+        sheet = Image.new(
+            'RGB', (n * tw + (n + 1) * gap, 2 * th + 3 * gap), (255, 255, 255)
+        )
+        for row, lang in enumerate(HEADLINES):
+            for i in range(n):
+                im = Image.open(OUT / f'{W}x{H}' / lang / f'{i + 1}.png')
+                sheet.paste(
+                    im.resize((tw, th), Image.LANCZOS),
+                    (gap + i * (tw + gap), gap + row * (th + gap)),
+                )
+        sheet.save(sheets / f'sheet_{W}x{H}.png')
 
-        sheet = Image.new('RGB', (n * 516 + (n + 1) * 20, 688 + 40), (255, 255, 255))
-        for i in range(n):
-            im = Image.open(OUT / f'{IPAD[0]}x{IPAD[1]}' / lang / f'{i + 1}.png')
-            sheet.paste(im.resize((516, 688), Image.LANCZOS), (20 + i * 536, 20))
-        sheet.save(sheets / f'sheet_ipad_{lang}.png')
-
-    print(f'Anh gop de xem nhanh: {sheets}')
+    print(f'Anh gop de xem nhanh: {sheets}\\sheet_<co>.png')
 
 
 if __name__ == '__main__':

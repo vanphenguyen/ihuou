@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import '../style/glass.dart';
+import '../style/mascot.dart';
 import '../style/tokens.dart';
+
+export '../style/mascot.dart' show MascotPose;
 
 /// Tiêu đề của một nhóm nội dung.
 class SectionHeader extends StatelessWidget {
@@ -59,31 +63,44 @@ class EmptyState extends StatelessWidget {
     this.hint,
     this.icon,
     this.action,
+    this.pose = MascotPose.sitReading,
   });
 
   final String title;
   final String? hint;
+
+  /// Giữ cho tương thích với màn hình cũ. Linh vật đã thay chỗ của icon.
   final IconData? icon;
   final Widget? action;
+
+  /// Tư thế linh vật nhỏ phía trên chữ. Null thì không vẽ linh vật.
+  final MascotPose? pose;
 
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
+    final p = pose;
+    // Cuộn được: ở cỡ chữ lớn nhất, chữ cộng linh vật có thể cao hơn chỗ trống.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(Insets.xl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null)
+            if (p != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: Insets.md),
-                child: Icon(icon, size: 44, color: t.tertiaryLabel),
+                child: Mascot(p, size: 96),
+              )
+            else if (icon != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Insets.md),
+                child: Icon(icon, size: 44, color: t.secondaryLabel),
               ),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             if (hint != null)
               Padding(
@@ -135,20 +152,21 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.glass;
+    final bg = Color.alphaBlend(color.withValues(alpha: 0.14), t.card);
+    // Màu do chỗ gọi truyền vào có thể quá nhạt: chỉnh cho chữ đủ 4,5:1.
+    final fg = readableOn(color, bg);
     return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: color.withValues(alpha: 0.14),
-        shape: const StadiumBorder(),
-      ),
+      decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null)
               Padding(
-                padding: const EdgeInsets.only(right: 3),
-                child: Icon(icon, size: 12, color: color),
+                padding: const EdgeInsets.only(right: 4),
+                child: Icon(icon, size: 16, color: fg),
               ),
             // Phải bọc [Flexible]: nhãn này hay nằm trong ô lịch rất hẹp, mà
             // chữ tiếng Anh dài hơn tiếng Việt ("Cancelled" so với "Nghỉ").
@@ -159,7 +177,7 @@ class StatusPill extends StatelessWidget {
                 label,
                 style: Theme.of(
                   context,
-                ).textTheme.labelMedium?.copyWith(color: color),
+                ).textTheme.labelMedium?.copyWith(color: fg),
               ),
             ),
           ],
@@ -290,9 +308,7 @@ Future<bool> confirmAction(
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           style: TextButton.styleFrom(
-            foregroundColor: destructive
-                ? (t.isDark ? AppleColors.redDark : AppleColors.redLight)
-                : t.accent,
+            foregroundColor: destructive ? t.danger : t.accent,
           ),
           child: Text(confirmLabel),
         ),
@@ -315,6 +331,10 @@ Future<T?> showFormSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // Chạm nhầm ra ngoài hay vuốt xuống lúc cuộn từng làm mất hết chữ đang
+    // gõ. Bảng đã có nút Hủy ở trên cùng, nên chỉ đóng bằng nút.
+    isDismissible: false,
+    enableDrag: false,
     builder: (context) {
       final t = context.glass;
       return Padding(
@@ -341,9 +361,21 @@ Future<T?> showFormSheet<T>(
                 ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: Insets.screen),
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ),
+                      // Luôn có lối thoát rõ ràng, không bắt người dùng phải
+                      // biết thao tác kéo xuống (Apple HIG: sheets).
+                      TextButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        child: Text(AppLocalizations.of(context).actionCancel),
+                      ),
+                    ],
                   ),
                 ),
                 builder(context),
@@ -354,6 +386,42 @@ Future<T?> showFormSheet<T>(
       );
     },
   );
+}
+
+/// Câu báo lỗi chữ đỏ, đặt ngay dưới chỗ bị sai trong biểu mẫu.
+///
+/// Không dùng SnackBar trong bảng nhập: SnackBar nằm ở màn hình phía sau nên
+/// bị bảng nhập che mất, người dùng tưởng nút Lưu không chạy.
+class FieldError extends StatelessWidget {
+  const FieldError(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.glass;
+    final color = t.danger;
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.xs, bottom: Insets.md, left: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2, right: Insets.xs),
+            child: Icon(Icons.error_outline, size: 18, color: color),
+          ),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Ô nhập chữ dùng chung cho các biểu mẫu.
@@ -367,12 +435,18 @@ class AppField extends StatelessWidget {
     this.maxLines = 1,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.sentences,
+    this.error,
+    this.onChanged,
   });
 
   final TextEditingController controller;
   final String label;
   final String? hint;
   final String? help;
+
+  /// Lỗi của riêng ô này, hiện ngay dưới ô (không gom về cuối biểu mẫu).
+  final String? error;
+  final ValueChanged<String>? onChanged;
   final int maxLines;
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
@@ -394,7 +468,8 @@ class AppField extends StatelessWidget {
             maxLines: maxLines,
             keyboardType: keyboardType,
             textCapitalization: textCapitalization,
-            decoration: InputDecoration(hintText: hint),
+            onChanged: onChanged,
+            decoration: InputDecoration(hintText: hint, errorText: error),
           ),
           if (help != null)
             Padding(

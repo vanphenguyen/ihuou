@@ -21,6 +21,7 @@ import '../models/profile.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Phạm vi thời khóa biểu đem xuất.
 enum _Range { day, week }
@@ -63,9 +64,10 @@ class _ExportScreenState extends State<ExportScreen> {
     }
   }
 
-  /// Mã QR chỉ vẽ được khi chuỗi đủ ngắn (BR-11: không cắt bớt dữ liệu).
-  bool get _qrUsable =>
-      _payload.isNotEmpty && _payload.length <= ShareCodec.qrSafeLimit;
+  /// Mã QR tạm tắt: app chưa có máy quét, người nhận quét bằng camera iPhone
+  /// chỉ thấy một chuỗi chữ. Bật lại bằng điều kiện dưới khi đã có phần quét:
+  /// `_payload.isNotEmpty && _payload.length <= ShareCodec.qrSafeLimit`.
+  bool get _qrUsable => false;
 
   List<DateKey> get _days {
     final profile = widget.controller.activeProfile;
@@ -77,10 +79,12 @@ class _ExportScreenState extends State<ExportScreen> {
     return List.generate(7, (i) => start.addDays(i));
   }
 
-  Future<void> _shareFile(File file) async {
+  /// Mở bảng chia sẻ. Trả true chỉ khi người dùng thật sự gửi/lưu file đi
+  /// (A-24): bấm hủy thì không báo "đã xuất".
+  Future<bool> _shareFile(File file) async {
     final size = MediaQuery.of(context).size;
     // iPad cần điểm mở cho bảng chia sẻ của iOS.
-    await Share.shareXFiles(
+    final result = await Share.shareXFiles(
       [XFile(file.path)],
       subject: AppLocalizations.of(context).exportTitle,
       sharePositionOrigin: Rect.fromCenter(
@@ -89,6 +93,7 @@ class _ExportScreenState extends State<ExportScreen> {
         height: 1,
       ),
     );
+    return result.status == ShareResultStatus.success;
   }
 
   Future<void> _exportImage() async {
@@ -118,8 +123,9 @@ class _ExportScreenState extends State<ExportScreen> {
       final file = File('${dir.path}/ihuou-tkb-${DateKey.today().iso}.png');
       await file.writeAsBytes(bytes.buffer.asUint8List());
       if (!mounted) return;
-      await _shareFile(file);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exportDone)));
+      if (await _shareFile(file)) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.exportDone)));
+      }
     } catch (_) {
       // Ghi file lỗi thì chỉ báo một câu, không làm app văng (BRD 8.3).
       messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed)));
@@ -249,8 +255,9 @@ class _ExportScreenState extends State<ExportScreen> {
       final file = File('${dir.path}/ihuou-tkb-${DateKey.today().iso}.pdf');
       await file.writeAsBytes(await doc.save());
       if (!mounted) return;
-      await _shareFile(file);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exportDone)));
+      if (await _shareFile(file)) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.exportDone)));
+      }
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed)));
     } finally {
@@ -379,7 +386,7 @@ class _ExportScreenState extends State<ExportScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.exportTitle)),
+      appBar: ContentAppBar(title: Text(l10n.exportTitle)),
       body: GlassBackdrop(child: _constrain(context, body)),
     );
   }

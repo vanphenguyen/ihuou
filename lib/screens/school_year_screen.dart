@@ -8,6 +8,8 @@ import '../models/ids.dart';
 import '../models/period_slot.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
 
 /// Năm học và học kỳ (BR-14).
 ///
@@ -89,6 +91,8 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
         // Học kỳ mặc định nằm trong khoảng của năm học.
         initialStart: year.start,
         initialEnd: year.end,
+        minDate: year.start,
+        maxDate: year.end,
       ),
     );
     if (draft == null) return;
@@ -118,6 +122,8 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
         initialName: term.name,
         initialStart: term.start,
         initialEnd: term.end,
+        minDate: year.start,
+        maxDate: year.end,
       ),
     );
     if (draft == null) return;
@@ -161,13 +167,17 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: ContentAppBar(
         title: Text(l10n.yearTitle),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: l10n.yearAdd,
-            onPressed: _addYear,
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: RoundButton(
+              icon: Icons.add,
+              tooltip: l10n.yearAdd,
+              onPressed: _addYear,
+              filled: true,
+            ),
           ),
         ],
       ),
@@ -243,9 +253,7 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline),
                           tooltip: l10n.actionDelete,
-                          color: t.isDark
-                              ? AppleColors.redDark
-                              : AppleColors.redLight,
+                          color: t.danger,
                           onPressed: () => _deleteTerm(year, term),
                         ),
                         onTap: () => _editTerm(year, term),
@@ -266,9 +274,7 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
                       title: l10n.actionDelete,
                       leading: Icon(
                         Icons.delete_outline,
-                        color: t.isDark
-                            ? AppleColors.redDark
-                            : AppleColors.redLight,
+                        color: t.danger,
                       ),
                       onTap: () => _deleteYear(year),
                     ),
@@ -314,6 +320,8 @@ class _RangeForm extends StatefulWidget {
     this.initialName,
     this.initialStart,
     this.initialEnd,
+    this.minDate,
+    this.maxDate,
   });
 
   final String nameLabel;
@@ -321,6 +329,10 @@ class _RangeForm extends StatefulWidget {
   final String? initialName;
   final DateKey? initialStart;
   final DateKey? initialEnd;
+
+  /// Khoảng của năm học chứa học kỳ này. Null với chính năm học.
+  final DateKey? minDate;
+  final DateKey? maxDate;
 
   @override
   State<_RangeForm> createState() => _RangeFormState();
@@ -370,10 +382,18 @@ class _RangeFormState extends State<_RangeForm> {
     });
   }
 
+  /// Học kỳ phải nằm trong khoảng của năm học (nếu có giới hạn).
+  bool get _outside {
+    final min = widget.minDate;
+    final max = widget.maxDate;
+    if (min == null || max == null) return false;
+    return _start.isBefore(min) || max.isBefore(_end);
+  }
+
   void _submit() {
     final name = _name.text.trim();
     final invalid = _end.isBefore(_start);
-    if (name.isEmpty || invalid) {
+    if (name.isEmpty || invalid || _outside) {
       setState(() {
         _nameMissing = name.isEmpty;
         _rangeInvalid = invalid;
@@ -390,7 +410,7 @@ class _RangeFormState extends State<_RangeForm> {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
     final t = context.glass;
-    final errorColor = t.isDark ? AppleColors.redDark : AppleColors.redLight;
+    final errorColor = t.danger;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -399,17 +419,11 @@ class _RangeFormState extends State<_RangeForm> {
           controller: _name,
           label: widget.nameLabel,
           hint: widget.nameHint,
+          error: _nameMissing ? l10n.errorRequiredField : null,
+          onChanged: (_) {
+            if (_nameMissing) setState(() => _nameMissing = false);
+          },
         ),
-        if (_nameMissing)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Insets.md, left: 2),
-            child: Text(
-              l10n.errorRequiredField,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: errorColor),
-            ),
-          ),
         RowGroup(
           children: [
             AppRow(
@@ -436,6 +450,13 @@ class _RangeFormState extends State<_RangeForm> {
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: errorColor),
+            ),
+          ),
+        if (!_rangeInvalid && _outside)
+          FieldError(
+            l10n.yearTermOutsideYear(
+              fmt.fullDate(widget.minDate!),
+              fmt.fullDate(widget.maxDate!),
             ),
           ),
         const SizedBox(height: Insets.lg),

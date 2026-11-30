@@ -42,12 +42,21 @@ dependencies:
   #file_picker: ^8.1.7
   file_selector: ^1.1.0
 
+  # Mở trang Cài đặt của iHuou trong máy (đường dẫn `app-settings:`), để
+  # người dùng bật lại thông báo khi đã từ chối (BR-07).
+  url_launcher: ^6.3.0
+
+  # Đọc giờ hiện tại qua `clock` để test và ảnh App Store cố định được ngày
+  # (withClock). Khi chạy thật vẫn là giờ máy.
+  clock: ^1.1.2
+
   # Nhắc tiết học, bài tập, kiểm tra (BR-07). Chỉ nhắc trên máy.
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.0
 
-  # Widget ngoài màn hình chính của iPhone (BR-08).
-  home_widget: ^0.7.0
+  # Widget ngoài màn hình chính (BR-08): KHÔNG có trong bản 1. Gói
+  # `home_widget` đã gỡ vì thiếu PrivacyInfo.xcprivacy. Thêm lại ở bản sau,
+  # cùng lúc gắn target widget trong Xcode (docs/IOS_WIDGET.md).
 
 dev_dependencies:
   flutter_test:
@@ -61,6 +70,9 @@ flutter:
 
   assets:
     - assets/subjects/
+    # Linh vật theo theme (1..7 là các tư thế, xem lib/style/mascot.dart).
+    - assets/mascot/bloom/
+    - assets/mascot/explorer/
 
   fonts:
     # Nunito: chữ bo tròn, thân thiện với học sinh, có đủ dấu tiếng Việt.

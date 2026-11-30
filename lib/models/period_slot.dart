@@ -166,6 +166,15 @@ class SchoolYear {
 
   bool contains(DateKey day) => day.isWithin(start, end);
 
+  /// Tuần học thứ mấy của năm học: tuần chứa ngày khai giảng [start] là tuần 1.
+  /// Trả null khi [day] nằm ngoài năm học.
+  int? weekNumberOn(DateKey day, {int firstWeekday = DateTime.monday}) {
+    if (!contains(day)) return null;
+    final first = start.startOfWeek(firstWeekday: firstWeekday);
+    final current = day.startOfWeek(firstWeekday: firstWeekday);
+    return current.daysSince(first) ~/ 7 + 1;
+  }
+
   /// Học kỳ chứa ngày đã cho, hoặc null nếu ngày nằm ngoài mọi học kỳ.
   Term? termOn(DateKey day) {
     for (final t in terms) {
