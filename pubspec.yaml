@@ -39,7 +39,8 @@ dependencies:
   share_plus: ^10.1.4
 
   # Chọn file khi nhập dữ liệu hoặc khôi phục sao lưu (BR-09, BR-19).
-  file_picker: ^8.1.7
+  #file_picker: ^8.1.7
+  file_selector: ^1.1.0
 
   # Nhắc tiết học, bài tập, kiểm tra (BR-07). Chỉ nhắc trên máy.
   flutter_local_notifications: ^18.0.1
