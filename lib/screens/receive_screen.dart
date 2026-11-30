@@ -1,6 +1,4 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart' show openFile;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_controller.dart';
@@ -71,10 +69,9 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
-      final picked = await FilePicker.platform.pickFiles();
-      final path = picked?.files.single.path;
-      if (path == null) return;
-      final raw = await File(path).readAsString();
+      final picked = await openFile();
+      if (picked == null) return;
+      final raw = await picked.readAsString();
       if (!mounted) return;
       _code.text = raw.trim();
       _decode(raw);
