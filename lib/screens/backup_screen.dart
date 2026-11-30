@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart' show openFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -74,10 +74,9 @@ class _BackupScreenState extends State<BackupScreen> {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
-      final picked = await FilePicker.platform.pickFiles();
-      final path = picked?.files.single.path;
-      if (path == null) return;
-      final raw = await File(path).readAsString();
+      final picked = await openFile();
+      if (picked == null) return;
+      final raw = await picked.readAsString();
       if (!mounted) return;
       final result = inspectImport(raw);
       setState(() {
