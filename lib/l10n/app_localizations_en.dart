@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'iHuou';
 
   @override
-  String get appTagline => 'Learn · Plan · Grow';
+  String get appTagline => 'Timetable, homework and exams';
 
   @override
   String get actionSave => 'Save';
@@ -31,21 +31,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionAdd => 'Add';
 
   @override
-  String get actionDone => 'Done';
-
-  @override
-  String get actionClose => 'Close';
-
-  @override
-  String get actionContinue => 'Continue';
-
-  @override
-  String get actionBack => 'Back';
-
-  @override
-  String get actionSkip => 'Skip';
-
-  @override
   String get actionConfirm => 'Confirm';
 
   @override
@@ -58,25 +43,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionCopied => 'Copied';
 
   @override
-  String get actionSelectAll => 'Select all';
-
-  @override
   String get actionToday => 'Today';
 
   @override
-  String get actionRetry => 'Try again';
-
-  @override
-  String get tabToday => 'Today';
-
-  @override
   String get tabTimetable => 'Timetable';
-
-  @override
-  String get tabHomework => 'Homework';
-
-  @override
-  String get tabMore => 'More';
 
   @override
   String get welcomeTitle => 'Hello';
@@ -246,12 +216,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayDayOff => 'No school today';
 
   @override
-  String get todayNextLesson => 'Next lesson';
-
-  @override
-  String get todayFirstLesson => 'First lesson';
-
-  @override
   String todayLessonsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -264,13 +228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get todayDueToday => 'Due today';
-
-  @override
   String get todayDueSoon => 'Due soon';
-
-  @override
-  String get todayExamSoon => 'Exams coming up';
 
   @override
   String get todayBringToday => 'Bring today';
@@ -280,9 +238,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayAllDone => 'All homework done.';
-
-  @override
-  String get todayTomorrow => 'Tomorrow';
 
   @override
   String get timetableWeekView => 'Week';
@@ -295,7 +250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timetableEmptyHint =>
-      'Tap Add lesson to build your timetable, or get one from a classmate under Share.';
+      'Tap Add lesson to build your timetable, or go to More > Receive a timetable to use one a classmate sent you.';
 
   @override
   String get timetableAddLesson => 'Add lesson';
@@ -308,7 +263,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String timetableWeekOf(String start, String end) {
-    return 'Week of $start – $end';
+    return '$start – $end';
   }
 
   @override
@@ -327,9 +282,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String timetableCopiedDay(String day) {
     return 'Copied the lessons from $day.';
   }
-
-  @override
-  String get timetableMoveLesson => 'Move lesson';
 
   @override
   String get timetableSlotTaken =>
@@ -413,7 +365,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subjectsDeleteBody =>
-      'Lessons and homework linked to this subject will no longer have one. The timetable keeps those periods.';
+      'Its lessons on the timetable are deleted too. Homework is kept but will show \"No subject\".';
 
   @override
   String subjectsInUse(int count) {
@@ -479,7 +431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subjectTechnology => 'Technology';
 
   @override
-  String get subjectDefence => 'National defence education';
+  String get subjectDefence => 'National defence and security education';
 
   @override
   String get subjectExperience => 'Experiential activities';
@@ -518,13 +470,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeworkTodo => 'To do';
 
   @override
-  String get homeworkEmpty => 'No homework yet.';
-
-  @override
-  String get homeworkEmptyHint =>
-      'Write homework down here so you don\'t miss a deadline.';
-
-  @override
   String get homeworkOverdue => 'Overdue';
 
   @override
@@ -559,21 +504,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeworkFilterAll => 'All';
 
   @override
-  String get homeworkFilterTodo => 'To do';
-
-  @override
   String get homeworkFilterDone => 'Done';
-
-  @override
-  String get homeworkGroupBySubject => 'By subject';
-
-  @override
-  String get homeworkGroupByDue => 'By due date';
-
-  @override
-  String homeworkDoneCount(int done, int total) {
-    return '$done of $total done';
-  }
 
   @override
   String get examsTitle => 'Exams';
@@ -628,16 +559,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get examKindQuiz => 'Short test';
+  String get examKindQuiz => '15-minute test';
 
   @override
-  String get examKindPeriodic => 'Periodic test';
+  String get examKindPeriodic => '45-minute test';
 
   @override
-  String get examKindMidterm => 'Mid-term';
+  String get examKindMidterm => 'Mid-term exam';
 
   @override
-  String get examKindFinal => 'End of term';
+  String get examKindFinal => 'End-of-term exam';
 
   @override
   String get examKindOther => 'Other';
@@ -799,9 +730,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsGeneral => 'General';
-
-  @override
   String get settingsLanguage => 'Language';
 
   @override
@@ -846,15 +774,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReminders => 'Reminders';
 
   @override
-  String get settingsData => 'Data';
-
-  @override
-  String get settingsAbout => 'About';
-
-  @override
-  String settingsVersion(String version) {
-    return 'Version $version';
-  }
+  String get settingsAbout => 'About iHuou';
 
   @override
   String get settingsPrivacy => 'Privacy';
@@ -884,30 +804,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeGroupNature => 'Nature';
-
-  @override
-  String get themeDefault => 'Teal';
-
-  @override
-  String get themeOcean => 'Ocean';
-
-  @override
-  String get themeMint => 'Mint';
-
-  @override
-  String get themeLeaf => 'Fresh leaf';
-
-  @override
-  String get themeSunrise => 'Sunrise';
-
-  @override
-  String get themeBlossom => 'Blossom';
-
-  @override
-  String get themeGrape => 'Grape';
-
-  @override
-  String get themeInk => 'Ink';
 
   @override
   String get themePreview => 'Preview';
@@ -1078,28 +974,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send your timetable to a classmate or to another device. What you share holds only subjects and times, no name and no school.';
 
   @override
-  String get shareByQr => 'QR code';
-
-  @override
   String get shareByCode => 'Text code';
 
   @override
   String get shareByFile => 'File';
 
   @override
-  String get shareQrHelp => 'Ask the other person to open iHuou and scan this.';
+  String get shareQrHelp =>
+      'The other person opens iHuou, goes to More > Receive a timetable and pastes the share code.';
 
   @override
   String get shareCodeHelp =>
-      'Copy this and send it by message. They paste it under Receive a timetable.';
+      'Copy this and send it in a message. They paste it in More > Receive a timetable.';
 
   @override
   String get shareFileHelp =>
       'Send the file by AirDrop, chat, email, whatever suits you.';
-
-  @override
-  String get shareTooBigForQr =>
-      'This timetable is too long for one QR code. Use the text code or a file instead.';
 
   @override
   String get shareNothingToShare =>
@@ -1114,7 +1004,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiveIntro =>
-      'Paste the code you were sent or pick the file. You\'ll see what\'s inside before anything is saved.';
+      'Paste the code or choose the file someone sent you. You\'ll see what\'s inside before anything is saved.';
 
   @override
   String get receivePasteCode => 'Paste the code';
@@ -1213,7 +1103,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRestoreBody =>
-      'The app will use the data in the file. What\'s on the device now gets replaced.';
+      'Everything on this device, for every profile, will be replaced by the data in the file. This can\'t be undone.';
 
   @override
   String get backupRestoreDone => 'Data restored.';
@@ -1258,25 +1148,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportFailed => 'The file couldn\'t be made. Please try again.';
 
   @override
-  String get widgetTitle => 'Home screen widget';
-
-  @override
-  String get widgetHelp =>
-      'Press and hold your iPhone home screen, tap the plus in the corner, find iHuou and pick the size you want.';
-
-  @override
-  String get widgetToday => 'Today';
-
-  @override
-  String get widgetNextLesson => 'Next lesson';
-
-  @override
-  String get widgetNoLesson => 'No lessons';
-
-  @override
-  String get widgetTomorrow => 'Tomorrow';
-
-  @override
   String get emptyNoData => 'Nothing here yet.';
 
   @override
@@ -1292,22 +1163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationPickDate => 'Please pick a date.';
 
   @override
-  String get dateToday => 'Today';
-
-  @override
-  String get dateTomorrow => 'Tomorrow';
-
-  @override
-  String get dateYesterday => 'Yesterday';
-
-  @override
-  String get aboutDeferredTitle => 'Not in this version';
-
-  @override
-  String get aboutDeferredBody =>
-      'Reading a timetable from a photo, and the web page for sharing over the internet, are coming in a later version.';
-
-  @override
   String get sampleStudentName => 'Hoàng Thu Hương';
 
   @override
@@ -1315,20 +1170,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sampleSchoolName => 'THPT Triệu Quang Phục';
-
-  @override
-  String get sampleLoaded => 'Sample data loaded.';
-
-  @override
-  String get sampleClearTitle => 'Delete the sample?';
-
-  @override
-  String get sampleClearBody =>
-      'The sample profile and all of its lessons will be removed so you can start fresh.';
-
-  @override
-  String get settingsGeneralHelp =>
-      'Applies to the whole device, for every profile.';
 
   @override
   String get settingsProfileSectionHelp =>
@@ -1341,10 +1182,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String periodsDeleteTitle(int index) {
     return 'Delete period $index?';
   }
-
-  @override
-  String get periodsDeleteBody =>
-      'The bell time for this period is removed. Lessons placed in it stay in the timetable but no longer have a time.';
 
   @override
   String get yearDeleteTitle => 'Delete this school year?';
@@ -1392,7 +1229,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timetableDeleteLessonBody =>
-      'The lesson is removed from the weekly timetable. Homework and marks you saved for that subject are kept.';
+      'The lesson is removed from the weekly timetable. Homework and exams for that subject are kept.';
 
   @override
   String get timetableCopyFrom => 'Copy from';
@@ -1408,6 +1245,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get timetableCopyConfirmBody =>
       'The lessons already on that day will be replaced by the ones you copy.';
+
+  @override
+  String get timetableCopyEmptySource =>
+      'The day you picked has no lessons to copy. Pick another day.';
 
   @override
   String get homeworkDeleteTitle => 'Delete this homework?';
@@ -1464,7 +1305,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suppliesPackedResetsDaily =>
-      'Packed marks clear when a new day starts.';
+      '\"Packed\" marks clear when a new day starts.';
 
   @override
   String get suppliesDeleteTitle => 'Delete this item?';
@@ -1472,9 +1313,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get suppliesDeleteBody =>
       'The item is removed from your packing list.';
-
-  @override
-  String get homeworkNoneInFilter => 'No homework marked done yet.';
 
   @override
   String notifLessonTitle(String subject) {
@@ -1521,4 +1359,206 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifChangeBody => 'Open iHuou to check.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSchedule => 'Schedule';
+
+  @override
+  String get navTasks => 'To do';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get themeForest => 'Little Forest';
+
+  @override
+  String get themeBloom => 'Sweet Bloom';
+
+  @override
+  String get themeExplorer => 'Brave Explorer';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeInUse => 'In use';
+
+  @override
+  String get homeHello => 'Hello!';
+
+  @override
+  String homeLessonsToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons today',
+      one: '1 lesson today',
+      zero: 'No lessons today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeLessonsOnDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+      zero: 'No lessons',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeNextAt(String subject, String time) {
+    return 'Next: $subject at $time';
+  }
+
+  @override
+  String get homeDoneForToday => 'School is done for today!';
+
+  @override
+  String get homeSeeWeek => 'See week';
+
+  @override
+  String get homeSeeAll => 'All tasks';
+
+  @override
+  String get lessonNow => 'Now';
+
+  @override
+  String get tasksGroupSoon => 'Today and tomorrow';
+
+  @override
+  String get tasksGroupThisWeek => 'This week';
+
+  @override
+  String get tasksGroupLater => 'Later';
+
+  @override
+  String get tasksEmpty => 'Nothing to do yet.';
+
+  @override
+  String get tasksEmptyHint =>
+      'Write down homework or exams here so you don\'t forget.';
+
+  @override
+  String tasksDue(String when) {
+    return 'Due: $when';
+  }
+
+  @override
+  String tasksReview(String scope) {
+    return 'Revise: $scope';
+  }
+
+  @override
+  String timetableBreak(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes-minute break',
+      one: '1-minute break',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timetableWeekNumber(int week) {
+    return 'Week $week';
+  }
+
+  @override
+  String get timetablePrevDay => 'Previous day';
+
+  @override
+  String get timetableNextDay => 'Next day';
+
+  @override
+  String get moreStudy => 'School';
+
+  @override
+  String get moreShareData => 'Sharing and data';
+
+  @override
+  String get moreProfileActions => 'Switch profile · Add profile';
+
+  @override
+  String get moreOtherSettings => 'More settings';
+
+  @override
+  String get statusOn => 'On';
+
+  @override
+  String get statusOff => 'Off';
+
+  @override
+  String get actionDiscard => 'Discard';
+
+  @override
+  String get unsavedTitle => 'Unsaved changes';
+
+  @override
+  String get unsavedBody =>
+      'You changed something but haven\'t tapped Save. If you leave now, your new choice will be lost.';
+
+  @override
+  String get unsavedKeepEditing => 'Stay';
+
+  @override
+  String get exceptionsEdit => 'Edit change';
+
+  @override
+  String periodsDeleteAffected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count lessons are placed in this period. They stay in the timetable but will no longer have a time.',
+      one: '1 lesson is placed in this period. It stays in the timetable but will no longer have a time.',
+      zero: 'No lessons are placed in this period, so the timetable is not affected.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timetableSlotTakenBy(String subject) {
+    return 'This period already has $subject. Pick another period or remove the $subject lesson first.';
+  }
+
+  @override
+  String periodsOverlap(String period, String range) {
+    return 'This time overlaps $period ($range).';
+  }
+
+  @override
+  String get homeworkAssignedAfterDue =>
+      'The assigned date must be on or before the due date.';
+
+  @override
+  String yearTermOutsideYear(String start, String end) {
+    return 'The term must be inside the school year ($start – $end).';
+  }
+
+  @override
+  String exceptionsMakeupSlotTaken(String subject) {
+    return 'This period already has $subject. Use Change lesson or pick a free period.';
+  }
+
+  @override
+  String get exceptionsLessonOffEmpty =>
+      'There is no lesson in this period on the chosen days.';
+
+  @override
+  String subjectsDuplicateName(String name) {
+    return 'You already have a subject called $name. Please use another name.';
+  }
 }

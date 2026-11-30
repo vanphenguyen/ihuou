@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -20,6 +21,10 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
+
+  // Nạp dữ liệu ngày giờ của mọi ngôn ngữ trước khi đặt lịch nhắc: chữ trong
+  // thông báo dùng Fmt, có thể chạy trước khi giao diện kịp nạp dữ liệu này.
+  await initializeDateFormatting();
 
   final controller = AppController();
   if (kScreenshotMode) {

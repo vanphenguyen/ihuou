@@ -124,7 +124,31 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     required this.glassSigma,
     required this.saturation,
     required this.isDark,
+    this.highlight = const Color(0xFFFFF4D6),
+    this.onHighlight = const Color(0xFF7A4E00),
+    this.deco = const Color(0xFFCFE8B5),
+    this.warning = const Color(0xFFC2410C),
+    this.danger = const Color(0xFFB3261E),
+    this.mascotSet = 'explorer',
   });
+
+  /// Nền nhấn nhẹ: tiết đang học, thẻ kiểm tra, ô icon trong danh sách.
+  final Color highlight;
+
+  /// Chữ đặt trên [highlight]. Đã kiểm tra tương phản >= 4,5:1.
+  final Color onHighlight;
+
+  /// Màu trang trí (vòng tròn sau linh vật). Không dùng cho chữ.
+  final Color deco;
+
+  /// Màu "quá hạn", dùng chung một tông cam đỏ cho mọi theme.
+  final Color warning;
+
+  /// Màu lỗi và thao tác xóa.
+  final Color danger;
+
+  /// Thư mục ảnh linh vật trong assets/mascot/.
+  final String mascotSet;
 
   /// Mã theme đang dùng, để lưu vào hồ sơ (BR-20.4: theme có định danh).
   final String themeId;
@@ -171,7 +195,19 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     double? glassSigma,
     double? saturation,
     bool? isDark,
+    Color? highlight,
+    Color? onHighlight,
+    Color? deco,
+    Color? warning,
+    Color? danger,
+    String? mascotSet,
   }) => GlassTokens(
+    highlight: highlight ?? this.highlight,
+    onHighlight: onHighlight ?? this.onHighlight,
+    deco: deco ?? this.deco,
+    warning: warning ?? this.warning,
+    danger: danger ?? this.danger,
+    mascotSet: mascotSet ?? this.mascotSet,
     themeId: themeId ?? this.themeId,
     themeVersion: themeVersion ?? this.themeVersion,
     accent: accent ?? this.accent,
@@ -209,8 +245,55 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
       glassSigma: ui.lerpDouble(glassSigma, other.glassSigma, t)!,
       saturation: ui.lerpDouble(saturation, other.saturation, t)!,
       isDark: t < 0.5 ? isDark : other.isDark,
+      highlight: Color.lerp(highlight, other.highlight, t)!,
+      onHighlight: Color.lerp(onHighlight, other.onHighlight, t)!,
+      deco: Color.lerp(deco, other.deco, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
+      mascotSet: t < 0.5 ? mascotSet : other.mascotSet,
     );
   }
+
+  /// Màu môn học đã chỉnh độ sáng cho đủ tương phản (>= 3:1) trên thẻ.
+  ///
+  /// Màu môn do người dùng chọn, có thể quá nhạt trên nền trắng hoặc quá tối
+  /// trên nền tối. Giữ nguyên sắc màu, chỉ đổi độ sáng.
+  Color subjectInk(int colorValue) =>
+      readableOn(Color(colorValue).withAlpha(255), card, min: 3.4);
+
+  /// Nền nhạt của ô icon môn học.
+  Color subjectFill(int colorValue) =>
+      Color.alphaBlend(subjectInk(colorValue).withValues(alpha: 0.16), card);
+
+  /// Màu icon đặt trên ô [subjectFill]: đo với nền ô chứ không đo với nền
+  /// thẻ, vì nền ô đã pha màu nên tối/sáng hơn thẻ (L-01).
+  Color subjectTileInk(int colorValue) =>
+      readableOn(subjectInk(colorValue), subjectFill(colorValue), min: 3.4);
+}
+
+/// Tỉ lệ tương phản WCAG giữa hai màu (1 đến 21).
+double contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final hi = la > lb ? la : lb;
+  final lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/// Đổi dần [fg] về đen (nền sáng) hoặc trắng (nền tối) tới khi đủ [min].
+///
+/// Dùng cho chữ có màu do chỗ gọi truyền vào (nhãn trạng thái, màu môn), để
+/// màu nào truyền vào cũng đọc được.
+Color readableOn(Color fg, Color bg, {double min = 4.5}) {
+  if (contrastRatio(fg, bg) >= min) return fg;
+  final towards = bg.computeLuminance() > 0.35
+      ? const Color(0xFF000000)
+      : const Color(0xFFFFFFFF);
+  for (var i = 1; i <= 20; i++) {
+    final c = Color.lerp(fg, towards, i / 20)!;
+    if (contrastRatio(c, bg) >= min) return c;
+  }
+  return towards;
 }
 
 /// Lấy bộ giá trị giao diện từ context.
@@ -222,20 +305,21 @@ extension GlassTokensX on BuildContext {
       Theme.of(this).extension<GlassTokens>() ?? _fallbackTokens;
 }
 
-final GlassTokens _fallbackTokens = GlassTokens(
+/// Dự phòng: bản sáng của theme Little Forest (giống theme mặc định).
+const GlassTokens _fallbackTokens = GlassTokens(
   themeId: 'default',
-  themeVersion: 1,
-  accent: AppleColors.tealLight,
-  onAccent: Colors.white,
-  background: AppleColors.groupedBgLight,
-  card: AppleColors.cardLight,
-  label: AppleColors.labelLight,
-  secondaryLabel: AppleColors.secondaryLabelLight,
-  tertiaryLabel: AppleColors.tertiaryLabelLight,
-  separator: AppleColors.separatorLight,
-  glassTint: const Color(0x9EFFFFFF),
-  glassBorder: const Color(0x8CFFFFFF),
-  glassSigma: Blur.regular,
-  saturation: 1.6,
+  themeVersion: 2,
+  accent: Color(0xFF2E7D32),
+  onAccent: Color(0xFFFFFFFF),
+  background: Color(0xFFF4F9EF),
+  card: Color(0xFFFFFFFF),
+  label: Color(0xFF1F2A1C),
+  secondaryLabel: Color(0xFF4D5B48),
+  tertiaryLabel: Color(0xFF7A8576),
+  separator: Color(0xFFDCE8D3),
+  glassTint: Color(0xFFFFFFFF),
+  glassBorder: Color(0xFFDCE8D3),
+  glassSigma: 0,
+  saturation: 1,
   isDark: false,
 );

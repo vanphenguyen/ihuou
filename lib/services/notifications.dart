@@ -6,7 +6,9 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart' show Fmt;
 import '../logic/reminder_plan.dart';
+import '../models/date_key.dart' show MinuteOfDay;
 import '../models/profile.dart';
 
 /// Chữ hiển thị của một thông báo, đã dịch sẵn.
@@ -21,6 +23,10 @@ class NotificationText {
 ///
 /// Tách khỏi phần gửi thông báo để test được mà không cần máy thật. BRD 8.6
 /// buộc mọi chữ hiện ra đều phải dịch, kể cả chữ trong thông báo.
+/// Giờ trong thông báo ghi giống trong app: "7:00" (vi) hoặc "7:00 AM" (en).
+String _time(AppLocalizations l10n, MinuteOfDay? m) =>
+    m == null ? '' : Fmt(l10n.localeName).time(m);
+
 NotificationText reminderText(AppLocalizations l10n, PlannedReminder r) {
   final subject = r.subjectName ?? '';
   switch (r.kind) {
@@ -29,7 +35,7 @@ NotificationText reminderText(AppLocalizations l10n, PlannedReminder r) {
         l10n.notifLessonTitle(subject),
         l10n.notifLessonBody(
           r.periodIndex ?? 0,
-          r.startTime?.toString() ?? '',
+          _time(l10n, r.startTime),
         ),
       );
     case ReminderKind.tomorrow:
@@ -37,7 +43,7 @@ NotificationText reminderText(AppLocalizations l10n, PlannedReminder r) {
         l10n.notifTomorrowTitle,
         l10n.notifTomorrowBody(
           r.lessonCount ?? 0,
-          r.startTime?.toString() ?? '',
+          _time(l10n, r.startTime),
         ),
       );
     case ReminderKind.homework:
@@ -118,6 +124,27 @@ class NotificationService {
       return granted ?? false;
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Xin quyền, nhưng phân biệt được "không có nền tảng" với "bị từ chối".
+  ///
+  /// Trả về null khi không hỏi được (web, test, máy không phải iPhone), để
+  /// màn hình không báo nhầm "bạn đã tắt thông báo". Trên iOS, nếu người dùng
+  /// đã trả lời từ trước thì hệ thống không hỏi lại mà chỉ trả kết quả cũ.
+  Future<bool?> requestPermissionStatus() async {
+    if (!enabled) return null;
+    await init();
+    if (!_ready) return null;
+    try {
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      if (ios == null) return null;
+      return await ios.requestPermissions(alert: true, badge: true, sound: true);
+    } catch (_) {
+      return null;
     }
   }
 

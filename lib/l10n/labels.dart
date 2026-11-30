@@ -80,16 +80,11 @@ extension Labels on AppLocalizations {
 
   /// Tên theme đã dịch. Theme lạ thì trả tên theme mặc định, để giao diện
   /// không bao giờ hiện chuỗi rỗng (BR-20.4).
-  String themeName(String id) => switch (id) {
-    'default' => themeDefault,
-    'ocean' => themeOcean,
-    'mint' => themeMint,
-    'leaf' => themeLeaf,
-    'sunrise' => themeSunrise,
-    'blossom' => themeBlossom,
-    'grape' => themeGrape,
-    'ink' => themeInk,
-    _ => themeDefault,
+  /// Mã theme cũ (ocean, blossom...) được đổi sang theme mới trước khi lấy tên.
+  String themeName(String id) => switch (ThemeCatalog.resolveId(id)) {
+    ThemeCatalog.bloomId => themeBloom,
+    ThemeCatalog.explorerId => themeExplorer,
+    _ => themeForest,
   };
 
   String themeGroup(ThemeGroup v) => switch (v) {
@@ -145,17 +140,27 @@ class Fmt {
 
   final String locale;
 
+  /// Mẫu chuẩn của `intl` cho tiếng Việt viết tắt kiểu "Th 2, 30 thg 11",
+  /// người Việt không viết như vậy. Tiếng Việt tự đặt mẫu số: "30/11".
+  bool get _vi => locale.toLowerCase().startsWith('vi');
+
   /// Ngày và tháng, ví dụ 29/11 hoặc Nov 29.
-  String dayMonth(DateKey d) =>
-      DateFormat.MMMd(locale).format(d.toDateTime());
+  String dayMonth(DateKey d) => (_vi
+          ? DateFormat('d/M', locale)
+          : DateFormat.MMMd(locale))
+      .format(d.toDateTime());
 
-  /// Ngày đầy đủ, ví dụ 29 tháng 11, 2026.
-  String fullDate(DateKey d) =>
-      DateFormat.yMMMMd(locale).format(d.toDateTime());
+  /// Ngày đầy đủ, ví dụ 29/11/2026 hoặc November 29, 2026.
+  String fullDate(DateKey d) => (_vi
+          ? DateFormat('d/M/y', locale)
+          : DateFormat.yMMMMd(locale))
+      .format(d.toDateTime());
 
-  /// Thứ và ngày, ví dụ Thứ Bảy, 29/11.
-  String weekdayAndDate(DateKey d) =>
-      DateFormat.MMMEd(locale).format(d.toDateTime());
+  /// Thứ và ngày, ví dụ Thứ Bảy, 29/11 hoặc Sat, Nov 29.
+  String weekdayAndDate(DateKey d) => (_vi
+          ? DateFormat('EEEE, d/M', locale)
+          : DateFormat.MMMEd(locale))
+      .format(d.toDateTime());
 
   /// Giờ trong ngày. Tiếng Việt dùng 24 giờ, tiếng Anh dùng AM/PM.
   String time(MinuteOfDay m) {

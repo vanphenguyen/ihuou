@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/profile.dart';
 import '../style/glass.dart';
+import '../style/mascot.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
 
@@ -39,7 +40,7 @@ class WelcomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: Insets.lg),
-                    const _BrandMark(),
+                    const Center(child: Mascot(MascotPose.wave, size: 140)),
                     const SizedBox(height: Insets.lg),
                     Text(
                       l10n.appName,
@@ -165,39 +166,6 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Dấu hiệu thương hiệu: ô squircle màu nhấn với biểu tượng trường học.
-class _BrandMark extends StatelessWidget {
-  // Không nhận `key`: widget riêng tư này chỉ dựng một lần, truyền key vào
-  // cũng không dùng tới nên `flutter analyze` báo tham số thừa.
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.glass;
-    return Center(
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: t.accent,
-          shape: const RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.all(Radius.circular(Radii.panel)),
-          ),
-          shadows: [
-            BoxShadow(
-              color: t.accent.withValues(alpha: 0.35),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.lg),
-          child: Icon(Icons.school, size: 48, color: t.onAccent),
-        ),
-      ),
-    );
-  }
-}
-
 /// Dữ liệu người dùng vừa nhập trong biểu mẫu tạo hồ sơ.
 class _ProfileDraft {
   const _ProfileDraft({
@@ -217,7 +185,8 @@ class _ProfileDraft {
 ///
 /// BR-01 không bắt buộc tên thật, nên ô tên có chú thích nói rõ điều đó.
 class _ProfileForm extends StatefulWidget {
-  // Xem ghi chú ở [_BrandMark] về việc không nhận `key`.
+  // Không nhận `key`: widget riêng tư này chỉ dựng một lần, truyền key vào
+  // cũng không dùng tới nên `flutter analyze` báo tham số thừa.
   const _ProfileForm();
 
   @override
@@ -262,7 +231,6 @@ class _ProfileFormState extends State<_ProfileForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = context.glass;
     final text = Theme.of(context).textTheme;
 
     return Column(
@@ -272,34 +240,12 @@ class _ProfileFormState extends State<_ProfileForm> {
           controller: _name,
           label: l10n.profileName,
           hint: l10n.profileNameHint,
-          help: l10n.profileNameHelp,
+          help: _error == null ? l10n.profileNameHelp : null,
+          error: _error,
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
         ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Insets.md, left: 2),
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: Insets.xs),
-                  child: Icon(
-                    Icons.error_outline,
-                    size: 16,
-                    color: t.isDark ? AppleColors.redDark : AppleColors.redLight,
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    _error!,
-                    style: text.bodySmall?.copyWith(
-                      color: t.isDark
-                          ? AppleColors.redDark
-                          : AppleColors.redLight,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         Padding(
           padding: const EdgeInsets.only(bottom: Insets.xs, left: 2),
           child: Text(l10n.profileGrade, style: text.titleSmall),

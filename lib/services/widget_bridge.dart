@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:home_widget/home_widget.dart';
 
 import '../logic/day_schedule.dart';
 import '../models/date_key.dart';
@@ -134,31 +133,16 @@ class WidgetBridge {
   ///
   /// Gọi sau mỗi lần dữ liệu lịch đổi, và mỗi lần mở app.
   Future<void> push(StudentProfile? profile, {DateTime? now}) async {
-    if (!enabled) return;
-    try {
-      if (profile == null) {
-        await HomeWidget.saveWidgetData<String>(dataKey, null);
-      } else {
-        final payload = buildPayload(profile, now: now ?? DateTime.now());
-        await HomeWidget.saveWidgetData<String>(
-          dataKey,
-          jsonEncode(payload.toJson()),
-        );
-      }
-      await HomeWidget.updateWidget(iOSName: iosWidgetName);
-    } catch (_) {
-      // Không có widget, chưa cấu hình App Group, hoặc đang chạy trên web:
-      // bỏ qua. Widget là tiện ích thêm, không được làm app lỗi.
-    }
+    if (!enabled || profile == null) return;
+    // Bản 1 KHÔNG có widget: gói `home_widget` đã gỡ (gói này thiếu
+    // PrivacyInfo.xcprivacy, dễ bị Apple cảnh báo ITMS-91053). Vẫn tính sẵn
+    // dữ liệu để khi làm widget ở bản sau chỉ cần thêm lại phần ghi.
+    // Xem docs/IOS_WIDGET.md.
+    jsonEncode(buildPayload(profile, now: now ?? DateTime.now()).toJson());
   }
 
   /// Khai báo App Group. Gọi một lần lúc mở app, trước [push].
   Future<void> init() async {
-    if (!enabled) return;
-    try {
-      await HomeWidget.setAppGroupId(appGroupId);
-    } catch (_) {
-      // Bỏ qua: xem ghi chú ở [push].
-    }
+    // Bản 1 không có widget nên không khai báo App Group. Xem [push].
   }
 }

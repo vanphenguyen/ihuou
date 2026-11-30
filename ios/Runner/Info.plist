@@ -7,7 +7,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Ihuou</string>
+	<string>iHuou</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>iHuou saves the timetable image you export to your Photos only when you choose Save Image. The app never reads your photos.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

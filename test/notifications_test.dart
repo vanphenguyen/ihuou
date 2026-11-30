@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ihuou/l10n/app_localizations.dart';
 import 'package:ihuou/logic/reminder_plan.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:ihuou/models/date_key.dart';
 import 'package:ihuou/services/notifications.dart';
 
@@ -28,6 +29,10 @@ PlannedReminder _r(
 );
 
 void main() {
+  // Giờ trong thông báo dùng Fmt (intl), nên phải nạp dữ liệu ngày giờ như
+  // main.dart làm khi mở app.
+  setUpAll(initializeDateFormatting);
+
   group('câu chữ thông báo (BRD 8.6: phải dịch được)', () {
     test('nhắc tiết học nêu tên môn, số tiết và giờ', () {
       final t = reminderText(
@@ -40,7 +45,7 @@ void main() {
         ),
       );
       expect(t.title, 'Sắp tới tiết Toán');
-      expect(t.body, 'Tiết 1 bắt đầu lúc 07:00.');
+      expect(t.body, 'Tiết 1 bắt đầu lúc 7:00.');
     });
 
     test('nhắc tiết học bản tiếng Anh', () {
@@ -54,7 +59,8 @@ void main() {
         ),
       );
       expect(t.title, 'Toán is coming up');
-      expect(t.body, 'Period 1 starts at 07:00.');
+      // Cùng định dạng giờ với app (Fmt.time), tiếng Anh có AM/PM.
+      expect(t.body, matches(RegExp(r'^Period 1 starts at 7:00\sAM\.$')));
     });
 
     test('nhắc lịch ngày mai nêu số tiết', () {
@@ -63,13 +69,13 @@ void main() {
         _r(ReminderKind.tomorrow, count: 1, start: MinuteOfDay.of(7, 0)),
       );
       expect(one.title, 'Lịch học ngày mai');
-      expect(one.body, 'Mai có 1 tiết, bắt đầu lúc 07:00.');
+      expect(one.body, 'Mai có 1 tiết, bắt đầu lúc 7:00.');
 
       final many = reminderText(
         vi,
         _r(ReminderKind.tomorrow, count: 5, start: MinuteOfDay.of(7, 0)),
       );
-      expect(many.body, 'Mai có 5 tiết, bắt đầu lúc 07:00.');
+      expect(many.body, 'Mai có 5 tiết, bắt đầu lúc 7:00.');
     });
 
     test('nhắc bài tập giữ nguyên tên bài do người dùng nhập', () {

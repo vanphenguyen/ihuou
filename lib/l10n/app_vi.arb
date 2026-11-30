@@ -1,38 +1,23 @@
 {
   "@@locale": "vi",
-
   "appName": "iHuou",
-  "appTagline": "Bạn học nhỏ – Lịch học thông minh",
-
+  "appTagline": "Thời khóa biểu, bài tập, lịch kiểm tra",
   "actionSave": "Lưu",
   "actionCancel": "Hủy",
   "actionDelete": "Xóa",
   "actionEdit": "Sửa",
   "actionAdd": "Thêm",
-  "actionDone": "Xong",
-  "actionClose": "Đóng",
-  "actionContinue": "Tiếp tục",
-  "actionBack": "Quay lại",
-  "actionSkip": "Bỏ qua",
   "actionConfirm": "Đồng ý",
-  "actionCopy": "Chép",
+  "actionCopy": "Sao chép",
   "actionShare": "Chia sẻ",
-  "actionCopied": "Đã chép",
-  "actionSelectAll": "Chọn tất cả",
+  "actionCopied": "Đã sao chép",
   "actionToday": "Hôm nay",
-  "actionRetry": "Thử lại",
-
-  "tabToday": "Hôm nay",
   "tabTimetable": "Thời khóa biểu",
-  "tabHomework": "Bài tập",
-  "tabMore": "Thêm",
-
   "welcomeTitle": "Chào bạn",
   "welcomeBody": "iHuou giúp bạn giữ thời khóa biểu, bài tập và lịch kiểm tra ở cùng một chỗ. Mọi thứ nằm trên máy của bạn, không cần tài khoản, không cần mạng.",
   "welcomeCreateProfile": "Tạo hồ sơ của tôi",
   "welcomeTrySample": "Xem thử bằng dữ liệu mẫu",
   "welcomeSampleNote": "Dữ liệu mẫu là hồ sơ giả lập để bạn xem trước giao diện. Bạn xóa được bất cứ lúc nào.",
-
   "profileTitle": "Hồ sơ học sinh",
   "profileNew": "Hồ sơ mới",
   "profileName": "Tên gọi",
@@ -50,23 +35,32 @@
   "profileDeleteTitle": "Xóa hồ sơ này?",
   "profileDeleteBody": "Xóa hồ sơ {name} là xóa luôn thời khóa biểu, bài tập, lịch kiểm tra và mọi dữ liệu khác của hồ sơ đó. Việc này không lấy lại được.",
   "@profileDeleteBody": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "profileDeleteLast": "Đây là hồ sơ duy nhất. Xóa xong app sẽ trở về màn hình chào.",
   "profileCount": "{count, plural, other{{count} hồ sơ}}",
   "@profileCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-
   "levelPrimary": "Tiểu học",
   "levelSecondary": "THCS",
   "levelHighSchool": "THPT",
-
   "gradeLabel": "Lớp {grade}",
   "@gradeLabel": {
-    "placeholders": { "grade": { "type": "int" } }
+    "placeholders": {
+      "grade": {
+        "type": "int"
+      }
+    }
   },
-
   "weekdayMon": "Thứ Hai",
   "weekdayTue": "Thứ Ba",
   "weekdayWed": "Thứ Tư",
@@ -74,7 +68,6 @@
   "weekdayFri": "Thứ Sáu",
   "weekdaySat": "Thứ Bảy",
   "weekdaySun": "Chủ nhật",
-
   "weekdayShortMon": "T2",
   "weekdayShortTue": "T3",
   "weekdayShortWed": "T4",
@@ -82,49 +75,56 @@
   "weekdayShortFri": "T6",
   "weekdayShortSat": "T7",
   "weekdayShortSun": "CN",
-
   "partMorning": "Buổi sáng",
   "partAfternoon": "Buổi chiều",
   "partEvening": "Buổi tối",
-
   "periodLabel": "Tiết {index}",
   "@periodLabel": {
-    "placeholders": { "index": { "type": "int" } }
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
   },
-  "periodShort": "T{index}",
+  "periodShort": "Tiết {index}",
   "@periodShort": {
-    "placeholders": { "index": { "type": "int" } }
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
   },
-
   "todayGreeting": "Lịch hôm nay",
   "todayNoSchool": "Hôm nay không có tiết nào.",
   "todayDayOff": "Hôm nay nghỉ học",
-  "todayNextLesson": "Tiết tiếp theo",
-  "todayFirstLesson": "Tiết đầu",
   "todayLessonsCount": "{count, plural, =0{Không có tiết} other{{count} tiết}}",
   "@todayLessonsCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "todayDueToday": "Phải nộp hôm nay",
   "todayDueSoon": "Sắp đến hạn",
-  "todayExamSoon": "Kiểm tra sắp tới",
   "todayBringToday": "Hôm nay cần mang",
   "todayNothingToBring": "Không có gì phải mang thêm.",
   "todayAllDone": "Xong hết bài rồi.",
-  "todayTomorrow": "Mai học gì",
-
   "timetableWeekView": "Tuần",
   "timetableDayView": "Ngày",
   "timetableEmpty": "Chưa có tiết nào trong tuần này.",
-  "timetableEmptyHint": "Bấm Thêm tiết để xếp lịch, hoặc nhận thời khóa biểu từ bạn bè trong mục Chia sẻ.",
+  "timetableEmptyHint": "Bấm Thêm tiết để xếp lịch, hoặc vào Khác > Nhận thời khóa biểu để dùng lịch bạn bè gửi.",
   "timetableAddLesson": "Thêm tiết",
   "timetableEditLesson": "Sửa tiết học",
   "timetableFreePeriod": "Tiết trống",
   "timetableWeekOf": "Tuần {start} – {end}",
   "@timetableWeekOf": {
     "placeholders": {
-      "start": { "type": "String" },
-      "end": { "type": "String" }
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
     }
   },
   "timetableThisWeek": "Tuần này",
@@ -133,11 +133,13 @@
   "timetableCopyDay": "Chép lịch sang ngày khác",
   "timetableCopiedDay": "Đã chép lịch ngày {day}.",
   "@timetableCopiedDay": {
-    "placeholders": { "day": { "type": "String" } }
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
-  "timetableMoveLesson": "Chuyển tiết",
   "timetableSlotTaken": "Tiết này đã có môn khác. Chọn tiết khác hoặc xóa môn cũ trước.",
-
   "lessonSubject": "Môn học",
   "lessonTeacher": "Giáo viên",
   "lessonRoom": "Phòng học",
@@ -152,9 +154,12 @@
   "lessonStatusMakeup": "Học bù",
   "lessonChangedFrom": "Lịch gốc: {subject}",
   "@lessonChangedFrom": {
-    "placeholders": { "subject": { "type": "String" } }
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
   },
-
   "subjectsTitle": "Môn học",
   "subjectsAdd": "Thêm môn",
   "subjectsEdit": "Sửa môn học",
@@ -164,19 +169,30 @@
   "subjectsColor": "Màu nhận diện",
   "subjectsSuggested": "Môn thường học ở {level}",
   "@subjectsSuggested": {
-    "placeholders": { "level": { "type": "String" } }
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
   },
   "subjectsEmpty": "Chưa có môn học nào.",
   "subjectsDeleteTitle": "Xóa môn {name}?",
   "@subjectsDeleteTitle": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-  "subjectsDeleteBody": "Các tiết học và bài tập đang gắn với môn này sẽ không còn môn. Thời khóa biểu vẫn giữ chỗ tiết đó.",
+  "subjectsDeleteBody": "Các tiết của môn này trên thời khóa biểu cũng bị xóa. Bài tập của môn vẫn còn, nhưng sẽ ghi là \"Chưa có môn\".",
   "subjectsInUse": "{count, plural, =0{Chưa xếp vào tiết nào} other{Đang có {count} tiết}}",
   "@subjectsInUse": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-
   "subjectMath": "Toán",
   "subjectVietnamese": "Tiếng Việt",
   "subjectLiterature": "Ngữ văn",
@@ -191,13 +207,12 @@
   "subjectEthics": "Đạo đức",
   "subjectArt": "Mĩ thuật",
   "subjectMusic": "Âm nhạc",
-  "subjectPe": "Thể dục",
+  "subjectPe": "Giáo dục thể chất",
   "subjectIt": "Tin học",
   "subjectTechnology": "Công nghệ",
-  "subjectDefence": "Giáo dục quốc phòng",
+  "subjectDefence": "Giáo dục quốc phòng và an ninh",
   "subjectExperience": "Hoạt động trải nghiệm",
   "subjectCareer": "Hướng nghiệp",
-
   "homeworkTitle": "Bài tập",
   "homeworkAdd": "Thêm bài tập",
   "homeworkEdit": "Sửa bài tập",
@@ -208,32 +223,27 @@
   "homeworkAssigned": "Ngày giao",
   "homeworkDone": "Đã làm xong",
   "homeworkTodo": "Chưa làm",
-  "homeworkEmpty": "Chưa có bài tập nào.",
-  "homeworkEmptyHint": "Ghi bài tập vào đây để khỏi quên hạn nộp.",
   "homeworkOverdue": "Quá hạn",
   "homeworkDueToday": "Hạn hôm nay",
   "homeworkDueTomorrow": "Hạn ngày mai",
   "homeworkDueInDays": "{days, plural, other{Còn {days} ngày}}",
   "@homeworkDueInDays": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "homeworkOverdueByDays": "{days, plural, other{Quá hạn {days} ngày}}",
   "@homeworkOverdueByDays": {
-    "placeholders": { "days": { "type": "int" } }
-  },
-  "homeworkFilterAll": "Tất cả",
-  "homeworkFilterTodo": "Chưa làm",
-  "homeworkFilterDone": "Đã xong",
-  "homeworkGroupBySubject": "Theo môn",
-  "homeworkGroupByDue": "Theo hạn nộp",
-  "homeworkDoneCount": "Đã xong {done}/{total}",
-  "@homeworkDoneCount": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
-
+  "homeworkFilterAll": "Tất cả",
+  "homeworkFilterDone": "Đã xong",
   "examsTitle": "Kiểm tra",
   "examsAdd": "Thêm lịch kiểm tra",
   "examsEdit": "Sửa lịch kiểm tra",
@@ -247,16 +257,19 @@
   "examsEmptyHint": "Ghi lịch kiểm tra để app nhắc bạn ôn trước.",
   "examsPast": "Đã qua",
   "examsUpcoming": "Sắp tới",
-  "examsInDays": "{days, plural, =0{Hôm nay} =1{Mai} other{Còn {days} ngày}}",
+  "examsInDays": "{days, plural, =0{Hôm nay} =1{Ngày mai} other{Còn {days} ngày}}",
   "@examsInDays": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "examKindQuiz": "Kiểm tra ngắn",
-  "examKindPeriodic": "Kiểm tra định kỳ",
-  "examKindMidterm": "Giữa kỳ",
-  "examKindFinal": "Cuối kỳ",
+  "examKindQuiz": "Kiểm tra 15 phút",
+  "examKindPeriodic": "Kiểm tra 1 tiết",
+  "examKindMidterm": "Kiểm tra giữa kỳ",
+  "examKindFinal": "Kiểm tra cuối kỳ",
   "examKindOther": "Khác",
-
   "exceptionsTitle": "Thay đổi lịch",
   "exceptionsAdd": "Thêm thay đổi",
   "exceptionsEmpty": "Chưa khai báo thay đổi nào.",
@@ -275,16 +288,23 @@
   "exceptionKindMakeup": "Học bù",
   "exceptionsAppliesOneDay": "Ngày {date}",
   "@exceptionsAppliesOneDay": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "exceptionsAppliesRange": "Từ {from} đến {to}",
   "@exceptionsAppliesRange": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
     }
   },
-
   "eventsTitle": "Lịch riêng",
   "eventsAdd": "Thêm hoạt động",
   "eventsEdit": "Sửa hoạt động",
@@ -299,7 +319,6 @@
   "eventsEmpty": "Chưa có hoạt động nào.",
   "eventsEmptyHint": "Ghi lịch học thêm, câu lạc bộ hay sinh hoạt gia đình vào đây. Chúng hiện cùng lịch học nhưng không nằm trong thời khóa biểu.",
   "eventsEndBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu.",
-
   "suppliesTitle": "Sách vở cần mang",
   "suppliesAdd": "Thêm đồ dùng",
   "suppliesEdit": "Sửa đồ dùng",
@@ -317,13 +336,15 @@
   "suppliesPackedCount": "Đã chuẩn bị {done}/{total}",
   "@suppliesPackedCount": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
-
   "settingsTitle": "Cài đặt",
-  "settingsGeneral": "Chung",
   "settingsLanguage": "Ngôn ngữ",
   "settingsLanguageSystem": "Theo máy",
   "settingsLanguageVi": "Tiếng Việt",
@@ -338,34 +359,19 @@
   "settingsWeekCycle": "Chu kỳ tuần",
   "settingsSchoolYear": "Năm học",
   "settingsReminders": "Nhắc nhở",
-  "settingsData": "Dữ liệu",
-  "settingsAbout": "Về ứng dụng",
-  "settingsVersion": "Phiên bản {version}",
-  "@settingsVersion": {
-    "placeholders": { "version": { "type": "String" } }
-  },
+  "settingsAbout": "Về iHuou",
   "settingsPrivacy": "Quyền riêng tư",
   "settingsPrivacyBody": "iHuou không thu thập dữ liệu, không có tài khoản và không gửi gì ra ngoài. Mọi thứ bạn nhập chỉ nằm trên máy này.",
   "settingsResetTitle": "Khôi phục cài đặt mặc định?",
   "settingsResetBody": "Chỉ các lựa chọn hiển thị, nhắc nhở và khung giờ trở về như ban đầu. Thời khóa biểu, bài tập và lịch kiểm tra vẫn còn.",
   "settingsReset": "Khôi phục cài đặt mặc định",
-
   "themeGroupCalm": "Nhẹ nhàng",
   "themeGroupPlayful": "Tươi vui",
   "themeGroupModern": "Hiện đại",
   "themeGroupNature": "Thiên nhiên",
-  "themeDefault": "Xanh ngọc",
-  "themeOcean": "Biển",
-  "themeMint": "Bạc hà",
-  "themeLeaf": "Lá non",
-  "themeSunrise": "Nắng sớm",
-  "themeBlossom": "Hoa đào",
-  "themeGrape": "Nho chín",
-  "themeInk": "Mực tím",
   "themePreview": "Xem trước",
   "themeApplied": "Đã đổi giao diện.",
   "themeSavedPerProfile": "Mỗi hồ sơ giữ giao diện riêng.",
-
   "weekCycleTitle": "Chu kỳ tuần",
   "weekCycleNone": "Mọi tuần giống nhau",
   "weekCycleAb": "Tuần A và tuần B",
@@ -379,7 +385,6 @@
   "weekPatternB": "Tuần B",
   "weekCycleNowA": "Tuần này là tuần A",
   "weekCycleNowB": "Tuần này là tuần B",
-
   "yearTitle": "Năm học",
   "yearAdd": "Thêm năm học",
   "yearName": "Tên năm học",
@@ -395,55 +400,70 @@
   "yearEmpty": "Chưa khai báo năm học nào.",
   "yearEmptyHint": "Khai báo năm học để sau này xem lại dữ liệu các năm trước.",
   "yearEndBeforeStart": "Ngày kết thúc phải sau ngày bắt đầu.",
-
   "remindersTitle": "Nhắc nhở",
   "remindersNextLesson": "Nhắc trước mỗi tiết",
-  "remindersNextLessonHelp": "Cái này nhắc nhiều lần trong ngày. Phần lớn mọi người để tắt.",
+  "remindersNextLessonHelp": "Mục này nhắc nhiều lần trong ngày. Phần lớn mọi người để tắt.",
   "remindersTomorrow": "Nhắc lịch học ngày mai",
   "remindersHomework": "Nhắc bài tập đến hạn",
   "remindersExams": "Nhắc lịch kiểm tra",
   "remindersChanges": "Nhắc khi lịch thay đổi",
   "remindersMinutesBefore": "{minutes, plural, other{Trước {minutes} phút}}",
   "@remindersMinutesBefore": {
-    "placeholders": { "minutes": { "type": "int" } }
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "remindersDaysBefore": "{days, plural, =0{Đúng ngày} =1{Trước 1 ngày} other{Trước {days} ngày}}",
   "@remindersDaysBefore": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "remindersAtTime": "Nhắc lúc {time}",
   "@remindersAtTime": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "remindersPermissionTitle": "Cho phép thông báo",
   "remindersPermissionBody": "iHuou cần quyền thông báo để nhắc bạn. Lời nhắc được tạo ngay trên máy, không gửi gì ra ngoài.",
   "remindersPermissionDenied": "Bạn đã tắt thông báo cho iHuou. Mở Cài đặt của máy để bật lại.",
   "remindersOpenSettings": "Mở Cài đặt",
-
   "shareTitle": "Chia sẻ thời khóa biểu",
   "shareIntro": "Gửi thời khóa biểu cho bạn bè hoặc sang máy khác. Bản chia sẻ chỉ có môn học và giờ học, không có tên hay tên trường.",
-  "shareByQr": "Mã QR",
   "shareByCode": "Chuỗi mã",
   "shareByFile": "File",
-  "shareQrHelp": "Để người kia mở iHuou và quét mã này.",
-  "shareCodeHelp": "Chép chuỗi này gửi qua tin nhắn. Người nhận dán vào mục Nhận thời khóa biểu.",
+  "shareQrHelp": "Người nhận mở iHuou, vào Khác > Nhận thời khóa biểu rồi dán mã chia sẻ.",
+  "shareCodeHelp": "Sao chép chuỗi này rồi gửi qua tin nhắn. Người nhận dán vào Khác > Nhận thời khóa biểu.",
   "shareFileHelp": "Gửi file qua AirDrop, Zalo, email hay bất cứ cách nào bạn muốn.",
-  "shareTooBigForQr": "Thời khóa biểu này dài quá, một mã QR không chứa hết. Hãy dùng chuỗi mã hoặc file.",
   "shareNothingToShare": "Thời khóa biểu còn trống, chưa có gì để chia sẻ.",
   "sharePrivacyNote": "Bản chia sẻ không mang tên học sinh, tên trường hay ghi chú riêng.",
-
   "receiveTitle": "Nhận thời khóa biểu",
-  "receiveIntro": "Dán chuỗi mã hoặc chọn file bạn được gửi. App cho bạn xem trước rồi mới hỏi có nhập hay không.",
+  "receiveIntro": "Dán chuỗi mã hoặc chọn file người khác gửi cho bạn. App cho xem trước, bạn đồng ý thì mới nhập.",
   "receivePasteCode": "Dán chuỗi mã",
   "receivePickFile": "Chọn file",
   "receivePreviewTitle": "Xem trước",
   "receivePreviewLessons": "{count, plural, other{{count} tiết học}}",
   "@receivePreviewLessons": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "receivePreviewSubjects": "{count, plural, other{{count} môn học}}",
   "@receivePreviewSubjects": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "receiveIntoProfile": "Nhập vào hồ sơ",
   "receiveMode": "Cách nhập",
@@ -456,7 +476,6 @@
   "receiveErrorNotReadable": "Không đọc được nội dung này. Có thể chuỗi mã bị thiếu một đoạn khi chép.",
   "receiveErrorEmpty": "Nội dung này không có thời khóa biểu nào.",
   "receiveErrorTooNew": "Nội dung này được tạo bằng bản iHuou mới hơn. Hãy cập nhật app rồi thử lại.",
-
   "backupTitle": "Sao lưu và khôi phục",
   "backupIntro": "Bản sao lưu chứa toàn bộ dữ liệu của mọi hồ sơ: thời khóa biểu, bài tập, lịch kiểm tra, lịch riêng, sách vở và cài đặt.",
   "backupExport": "Lưu bản sao ra file",
@@ -465,15 +484,18 @@
   "backupWarning": "Bản sao lưu có đầy đủ thông tin bạn đã nhập, kể cả tên và tên trường. Giữ file ở nơi riêng tư, đừng gửi cho người lạ.",
   "backupNoCloudNote": "iHuou không có máy chủ nên không tự sao lưu được. Bạn tự giữ file này.",
   "backupRestoreTitle": "Khôi phục dữ liệu?",
-  "backupRestoreBody": "App sẽ dùng dữ liệu trong file. Dữ liệu đang có trên máy bị thay thế.",
+  "backupRestoreBody": "Toàn bộ dữ liệu đang có trên máy, của mọi hồ sơ, sẽ bị thay bằng dữ liệu trong file. Việc này không hoàn tác được.",
   "backupRestoreDone": "Đã khôi phục dữ liệu.",
   "backupProfilesInFile": "{count, plural, other{File này có {count} hồ sơ}}",
   "@backupProfilesInFile": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-
   "exportTitle": "Xuất và in",
-  "exportIntro": "Tạo ảnh hoặc file PDF thời khóa biểu để xem offline, gửi cho người khác hoặc in ra dán ở góc học tập.",
+  "exportIntro": "Tạo ảnh hoặc file PDF thời khóa biểu để xem khi không có mạng, gửi cho người khác hoặc in ra dán ở góc học tập.",
   "exportImage": "Lưu thành ảnh",
   "exportPdf": "Lưu thành PDF",
   "exportRangeDay": "Một ngày",
@@ -481,143 +503,283 @@
   "exportIncludeQr": "Kèm mã QR chia sẻ",
   "exportDone": "Đã tạo file.",
   "exportFailed": "Không tạo được file. Thử lại một lần nữa.",
-
-  "widgetTitle": "Widget ngoài màn hình chính",
-  "widgetHelp": "Nhấn giữ màn hình chính của iPhone, bấm dấu cộng ở góc trên, tìm iHuou rồi chọn cỡ widget bạn muốn.",
-  "widgetToday": "Lịch hôm nay",
-  "widgetNextLesson": "Tiết tiếp theo",
-  "widgetNoLesson": "Không có tiết",
-  "widgetTomorrow": "Lịch ngày mai",
-
   "emptyNoData": "Chưa có gì ở đây.",
   "errorSomethingWrong": "Có lỗi xảy ra. Thử lại một lần nữa.",
   "errorRequiredField": "Chỗ này không được để trống.",
   "validationPickSubject": "Bạn chưa chọn môn học.",
   "validationPickDate": "Bạn chưa chọn ngày.",
-
-  "dateToday": "Hôm nay",
-  "dateTomorrow": "Ngày mai",
-  "dateYesterday": "Hôm qua",
-
-  "aboutDeferredTitle": "Chưa có trong bản này",
-  "aboutDeferredBody": "Chụp ảnh thời khóa biểu để app tự đọc, và trang web xem trước khi chia sẻ qua Internet, sẽ làm ở bản sau.",
-
   "sampleStudentName": "Hoàng Thu Hương",
   "sampleClassName": "10I",
   "sampleSchoolName": "THPT Triệu Quang Phục",
-  "sampleLoaded": "Đã nạp dữ liệu mẫu.",
-  "sampleClearTitle": "Xóa dữ liệu mẫu?",
-  "sampleClearBody": "Hồ sơ mẫu và toàn bộ lịch của nó sẽ bị xóa để bạn bắt đầu lại từ đầu.",
-
-  "settingsGeneralHelp": "Áp dụng cho cả máy, mọi hồ sơ đều giống nhau.",
   "settingsProfileSectionHelp": "Chỉ áp dụng cho hồ sơ đang mở. Hồ sơ khác giữ lựa chọn riêng.",
-
   "periodsAdd": "Thêm tiết vào buổi này",
   "periodsDeleteTitle": "Xóa tiết {index}?",
   "@periodsDeleteTitle": {
     "placeholders": {
-      "index": { "type": "int" }
+      "index": {
+        "type": "int"
+      }
     }
   },
-  "periodsDeleteBody": "Khung giờ của tiết này bị xóa. Môn đã xếp vào tiết đó vẫn còn trong thời khóa biểu nhưng không còn giờ học.",
-
   "yearDeleteTitle": "Xóa năm học này?",
   "yearDeleteBody": "Chỉ năm học này và các học kỳ của nó bị xóa. Thời khóa biểu, bài tập và lịch kiểm tra bạn đã ghi vẫn còn nguyên.",
   "yearTermDeleteTitle": "Xóa học kỳ này?",
   "yearTermDeleteBody": "Học kỳ bị xóa khỏi năm học. Dữ liệu học tập trong khoảng thời gian đó vẫn còn.",
   "yearTermEmpty": "Chưa chia học kỳ.",
-
   "valueNotSet": "Chưa chọn",
   "subjectNone": "Chưa có môn",
   "profileNeedOneHint": "Bạn cần tạo hồ sơ học sinh trước đã.",
   "actionPreviousDay": "Ngày trước",
   "actionNextDay": "Ngày sau",
   "validationPickWeekday": "Bạn chưa chọn thứ.",
-
   "lessonWeekPattern": "Áp dụng cho tuần",
   "timetableDayOff": "Được nghỉ",
   "timetableDeleteLessonTitle": "Xóa tiết này?",
-  "timetableDeleteLessonBody": "Tiết này bị xóa khỏi thời khóa biểu hằng tuần. Bài tập và điểm đã ghi cho môn đó vẫn còn.",
+  "timetableDeleteLessonBody": "Tiết này bị xóa khỏi thời khóa biểu hằng tuần. Bài tập và lịch kiểm tra của môn đó vẫn còn.",
   "timetableCopyFrom": "Chép từ thứ",
   "timetableCopyTo": "Chép sang thứ",
   "timetableCopyConfirmTitle": "Chép lịch sang {day}?",
   "@timetableCopyConfirmTitle": {
     "placeholders": {
-      "day": { "type": "String" }
+      "day": {
+        "type": "String"
+      }
     }
   },
   "timetableCopyConfirmBody": "Các tiết đang có trong ngày đó sẽ bị thay bằng các tiết vừa chép.",
-
+  "timetableCopyEmptySource": "Ngày bạn chọn chưa có tiết nào để chép. Hãy chọn ngày khác.",
   "homeworkDeleteTitle": "Xóa bài tập này?",
   "homeworkDeleteBody": "Bài tập bị xóa khỏi danh sách và không còn được nhắc.",
   "examsDeleteTitle": "Xóa bài kiểm tra này?",
   "examsDeleteBody": "Bài kiểm tra bị xóa khỏi danh sách và không còn được nhắc.",
   "remindersUseDefault": "Theo cài đặt chung",
-
   "eventsDate": "Ngày",
   "eventsDeleteTitle": "Xóa hoạt động này?",
   "eventsDeleteBody": "Hoạt động bị xóa khỏi lịch riêng. Thời khóa biểu ở trường không thay đổi.",
-
   "exceptionsDeleteTitle": "Bỏ thay đổi này?",
   "exceptionsDeleteBody": "Ngày đó sẽ trở lại đúng thời khóa biểu hằng tuần.",
-
   "suppliesAllItems": "Tất cả đồ dùng",
   "suppliesBindingHint": "Để trống nếu ngày nào cũng cần mang.",
   "suppliesEveryDayHint": "Cần mang hằng ngày",
   "suppliesBoundSubject": "Theo môn {subject}",
   "@suppliesBoundSubject": {
     "placeholders": {
-      "subject": { "type": "String" }
+      "subject": {
+        "type": "String"
+      }
     }
   },
   "suppliesBoundDay": "Cần vào {day}",
   "@suppliesBoundDay": {
     "placeholders": {
-      "day": { "type": "String" }
+      "day": {
+        "type": "String"
+      }
     }
   },
-  "suppliesPackedResetsDaily": "Dấu đã xếp tự bỏ khi sang ngày mới.",
+  "suppliesPackedResetsDaily": "Dấu \"Đã chuẩn bị\" tự bỏ khi sang ngày mới.",
   "suppliesDeleteTitle": "Xóa đồ dùng này?",
   "suppliesDeleteBody": "Đồ dùng bị xóa khỏi danh sách cần mang.",
-
-  "homeworkNoneInFilter": "Chưa có bài nào đã làm.",
-
   "notifLessonTitle": "Sắp tới tiết {subject}",
   "@notifLessonTitle": {
     "placeholders": {
-      "subject": { "type": "String" }
+      "subject": {
+        "type": "String"
+      }
     }
   },
   "notifLessonBody": "Tiết {period} bắt đầu lúc {time}.",
   "@notifLessonBody": {
     "placeholders": {
-      "period": { "type": "int" },
-      "time": { "type": "String" }
+      "period": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "notifTomorrowTitle": "Lịch học ngày mai",
   "notifTomorrowBody": "{count, plural, =1{Mai có 1 tiết, bắt đầu lúc {time}.} other{Mai có {count} tiết, bắt đầu lúc {time}.}}",
   "@notifTomorrowBody": {
     "placeholders": {
-      "count": { "type": "int" },
-      "time": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "notifHomeworkTitle": "Bài tập sắp đến hạn",
   "notifHomeworkBody": "{subject}: {title}",
   "@notifHomeworkBody": {
     "placeholders": {
-      "subject": { "type": "String" },
-      "title": { "type": "String" }
+      "subject": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
     }
   },
   "notifExamTitle": "Sắp kiểm tra {subject}",
   "@notifExamTitle": {
     "placeholders": {
-      "subject": { "type": "String" }
+      "subject": {
+        "type": "String"
+      }
     }
   },
   "notifExamBody": "Nhớ ôn bài trước nhé.",
   "notifChangeTitle": "Mai lịch học có thay đổi",
-  "notifChangeBody": "Mở iHuou xem lại cho chắc."
+  "notifChangeBody": "Mở iHuou xem lại cho chắc.",
+  "navHome": "Trang chủ",
+  "navSchedule": "Lịch học",
+  "navTasks": "Việc cần làm",
+  "navMore": "Khác",
+  "themeForest": "Khu rừng nhỏ",
+  "themeBloom": "Vườn hoa xinh",
+  "themeExplorer": "Nhà thám hiểm",
+  "themeLight": "Sáng",
+  "themeDark": "Tối",
+  "themeInUse": "Đang dùng",
+  "homeHello": "Xin chào!",
+  "homeLessonsToday": "{count, plural, =0{Hôm nay không có tiết} other{Hôm nay có {count} tiết}}",
+  "@homeLessonsToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLessonsOnDay": "{count, plural, =0{Không có tiết nào} other{Có {count} tiết}}",
+  "@homeLessonsOnDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNextAt": "Tiếp theo: {subject} lúc {time}",
+  "@homeNextAt": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDoneForToday": "Hôm nay học xong rồi!",
+  "homeSeeWeek": "Xem tuần",
+  "homeSeeAll": "Tất cả việc",
+  "lessonNow": "Đang học",
+  "tasksGroupSoon": "Hôm nay và ngày mai",
+  "tasksGroupThisWeek": "Tuần này",
+  "tasksGroupLater": "Sau này",
+  "tasksEmpty": "Chưa có việc nào cần làm.",
+  "tasksEmptyHint": "Ghi bài tập hoặc lịch kiểm tra vào đây để khỏi quên.",
+  "tasksDue": "Hạn: {when}",
+  "@tasksDue": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksReview": "Ôn: {scope}",
+  "@tasksReview": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableBreak": "{minutes, plural, other{Ra chơi {minutes} phút}}",
+  "@timetableBreak": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableWeekNumber": "Tuần {week}",
+  "@timetableWeekNumber": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "timetablePrevDay": "Ngày trước",
+  "timetableNextDay": "Ngày sau",
+  "moreStudy": "Học tập",
+  "moreShareData": "Chia sẻ và dữ liệu",
+  "moreProfileActions": "Đổi hồ sơ · Thêm hồ sơ",
+  "moreOtherSettings": "Cài đặt khác",
+  "statusOn": "Đang bật",
+  "statusOff": "Đang tắt",
+  "actionDiscard": "Bỏ thay đổi",
+  "unsavedTitle": "Chưa lưu thay đổi",
+  "unsavedBody": "Bạn vừa chọn lại nhưng chưa bấm Lưu. Thoát ra thì lựa chọn mới sẽ mất.",
+  "unsavedKeepEditing": "Ở lại",
+  "exceptionsEdit": "Sửa thay đổi lịch",
+  "periodsDeleteAffected": "{count, plural, =0{Chưa có tiết học nào xếp vào tiết này, xóa không ảnh hưởng thời khóa biểu.} other{Có {count} tiết học đang xếp vào tiết này. Các tiết đó vẫn còn trong thời khóa biểu nhưng sẽ không còn giờ học.}}",
+  "@periodsDeleteAffected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableSlotTakenBy": "Tiết này đã có môn {subject}. Chọn tiết khác hoặc xóa tiết {subject} trước.",
+  "@timetableSlotTakenBy": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "periodsOverlap": "Giờ này trùng với {period} ({range}).",
+  "@periodsOverlap": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkAssignedAfterDue": "Ngày giao phải trước hoặc trùng hạn nộp.",
+  "yearTermOutsideYear": "Học kỳ phải nằm trong năm học ({start} – {end}).",
+  "@yearTermOutsideYear": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "exceptionsMakeupSlotTaken": "Tiết này đã có môn {subject}. Hãy dùng Đổi tiết hoặc chọn tiết trống.",
+  "@exceptionsMakeupSlotTaken": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "exceptionsLessonOffEmpty": "Tiết này không có môn nào trong những ngày đã chọn.",
+  "subjectsDuplicateName": "Đã có môn {name}. Hãy đặt tên khác.",
+  "@subjectsDuplicateName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

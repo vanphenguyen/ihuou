@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTagline.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn học nhỏ – Lịch học thông minh'**
+  /// **'Thời khóa biểu, bài tập, lịch kiểm tra'**
   String get appTagline;
 
   /// No description provided for @actionSave.
@@ -140,36 +140,6 @@ abstract class AppLocalizations {
   /// **'Thêm'**
   String get actionAdd;
 
-  /// No description provided for @actionDone.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xong'**
-  String get actionDone;
-
-  /// No description provided for @actionClose.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đóng'**
-  String get actionClose;
-
-  /// No description provided for @actionContinue.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiếp tục'**
-  String get actionContinue;
-
-  /// No description provided for @actionBack.
-  ///
-  /// In vi, this message translates to:
-  /// **'Quay lại'**
-  String get actionBack;
-
-  /// No description provided for @actionSkip.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bỏ qua'**
-  String get actionSkip;
-
   /// No description provided for @actionConfirm.
   ///
   /// In vi, this message translates to:
@@ -179,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionCopy.
   ///
   /// In vi, this message translates to:
-  /// **'Chép'**
+  /// **'Sao chép'**
   String get actionCopy;
 
   /// No description provided for @actionShare.
@@ -191,14 +161,8 @@ abstract class AppLocalizations {
   /// No description provided for @actionCopied.
   ///
   /// In vi, this message translates to:
-  /// **'Đã chép'**
+  /// **'Đã sao chép'**
   String get actionCopied;
-
-  /// No description provided for @actionSelectAll.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chọn tất cả'**
-  String get actionSelectAll;
 
   /// No description provided for @actionToday.
   ///
@@ -206,35 +170,11 @@ abstract class AppLocalizations {
   /// **'Hôm nay'**
   String get actionToday;
 
-  /// No description provided for @actionRetry.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thử lại'**
-  String get actionRetry;
-
-  /// No description provided for @tabToday.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay'**
-  String get tabToday;
-
   /// No description provided for @tabTimetable.
   ///
   /// In vi, this message translates to:
   /// **'Thời khóa biểu'**
   String get tabTimetable;
-
-  /// No description provided for @tabHomework.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bài tập'**
-  String get tabHomework;
-
-  /// No description provided for @tabMore.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thêm'**
-  String get tabMore;
 
   /// No description provided for @welcomeTitle.
   ///
@@ -509,7 +449,7 @@ abstract class AppLocalizations {
   /// No description provided for @periodShort.
   ///
   /// In vi, this message translates to:
-  /// **'T{index}'**
+  /// **'Tiết {index}'**
   String periodShort(int index);
 
   /// No description provided for @todayGreeting.
@@ -530,41 +470,17 @@ abstract class AppLocalizations {
   /// **'Hôm nay nghỉ học'**
   String get todayDayOff;
 
-  /// No description provided for @todayNextLesson.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiết tiếp theo'**
-  String get todayNextLesson;
-
-  /// No description provided for @todayFirstLesson.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiết đầu'**
-  String get todayFirstLesson;
-
   /// No description provided for @todayLessonsCount.
   ///
   /// In vi, this message translates to:
   /// **'{count, plural, =0{Không có tiết} other{{count} tiết}}'**
   String todayLessonsCount(int count);
 
-  /// No description provided for @todayDueToday.
-  ///
-  /// In vi, this message translates to:
-  /// **'Phải nộp hôm nay'**
-  String get todayDueToday;
-
   /// No description provided for @todayDueSoon.
   ///
   /// In vi, this message translates to:
   /// **'Sắp đến hạn'**
   String get todayDueSoon;
-
-  /// No description provided for @todayExamSoon.
-  ///
-  /// In vi, this message translates to:
-  /// **'Kiểm tra sắp tới'**
-  String get todayExamSoon;
 
   /// No description provided for @todayBringToday.
   ///
@@ -583,12 +499,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xong hết bài rồi.'**
   String get todayAllDone;
-
-  /// No description provided for @todayTomorrow.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mai học gì'**
-  String get todayTomorrow;
 
   /// No description provided for @timetableWeekView.
   ///
@@ -611,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @timetableEmptyHint.
   ///
   /// In vi, this message translates to:
-  /// **'Bấm Thêm tiết để xếp lịch, hoặc nhận thời khóa biểu từ bạn bè trong mục Chia sẻ.'**
+  /// **'Bấm Thêm tiết để xếp lịch, hoặc vào Khác > Nhận thời khóa biểu để dùng lịch bạn bè gửi.'**
   String get timetableEmptyHint;
 
   /// No description provided for @timetableAddLesson.
@@ -667,12 +577,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã chép lịch ngày {day}.'**
   String timetableCopiedDay(String day);
-
-  /// No description provided for @timetableMoveLesson.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chuyển tiết'**
-  String get timetableMoveLesson;
 
   /// No description provided for @timetableSlotTaken.
   ///
@@ -821,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @subjectsDeleteBody.
   ///
   /// In vi, this message translates to:
-  /// **'Các tiết học và bài tập đang gắn với môn này sẽ không còn môn. Thời khóa biểu vẫn giữ chỗ tiết đó.'**
+  /// **'Các tiết của môn này trên thời khóa biểu cũng bị xóa. Bài tập của môn vẫn còn, nhưng sẽ ghi là \"Chưa có môn\".'**
   String get subjectsDeleteBody;
 
   /// No description provided for @subjectsInUse.
@@ -917,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @subjectPe.
   ///
   /// In vi, this message translates to:
-  /// **'Thể dục'**
+  /// **'Giáo dục thể chất'**
   String get subjectPe;
 
   /// No description provided for @subjectIt.
@@ -935,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @subjectDefence.
   ///
   /// In vi, this message translates to:
-  /// **'Giáo dục quốc phòng'**
+  /// **'Giáo dục quốc phòng và an ninh'**
   String get subjectDefence;
 
   /// No description provided for @subjectExperience.
@@ -1010,18 +914,6 @@ abstract class AppLocalizations {
   /// **'Chưa làm'**
   String get homeworkTodo;
 
-  /// No description provided for @homeworkEmpty.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có bài tập nào.'**
-  String get homeworkEmpty;
-
-  /// No description provided for @homeworkEmptyHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi bài tập vào đây để khỏi quên hạn nộp.'**
-  String get homeworkEmptyHint;
-
   /// No description provided for @homeworkOverdue.
   ///
   /// In vi, this message translates to:
@@ -1058,35 +950,11 @@ abstract class AppLocalizations {
   /// **'Tất cả'**
   String get homeworkFilterAll;
 
-  /// No description provided for @homeworkFilterTodo.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa làm'**
-  String get homeworkFilterTodo;
-
   /// No description provided for @homeworkFilterDone.
   ///
   /// In vi, this message translates to:
   /// **'Đã xong'**
   String get homeworkFilterDone;
-
-  /// No description provided for @homeworkGroupBySubject.
-  ///
-  /// In vi, this message translates to:
-  /// **'Theo môn'**
-  String get homeworkGroupBySubject;
-
-  /// No description provided for @homeworkGroupByDue.
-  ///
-  /// In vi, this message translates to:
-  /// **'Theo hạn nộp'**
-  String get homeworkGroupByDue;
-
-  /// No description provided for @homeworkDoneCount.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã xong {done}/{total}'**
-  String homeworkDoneCount(int done, int total);
 
   /// No description provided for @examsTitle.
   ///
@@ -1169,31 +1037,31 @@ abstract class AppLocalizations {
   /// No description provided for @examsInDays.
   ///
   /// In vi, this message translates to:
-  /// **'{days, plural, =0{Hôm nay} =1{Mai} other{Còn {days} ngày}}'**
+  /// **'{days, plural, =0{Hôm nay} =1{Ngày mai} other{Còn {days} ngày}}'**
   String examsInDays(int days);
 
   /// No description provided for @examKindQuiz.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra ngắn'**
+  /// **'Kiểm tra 15 phút'**
   String get examKindQuiz;
 
   /// No description provided for @examKindPeriodic.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra định kỳ'**
+  /// **'Kiểm tra 1 tiết'**
   String get examKindPeriodic;
 
   /// No description provided for @examKindMidterm.
   ///
   /// In vi, this message translates to:
-  /// **'Giữa kỳ'**
+  /// **'Kiểm tra giữa kỳ'**
   String get examKindMidterm;
 
   /// No description provided for @examKindFinal.
   ///
   /// In vi, this message translates to:
-  /// **'Cuối kỳ'**
+  /// **'Kiểm tra cuối kỳ'**
   String get examKindFinal;
 
   /// No description provided for @examKindOther.
@@ -1490,12 +1358,6 @@ abstract class AppLocalizations {
   /// **'Cài đặt'**
   String get settingsTitle;
 
-  /// No description provided for @settingsGeneral.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chung'**
-  String get settingsGeneral;
-
   /// No description provided for @settingsLanguage.
   ///
   /// In vi, this message translates to:
@@ -1580,23 +1442,11 @@ abstract class AppLocalizations {
   /// **'Nhắc nhở'**
   String get settingsReminders;
 
-  /// No description provided for @settingsData.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu'**
-  String get settingsData;
-
   /// No description provided for @settingsAbout.
   ///
   /// In vi, this message translates to:
-  /// **'Về ứng dụng'**
+  /// **'Về iHuou'**
   String get settingsAbout;
-
-  /// No description provided for @settingsVersion.
-  ///
-  /// In vi, this message translates to:
-  /// **'Phiên bản {version}'**
-  String settingsVersion(String version);
 
   /// No description provided for @settingsPrivacy.
   ///
@@ -1651,54 +1501,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thiên nhiên'**
   String get themeGroupNature;
-
-  /// No description provided for @themeDefault.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xanh ngọc'**
-  String get themeDefault;
-
-  /// No description provided for @themeOcean.
-  ///
-  /// In vi, this message translates to:
-  /// **'Biển'**
-  String get themeOcean;
-
-  /// No description provided for @themeMint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bạc hà'**
-  String get themeMint;
-
-  /// No description provided for @themeLeaf.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lá non'**
-  String get themeLeaf;
-
-  /// No description provided for @themeSunrise.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nắng sớm'**
-  String get themeSunrise;
-
-  /// No description provided for @themeBlossom.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hoa đào'**
-  String get themeBlossom;
-
-  /// No description provided for @themeGrape.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nho chín'**
-  String get themeGrape;
-
-  /// No description provided for @themeInk.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mực tím'**
-  String get themeInk;
 
   /// No description provided for @themePreview.
   ///
@@ -1901,7 +1703,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersNextLessonHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Cái này nhắc nhiều lần trong ngày. Phần lớn mọi người để tắt.'**
+  /// **'Mục này nhắc nhiều lần trong ngày. Phần lớn mọi người để tắt.'**
   String get remindersNextLessonHelp;
 
   /// No description provided for @remindersTomorrow.
@@ -1982,12 +1784,6 @@ abstract class AppLocalizations {
   /// **'Gửi thời khóa biểu cho bạn bè hoặc sang máy khác. Bản chia sẻ chỉ có môn học và giờ học, không có tên hay tên trường.'**
   String get shareIntro;
 
-  /// No description provided for @shareByQr.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã QR'**
-  String get shareByQr;
-
   /// No description provided for @shareByCode.
   ///
   /// In vi, this message translates to:
@@ -2003,13 +1799,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareQrHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Để người kia mở iHuou và quét mã này.'**
+  /// **'Người nhận mở iHuou, vào Khác > Nhận thời khóa biểu rồi dán mã chia sẻ.'**
   String get shareQrHelp;
 
   /// No description provided for @shareCodeHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Chép chuỗi này gửi qua tin nhắn. Người nhận dán vào mục Nhận thời khóa biểu.'**
+  /// **'Sao chép chuỗi này rồi gửi qua tin nhắn. Người nhận dán vào Khác > Nhận thời khóa biểu.'**
   String get shareCodeHelp;
 
   /// No description provided for @shareFileHelp.
@@ -2017,12 +1813,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Gửi file qua AirDrop, Zalo, email hay bất cứ cách nào bạn muốn.'**
   String get shareFileHelp;
-
-  /// No description provided for @shareTooBigForQr.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thời khóa biểu này dài quá, một mã QR không chứa hết. Hãy dùng chuỗi mã hoặc file.'**
-  String get shareTooBigForQr;
 
   /// No description provided for @shareNothingToShare.
   ///
@@ -2045,7 +1835,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiveIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Dán chuỗi mã hoặc chọn file bạn được gửi. App cho bạn xem trước rồi mới hỏi có nhập hay không.'**
+  /// **'Dán chuỗi mã hoặc chọn file người khác gửi cho bạn. App cho xem trước, bạn đồng ý thì mới nhập.'**
   String get receiveIntro;
 
   /// No description provided for @receivePasteCode.
@@ -2195,7 +1985,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupRestoreBody.
   ///
   /// In vi, this message translates to:
-  /// **'App sẽ dùng dữ liệu trong file. Dữ liệu đang có trên máy bị thay thế.'**
+  /// **'Toàn bộ dữ liệu đang có trên máy, của mọi hồ sơ, sẽ bị thay bằng dữ liệu trong file. Việc này không hoàn tác được.'**
   String get backupRestoreBody;
 
   /// No description provided for @backupRestoreDone.
@@ -2219,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo ảnh hoặc file PDF thời khóa biểu để xem offline, gửi cho người khác hoặc in ra dán ở góc học tập.'**
+  /// **'Tạo ảnh hoặc file PDF thời khóa biểu để xem khi không có mạng, gửi cho người khác hoặc in ra dán ở góc học tập.'**
   String get exportIntro;
 
   /// No description provided for @exportImage.
@@ -2264,42 +2054,6 @@ abstract class AppLocalizations {
   /// **'Không tạo được file. Thử lại một lần nữa.'**
   String get exportFailed;
 
-  /// No description provided for @widgetTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Widget ngoài màn hình chính'**
-  String get widgetTitle;
-
-  /// No description provided for @widgetHelp.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhấn giữ màn hình chính của iPhone, bấm dấu cộng ở góc trên, tìm iHuou rồi chọn cỡ widget bạn muốn.'**
-  String get widgetHelp;
-
-  /// No description provided for @widgetToday.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch hôm nay'**
-  String get widgetToday;
-
-  /// No description provided for @widgetNextLesson.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiết tiếp theo'**
-  String get widgetNextLesson;
-
-  /// No description provided for @widgetNoLesson.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không có tiết'**
-  String get widgetNoLesson;
-
-  /// No description provided for @widgetTomorrow.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch ngày mai'**
-  String get widgetTomorrow;
-
   /// No description provided for @emptyNoData.
   ///
   /// In vi, this message translates to:
@@ -2330,36 +2084,6 @@ abstract class AppLocalizations {
   /// **'Bạn chưa chọn ngày.'**
   String get validationPickDate;
 
-  /// No description provided for @dateToday.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay'**
-  String get dateToday;
-
-  /// No description provided for @dateTomorrow.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngày mai'**
-  String get dateTomorrow;
-
-  /// No description provided for @dateYesterday.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm qua'**
-  String get dateYesterday;
-
-  /// No description provided for @aboutDeferredTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có trong bản này'**
-  String get aboutDeferredTitle;
-
-  /// No description provided for @aboutDeferredBody.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chụp ảnh thời khóa biểu để app tự đọc, và trang web xem trước khi chia sẻ qua Internet, sẽ làm ở bản sau.'**
-  String get aboutDeferredBody;
-
   /// No description provided for @sampleStudentName.
   ///
   /// In vi, this message translates to:
@@ -2378,30 +2102,6 @@ abstract class AppLocalizations {
   /// **'THPT Triệu Quang Phục'**
   String get sampleSchoolName;
 
-  /// No description provided for @sampleLoaded.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã nạp dữ liệu mẫu.'**
-  String get sampleLoaded;
-
-  /// No description provided for @sampleClearTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa dữ liệu mẫu?'**
-  String get sampleClearTitle;
-
-  /// No description provided for @sampleClearBody.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hồ sơ mẫu và toàn bộ lịch của nó sẽ bị xóa để bạn bắt đầu lại từ đầu.'**
-  String get sampleClearBody;
-
-  /// No description provided for @settingsGeneralHelp.
-  ///
-  /// In vi, this message translates to:
-  /// **'Áp dụng cho cả máy, mọi hồ sơ đều giống nhau.'**
-  String get settingsGeneralHelp;
-
   /// No description provided for @settingsProfileSectionHelp.
   ///
   /// In vi, this message translates to:
@@ -2419,12 +2119,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xóa tiết {index}?'**
   String periodsDeleteTitle(int index);
-
-  /// No description provided for @periodsDeleteBody.
-  ///
-  /// In vi, this message translates to:
-  /// **'Khung giờ của tiết này bị xóa. Môn đã xếp vào tiết đó vẫn còn trong thời khóa biểu nhưng không còn giờ học.'**
-  String get periodsDeleteBody;
 
   /// No description provided for @yearDeleteTitle.
   ///
@@ -2513,7 +2207,7 @@ abstract class AppLocalizations {
   /// No description provided for @timetableDeleteLessonBody.
   ///
   /// In vi, this message translates to:
-  /// **'Tiết này bị xóa khỏi thời khóa biểu hằng tuần. Bài tập và điểm đã ghi cho môn đó vẫn còn.'**
+  /// **'Tiết này bị xóa khỏi thời khóa biểu hằng tuần. Bài tập và lịch kiểm tra của môn đó vẫn còn.'**
   String get timetableDeleteLessonBody;
 
   /// No description provided for @timetableCopyFrom.
@@ -2539,6 +2233,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Các tiết đang có trong ngày đó sẽ bị thay bằng các tiết vừa chép.'**
   String get timetableCopyConfirmBody;
+
+  /// No description provided for @timetableCopyEmptySource.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày bạn chọn chưa có tiết nào để chép. Hãy chọn ngày khác.'**
+  String get timetableCopyEmptySource;
 
   /// No description provided for @homeworkDeleteTitle.
   ///
@@ -2633,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @suppliesPackedResetsDaily.
   ///
   /// In vi, this message translates to:
-  /// **'Dấu đã xếp tự bỏ khi sang ngày mới.'**
+  /// **'Dấu \"Đã chuẩn bị\" tự bỏ khi sang ngày mới.'**
   String get suppliesPackedResetsDaily;
 
   /// No description provided for @suppliesDeleteTitle.
@@ -2647,12 +2347,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đồ dùng bị xóa khỏi danh sách cần mang.'**
   String get suppliesDeleteBody;
-
-  /// No description provided for @homeworkNoneInFilter.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có bài nào đã làm.'**
-  String get homeworkNoneInFilter;
 
   /// No description provided for @notifLessonTitle.
   ///
@@ -2713,6 +2407,294 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mở iHuou xem lại cho chắc.'**
   String get notifChangeBody;
+
+  /// No description provided for @navHome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang chủ'**
+  String get navHome;
+
+  /// No description provided for @navSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch học'**
+  String get navSchedule;
+
+  /// No description provided for @navTasks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việc cần làm'**
+  String get navTasks;
+
+  /// No description provided for @navMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get navMore;
+
+  /// No description provided for @themeForest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu rừng nhỏ'**
+  String get themeForest;
+
+  /// No description provided for @themeBloom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vườn hoa xinh'**
+  String get themeBloom;
+
+  /// No description provided for @themeExplorer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhà thám hiểm'**
+  String get themeExplorer;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get themeDark;
+
+  /// No description provided for @themeInUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get themeInUse;
+
+  /// No description provided for @homeHello.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xin chào!'**
+  String get homeHello;
+
+  /// No description provided for @homeLessonsToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =0{Hôm nay không có tiết} other{Hôm nay có {count} tiết}}'**
+  String homeLessonsToday(int count);
+
+  /// No description provided for @homeLessonsOnDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =0{Không có tiết nào} other{Có {count} tiết}}'**
+  String homeLessonsOnDay(int count);
+
+  /// No description provided for @homeNextAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp theo: {subject} lúc {time}'**
+  String homeNextAt(String subject, String time);
+
+  /// No description provided for @homeDoneForToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay học xong rồi!'**
+  String get homeDoneForToday;
+
+  /// No description provided for @homeSeeWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tuần'**
+  String get homeSeeWeek;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả việc'**
+  String get homeSeeAll;
+
+  /// No description provided for @lessonNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang học'**
+  String get lessonNow;
+
+  /// No description provided for @tasksGroupSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay và ngày mai'**
+  String get tasksGroupSoon;
+
+  /// No description provided for @tasksGroupThisWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần này'**
+  String get tasksGroupThisWeek;
+
+  /// No description provided for @tasksGroupLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau này'**
+  String get tasksGroupLater;
+
+  /// No description provided for @tasksEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có việc nào cần làm.'**
+  String get tasksEmpty;
+
+  /// No description provided for @tasksEmptyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi bài tập hoặc lịch kiểm tra vào đây để khỏi quên.'**
+  String get tasksEmptyHint;
+
+  /// No description provided for @tasksDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn: {when}'**
+  String tasksDue(String when);
+
+  /// No description provided for @tasksReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn: {scope}'**
+  String tasksReview(String scope);
+
+  /// No description provided for @timetableBreak.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes, plural, other{Ra chơi {minutes} phút}}'**
+  String timetableBreak(int minutes);
+
+  /// No description provided for @timetableWeekNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần {week}'**
+  String timetableWeekNumber(int week);
+
+  /// No description provided for @timetablePrevDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày trước'**
+  String get timetablePrevDay;
+
+  /// No description provided for @timetableNextDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sau'**
+  String get timetableNextDay;
+
+  /// No description provided for @moreStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tập'**
+  String get moreStudy;
+
+  /// No description provided for @moreShareData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ và dữ liệu'**
+  String get moreShareData;
+
+  /// No description provided for @moreProfileActions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi hồ sơ · Thêm hồ sơ'**
+  String get moreProfileActions;
+
+  /// No description provided for @moreOtherSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt khác'**
+  String get moreOtherSettings;
+
+  /// No description provided for @statusOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật'**
+  String get statusOn;
+
+  /// No description provided for @statusOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt'**
+  String get statusOff;
+
+  /// No description provided for @actionDiscard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi'**
+  String get actionDiscard;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu thay đổi'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vừa chọn lại nhưng chưa bấm Lưu. Thoát ra thì lựa chọn mới sẽ mất.'**
+  String get unsavedBody;
+
+  /// No description provided for @unsavedKeepEditing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở lại'**
+  String get unsavedKeepEditing;
+
+  /// No description provided for @exceptionsEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thay đổi lịch'**
+  String get exceptionsEdit;
+
+  /// No description provided for @periodsDeleteAffected.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =0{Chưa có tiết học nào xếp vào tiết này, xóa không ảnh hưởng thời khóa biểu.} other{Có {count} tiết học đang xếp vào tiết này. Các tiết đó vẫn còn trong thời khóa biểu nhưng sẽ không còn giờ học.}}'**
+  String periodsDeleteAffected(int count);
+
+  /// No description provided for @timetableSlotTakenBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiết này đã có môn {subject}. Chọn tiết khác hoặc xóa tiết {subject} trước.'**
+  String timetableSlotTakenBy(String subject);
+
+  /// No description provided for @periodsOverlap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ này trùng với {period} ({range}).'**
+  String periodsOverlap(String period, String range);
+
+  /// No description provided for @homeworkAssignedAfterDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày giao phải trước hoặc trùng hạn nộp.'**
+  String get homeworkAssignedAfterDue;
+
+  /// No description provided for @yearTermOutsideYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học kỳ phải nằm trong năm học ({start} – {end}).'**
+  String yearTermOutsideYear(String start, String end);
+
+  /// No description provided for @exceptionsMakeupSlotTaken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiết này đã có môn {subject}. Hãy dùng Đổi tiết hoặc chọn tiết trống.'**
+  String exceptionsMakeupSlotTaken(String subject);
+
+  /// No description provided for @exceptionsLessonOffEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiết này không có môn nào trong những ngày đã chọn.'**
+  String get exceptionsLessonOffEmpty;
+
+  /// No description provided for @subjectsDuplicateName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có môn {name}. Hãy đặt tên khác.'**
+  String subjectsDuplicateName(String name);
 }
 
 class _AppLocalizationsDelegate

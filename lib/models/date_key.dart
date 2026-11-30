@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
 /// Một ngày trên lịch, không có giờ và không có múi giờ.
@@ -16,7 +17,10 @@ class DateKey implements Comparable<DateKey> {
   final int day;
 
   /// Ngày hôm nay theo giờ máy.
-  factory DateKey.today() => DateKey.fromDateTime(DateTime.now());
+  ///
+  /// Đọc qua `clock` thay vì `DateTime.now()` để test và công cụ chụp ảnh cố
+  /// định được ngày (`withClock`). Khi chạy thật, `clock.now()` chính là giờ máy.
+  factory DateKey.today() => DateKey.fromDateTime(clock.now());
 
   factory DateKey.fromDateTime(DateTime d) => DateKey(d.year, d.month, d.day);
 

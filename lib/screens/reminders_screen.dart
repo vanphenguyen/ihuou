@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../models/settings.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Chọn và lưu cài đặt nhắc nhở của hồ sơ đang mở (BR-07).
 ///
@@ -25,6 +27,25 @@ class RemindersScreen extends StatelessWidget {
   static const List<int> _dayChoices = [0, 1, 2, 3, 4, 5, 6, 7];
 
   Future<void> _save(ReminderSettings next) => controller.setReminders(next);
+
+  /// Bật hoặc tắt một loại nhắc.
+  ///
+  /// Khi bật thì xin quyền thông báo trước (A-01). iOS chỉ hiện hộp thoại ở
+  /// lần đầu; những lần sau hệ thống trả lại kết quả cũ, nên gọi lại vẫn an
+  /// toàn và giúp biết người dùng đã bật lại trong Cài đặt hay chưa.
+  Future<void> _toggle(ReminderSettings next, {required bool turnOn}) async {
+    await _save(next);
+    if (turnOn) await controller.requestNotificationPermission();
+  }
+
+  /// Mở trang Cài đặt của iHuou trong máy để bật lại thông báo.
+  Future<void> _openAppSettings() async {
+    try {
+      await launchUrl(Uri.parse('app-settings:'));
+    } catch (_) {
+      // Máy không mở được (web, test): không có gì để làm thêm.
+    }
+  }
 
   /// Chọn giờ nhắc trong ngày.
   Future<void> _pickTime(
@@ -105,9 +126,13 @@ class RemindersScreen extends StatelessWidget {
                     subtitle: l10n.remindersNextLessonHelp,
                     trailing: Switch(
                       value: r.nextLesson,
-                      onChanged: (v) => _save(r.copyWith(nextLesson: v)),
+                      onChanged: (v) =>
+                          _toggle(r.copyWith(nextLesson: v), turnOn: v),
                     ),
-                    onTap: () => _save(r.copyWith(nextLesson: !r.nextLesson)),
+                    onTap: () => _toggle(
+                      r.copyWith(nextLesson: !r.nextLesson),
+                      turnOn: !r.nextLesson,
+                    ),
                   ),
                   if (r.nextLesson)
                     _ChoiceRow(
@@ -137,10 +162,13 @@ class RemindersScreen extends StatelessWidget {
                     title: l10n.remindersTomorrow,
                     trailing: Switch(
                       value: r.tomorrowSchedule,
-                      onChanged: (v) => _save(r.copyWith(tomorrowSchedule: v)),
+                      onChanged: (v) =>
+                          _toggle(r.copyWith(tomorrowSchedule: v), turnOn: v),
                     ),
-                    onTap: () =>
-                        _save(r.copyWith(tomorrowSchedule: !r.tomorrowSchedule)),
+                    onTap: () => _toggle(
+                      r.copyWith(tomorrowSchedule: !r.tomorrowSchedule),
+                      turnOn: !r.tomorrowSchedule,
+                    ),
                   ),
                   if (r.tomorrowSchedule)
                     AppRow(
@@ -165,9 +193,13 @@ class RemindersScreen extends StatelessWidget {
                     title: l10n.remindersHomework,
                     trailing: Switch(
                       value: r.homeworkDue,
-                      onChanged: (v) => _save(r.copyWith(homeworkDue: v)),
+                      onChanged: (v) =>
+                          _toggle(r.copyWith(homeworkDue: v), turnOn: v),
                     ),
-                    onTap: () => _save(r.copyWith(homeworkDue: !r.homeworkDue)),
+                    onTap: () => _toggle(
+                      r.copyWith(homeworkDue: !r.homeworkDue),
+                      turnOn: !r.homeworkDue,
+                    ),
                   ),
                   if (r.homeworkDue) ...[
                     _ChoiceRow(
@@ -205,9 +237,13 @@ class RemindersScreen extends StatelessWidget {
                     title: l10n.remindersExams,
                     trailing: Switch(
                       value: r.exams,
-                      onChanged: (v) => _save(r.copyWith(exams: v)),
+                      onChanged: (v) =>
+                          _toggle(r.copyWith(exams: v), turnOn: v),
                     ),
-                    onTap: () => _save(r.copyWith(exams: !r.exams)),
+                    onTap: () => _toggle(
+                      r.copyWith(exams: !r.exams),
+                      turnOn: !r.exams,
+                    ),
                   ),
                   if (r.exams)
                     _ChoiceRow(
@@ -232,18 +268,22 @@ class RemindersScreen extends StatelessWidget {
                     title: l10n.remindersChanges,
                     trailing: Switch(
                       value: r.scheduleChanges,
-                      onChanged: (v) => _save(r.copyWith(scheduleChanges: v)),
+                      onChanged: (v) =>
+                          _toggle(r.copyWith(scheduleChanges: v), turnOn: v),
                     ),
-                    onTap: () =>
-                        _save(r.copyWith(scheduleChanges: !r.scheduleChanges)),
+                    onTap: () => _toggle(
+                      r.copyWith(scheduleChanges: !r.scheduleChanges),
+                      turnOn: !r.scheduleChanges,
+                    ),
                   ),
                 ],
               ),
 
               // Người dùng tắt thông báo ở iOS thì không có lời nhắc nào tới,
-              // dù bật hết ở đây. Chỉ chỉ đường sang Cài đặt của máy: mở hộ
-              // được là việc của phần dịch vụ nhắc nhở, không phải màn hình.
-              if (r.anyEnabled) ...[
+              // dù bật hết ở đây. Chỉ hiện khi iOS thật sự trả lời "từ chối",
+              // không hiện khi chưa hỏi hoặc máy không hỏi được (A-01).
+              if (r.anyEnabled &&
+                  controller.notificationPermission == false) ...[
                 const SizedBox(height: Insets.lg),
                 RowGroup(
                   children: [
@@ -252,15 +292,14 @@ class RemindersScreen extends StatelessWidget {
                       subtitle: l10n.remindersPermissionDenied,
                       leading: Icon(
                         Icons.notifications_off_outlined,
-                        color: t.isDark
-                            ? AppleColors.orangeDark
-                            : AppleColors.orangeLight,
+                        color: t.warning,
                       ),
-                      trailing: StatusPill(
-                        l10n.remindersOpenSettings,
-                        color: t.secondaryLabel,
-                        icon: Icons.settings_outlined,
+                      trailing: TextButton.icon(
+                        onPressed: _openAppSettings,
+                        icon: const Icon(Icons.settings_outlined),
+                        label: Text(l10n.remindersOpenSettings),
                       ),
+                      onTap: _openAppSettings,
                     ),
                   ],
                 ),
@@ -271,7 +310,7 @@ class RemindersScreen extends StatelessWidget {
         }
 
         return Scaffold(
-          appBar: AppBar(title: Text(l10n.remindersTitle)),
+          appBar: ContentAppBar(title: Text(l10n.remindersTitle)),
           body: GlassBackdrop(child: _constrain(context, body)),
         );
       },

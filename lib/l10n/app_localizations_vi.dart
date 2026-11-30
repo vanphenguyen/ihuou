@@ -13,7 +13,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get appName => 'iHuou';
 
   @override
-  String get appTagline => 'Bạn học nhỏ – Lịch học thông minh';
+  String get appTagline => 'Thời khóa biểu, bài tập, lịch kiểm tra';
 
   @override
   String get actionSave => 'Lưu';
@@ -31,52 +31,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get actionAdd => 'Thêm';
 
   @override
-  String get actionDone => 'Xong';
-
-  @override
-  String get actionClose => 'Đóng';
-
-  @override
-  String get actionContinue => 'Tiếp tục';
-
-  @override
-  String get actionBack => 'Quay lại';
-
-  @override
-  String get actionSkip => 'Bỏ qua';
-
-  @override
   String get actionConfirm => 'Đồng ý';
 
   @override
-  String get actionCopy => 'Chép';
+  String get actionCopy => 'Sao chép';
 
   @override
   String get actionShare => 'Chia sẻ';
 
   @override
-  String get actionCopied => 'Đã chép';
-
-  @override
-  String get actionSelectAll => 'Chọn tất cả';
+  String get actionCopied => 'Đã sao chép';
 
   @override
   String get actionToday => 'Hôm nay';
 
   @override
-  String get actionRetry => 'Thử lại';
-
-  @override
-  String get tabToday => 'Hôm nay';
-
-  @override
   String get tabTimetable => 'Thời khóa biểu';
-
-  @override
-  String get tabHomework => 'Bài tập';
-
-  @override
-  String get tabMore => 'Thêm';
 
   @override
   String get welcomeTitle => 'Chào bạn';
@@ -232,7 +202,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String periodShort(int index) {
-    return 'T$index';
+    return 'Tiết $index';
   }
 
   @override
@@ -243,12 +213,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayDayOff => 'Hôm nay nghỉ học';
-
-  @override
-  String get todayNextLesson => 'Tiết tiếp theo';
-
-  @override
-  String get todayFirstLesson => 'Tiết đầu';
 
   @override
   String todayLessonsCount(int count) {
@@ -262,13 +226,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get todayDueToday => 'Phải nộp hôm nay';
-
-  @override
   String get todayDueSoon => 'Sắp đến hạn';
-
-  @override
-  String get todayExamSoon => 'Kiểm tra sắp tới';
 
   @override
   String get todayBringToday => 'Hôm nay cần mang';
@@ -278,9 +236,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayAllDone => 'Xong hết bài rồi.';
-
-  @override
-  String get todayTomorrow => 'Mai học gì';
 
   @override
   String get timetableWeekView => 'Tuần';
@@ -293,7 +248,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timetableEmptyHint =>
-      'Bấm Thêm tiết để xếp lịch, hoặc nhận thời khóa biểu từ bạn bè trong mục Chia sẻ.';
+      'Bấm Thêm tiết để xếp lịch, hoặc vào Khác > Nhận thời khóa biểu để dùng lịch bạn bè gửi.';
 
   @override
   String get timetableAddLesson => 'Thêm tiết';
@@ -325,9 +280,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String timetableCopiedDay(String day) {
     return 'Đã chép lịch ngày $day.';
   }
-
-  @override
-  String get timetableMoveLesson => 'Chuyển tiết';
 
   @override
   String get timetableSlotTaken =>
@@ -412,7 +364,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get subjectsDeleteBody =>
-      'Các tiết học và bài tập đang gắn với môn này sẽ không còn môn. Thời khóa biểu vẫn giữ chỗ tiết đó.';
+      'Các tiết của môn này trên thời khóa biểu cũng bị xóa. Bài tập của môn vẫn còn, nhưng sẽ ghi là \"Chưa có môn\".';
 
   @override
   String subjectsInUse(int count) {
@@ -468,7 +420,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get subjectMusic => 'Âm nhạc';
 
   @override
-  String get subjectPe => 'Thể dục';
+  String get subjectPe => 'Giáo dục thể chất';
 
   @override
   String get subjectIt => 'Tin học';
@@ -477,7 +429,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get subjectTechnology => 'Công nghệ';
 
   @override
-  String get subjectDefence => 'Giáo dục quốc phòng';
+  String get subjectDefence => 'Giáo dục quốc phòng và an ninh';
 
   @override
   String get subjectExperience => 'Hoạt động trải nghiệm';
@@ -516,12 +468,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeworkTodo => 'Chưa làm';
 
   @override
-  String get homeworkEmpty => 'Chưa có bài tập nào.';
-
-  @override
-  String get homeworkEmptyHint => 'Ghi bài tập vào đây để khỏi quên hạn nộp.';
-
-  @override
   String get homeworkOverdue => 'Quá hạn';
 
   @override
@@ -554,21 +500,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeworkFilterAll => 'Tất cả';
 
   @override
-  String get homeworkFilterTodo => 'Chưa làm';
-
-  @override
   String get homeworkFilterDone => 'Đã xong';
-
-  @override
-  String get homeworkGroupBySubject => 'Theo môn';
-
-  @override
-  String get homeworkGroupByDue => 'Theo hạn nộp';
-
-  @override
-  String homeworkDoneCount(int done, int total) {
-    return 'Đã xong $done/$total';
-  }
 
   @override
   String get examsTitle => 'Kiểm tra';
@@ -615,23 +547,23 @@ class AppLocalizationsVi extends AppLocalizations {
       days,
       locale: localeName,
       other: 'Còn $days ngày',
-      one: 'Mai',
+      one: 'Ngày mai',
       zero: 'Hôm nay',
     );
     return '$_temp0';
   }
 
   @override
-  String get examKindQuiz => 'Kiểm tra ngắn';
+  String get examKindQuiz => 'Kiểm tra 15 phút';
 
   @override
-  String get examKindPeriodic => 'Kiểm tra định kỳ';
+  String get examKindPeriodic => 'Kiểm tra 1 tiết';
 
   @override
-  String get examKindMidterm => 'Giữa kỳ';
+  String get examKindMidterm => 'Kiểm tra giữa kỳ';
 
   @override
-  String get examKindFinal => 'Cuối kỳ';
+  String get examKindFinal => 'Kiểm tra cuối kỳ';
 
   @override
   String get examKindOther => 'Khác';
@@ -791,9 +723,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsTitle => 'Cài đặt';
 
   @override
-  String get settingsGeneral => 'Chung';
-
-  @override
   String get settingsLanguage => 'Ngôn ngữ';
 
   @override
@@ -838,15 +767,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsReminders => 'Nhắc nhở';
 
   @override
-  String get settingsData => 'Dữ liệu';
-
-  @override
-  String get settingsAbout => 'Về ứng dụng';
-
-  @override
-  String settingsVersion(String version) {
-    return 'Phiên bản $version';
-  }
+  String get settingsAbout => 'Về iHuou';
 
   @override
   String get settingsPrivacy => 'Quyền riêng tư';
@@ -876,30 +797,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get themeGroupNature => 'Thiên nhiên';
-
-  @override
-  String get themeDefault => 'Xanh ngọc';
-
-  @override
-  String get themeOcean => 'Biển';
-
-  @override
-  String get themeMint => 'Bạc hà';
-
-  @override
-  String get themeLeaf => 'Lá non';
-
-  @override
-  String get themeSunrise => 'Nắng sớm';
-
-  @override
-  String get themeBlossom => 'Hoa đào';
-
-  @override
-  String get themeGrape => 'Nho chín';
-
-  @override
-  String get themeInk => 'Mực tím';
 
   @override
   String get themePreview => 'Xem trước';
@@ -1005,7 +902,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remindersNextLessonHelp =>
-      'Cái này nhắc nhiều lần trong ngày. Phần lớn mọi người để tắt.';
+      'Mục này nhắc nhiều lần trong ngày. Phần lớn mọi người để tắt.';
 
   @override
   String get remindersTomorrow => 'Nhắc lịch học ngày mai';
@@ -1068,28 +965,22 @@ class AppLocalizationsVi extends AppLocalizations {
       'Gửi thời khóa biểu cho bạn bè hoặc sang máy khác. Bản chia sẻ chỉ có môn học và giờ học, không có tên hay tên trường.';
 
   @override
-  String get shareByQr => 'Mã QR';
-
-  @override
   String get shareByCode => 'Chuỗi mã';
 
   @override
   String get shareByFile => 'File';
 
   @override
-  String get shareQrHelp => 'Để người kia mở iHuou và quét mã này.';
+  String get shareQrHelp =>
+      'Người nhận mở iHuou, vào Khác > Nhận thời khóa biểu rồi dán mã chia sẻ.';
 
   @override
   String get shareCodeHelp =>
-      'Chép chuỗi này gửi qua tin nhắn. Người nhận dán vào mục Nhận thời khóa biểu.';
+      'Sao chép chuỗi này rồi gửi qua tin nhắn. Người nhận dán vào Khác > Nhận thời khóa biểu.';
 
   @override
   String get shareFileHelp =>
       'Gửi file qua AirDrop, Zalo, email hay bất cứ cách nào bạn muốn.';
-
-  @override
-  String get shareTooBigForQr =>
-      'Thời khóa biểu này dài quá, một mã QR không chứa hết. Hãy dùng chuỗi mã hoặc file.';
 
   @override
   String get shareNothingToShare =>
@@ -1104,7 +995,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get receiveIntro =>
-      'Dán chuỗi mã hoặc chọn file bạn được gửi. App cho bạn xem trước rồi mới hỏi có nhập hay không.';
+      'Dán chuỗi mã hoặc chọn file người khác gửi cho bạn. App cho xem trước, bạn đồng ý thì mới nhập.';
 
   @override
   String get receivePasteCode => 'Dán chuỗi mã';
@@ -1201,7 +1092,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupRestoreBody =>
-      'App sẽ dùng dữ liệu trong file. Dữ liệu đang có trên máy bị thay thế.';
+      'Toàn bộ dữ liệu đang có trên máy, của mọi hồ sơ, sẽ bị thay bằng dữ liệu trong file. Việc này không hoàn tác được.';
 
   @override
   String get backupRestoreDone => 'Đã khôi phục dữ liệu.';
@@ -1221,7 +1112,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get exportIntro =>
-      'Tạo ảnh hoặc file PDF thời khóa biểu để xem offline, gửi cho người khác hoặc in ra dán ở góc học tập.';
+      'Tạo ảnh hoặc file PDF thời khóa biểu để xem khi không có mạng, gửi cho người khác hoặc in ra dán ở góc học tập.';
 
   @override
   String get exportImage => 'Lưu thành ảnh';
@@ -1245,25 +1136,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exportFailed => 'Không tạo được file. Thử lại một lần nữa.';
 
   @override
-  String get widgetTitle => 'Widget ngoài màn hình chính';
-
-  @override
-  String get widgetHelp =>
-      'Nhấn giữ màn hình chính của iPhone, bấm dấu cộng ở góc trên, tìm iHuou rồi chọn cỡ widget bạn muốn.';
-
-  @override
-  String get widgetToday => 'Lịch hôm nay';
-
-  @override
-  String get widgetNextLesson => 'Tiết tiếp theo';
-
-  @override
-  String get widgetNoLesson => 'Không có tiết';
-
-  @override
-  String get widgetTomorrow => 'Lịch ngày mai';
-
-  @override
   String get emptyNoData => 'Chưa có gì ở đây.';
 
   @override
@@ -1279,22 +1151,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get validationPickDate => 'Bạn chưa chọn ngày.';
 
   @override
-  String get dateToday => 'Hôm nay';
-
-  @override
-  String get dateTomorrow => 'Ngày mai';
-
-  @override
-  String get dateYesterday => 'Hôm qua';
-
-  @override
-  String get aboutDeferredTitle => 'Chưa có trong bản này';
-
-  @override
-  String get aboutDeferredBody =>
-      'Chụp ảnh thời khóa biểu để app tự đọc, và trang web xem trước khi chia sẻ qua Internet, sẽ làm ở bản sau.';
-
-  @override
   String get sampleStudentName => 'Hoàng Thu Hương';
 
   @override
@@ -1302,20 +1158,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sampleSchoolName => 'THPT Triệu Quang Phục';
-
-  @override
-  String get sampleLoaded => 'Đã nạp dữ liệu mẫu.';
-
-  @override
-  String get sampleClearTitle => 'Xóa dữ liệu mẫu?';
-
-  @override
-  String get sampleClearBody =>
-      'Hồ sơ mẫu và toàn bộ lịch của nó sẽ bị xóa để bạn bắt đầu lại từ đầu.';
-
-  @override
-  String get settingsGeneralHelp =>
-      'Áp dụng cho cả máy, mọi hồ sơ đều giống nhau.';
 
   @override
   String get settingsProfileSectionHelp =>
@@ -1328,10 +1170,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String periodsDeleteTitle(int index) {
     return 'Xóa tiết $index?';
   }
-
-  @override
-  String get periodsDeleteBody =>
-      'Khung giờ của tiết này bị xóa. Môn đã xếp vào tiết đó vẫn còn trong thời khóa biểu nhưng không còn giờ học.';
 
   @override
   String get yearDeleteTitle => 'Xóa năm học này?';
@@ -1379,7 +1217,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timetableDeleteLessonBody =>
-      'Tiết này bị xóa khỏi thời khóa biểu hằng tuần. Bài tập và điểm đã ghi cho môn đó vẫn còn.';
+      'Tiết này bị xóa khỏi thời khóa biểu hằng tuần. Bài tập và lịch kiểm tra của môn đó vẫn còn.';
 
   @override
   String get timetableCopyFrom => 'Chép từ thứ';
@@ -1395,6 +1233,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get timetableCopyConfirmBody =>
       'Các tiết đang có trong ngày đó sẽ bị thay bằng các tiết vừa chép.';
+
+  @override
+  String get timetableCopyEmptySource =>
+      'Ngày bạn chọn chưa có tiết nào để chép. Hãy chọn ngày khác.';
 
   @override
   String get homeworkDeleteTitle => 'Xóa bài tập này?';
@@ -1450,16 +1292,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get suppliesPackedResetsDaily => 'Dấu đã xếp tự bỏ khi sang ngày mới.';
+  String get suppliesPackedResetsDaily =>
+      'Dấu \"Đã chuẩn bị\" tự bỏ khi sang ngày mới.';
 
   @override
   String get suppliesDeleteTitle => 'Xóa đồ dùng này?';
 
   @override
   String get suppliesDeleteBody => 'Đồ dùng bị xóa khỏi danh sách cần mang.';
-
-  @override
-  String get homeworkNoneInFilter => 'Chưa có bài nào đã làm.';
 
   @override
   String notifLessonTitle(String subject) {
@@ -1506,4 +1346,202 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notifChangeBody => 'Mở iHuou xem lại cho chắc.';
+
+  @override
+  String get navHome => 'Trang chủ';
+
+  @override
+  String get navSchedule => 'Lịch học';
+
+  @override
+  String get navTasks => 'Việc cần làm';
+
+  @override
+  String get navMore => 'Khác';
+
+  @override
+  String get themeForest => 'Khu rừng nhỏ';
+
+  @override
+  String get themeBloom => 'Vườn hoa xinh';
+
+  @override
+  String get themeExplorer => 'Nhà thám hiểm';
+
+  @override
+  String get themeLight => 'Sáng';
+
+  @override
+  String get themeDark => 'Tối';
+
+  @override
+  String get themeInUse => 'Đang dùng';
+
+  @override
+  String get homeHello => 'Xin chào!';
+
+  @override
+  String homeLessonsToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hôm nay có $count tiết',
+      zero: 'Hôm nay không có tiết',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeLessonsOnDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Có $count tiết',
+      zero: 'Không có tiết nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeNextAt(String subject, String time) {
+    return 'Tiếp theo: $subject lúc $time';
+  }
+
+  @override
+  String get homeDoneForToday => 'Hôm nay học xong rồi!';
+
+  @override
+  String get homeSeeWeek => 'Xem tuần';
+
+  @override
+  String get homeSeeAll => 'Tất cả việc';
+
+  @override
+  String get lessonNow => 'Đang học';
+
+  @override
+  String get tasksGroupSoon => 'Hôm nay và ngày mai';
+
+  @override
+  String get tasksGroupThisWeek => 'Tuần này';
+
+  @override
+  String get tasksGroupLater => 'Sau này';
+
+  @override
+  String get tasksEmpty => 'Chưa có việc nào cần làm.';
+
+  @override
+  String get tasksEmptyHint =>
+      'Ghi bài tập hoặc lịch kiểm tra vào đây để khỏi quên.';
+
+  @override
+  String tasksDue(String when) {
+    return 'Hạn: $when';
+  }
+
+  @override
+  String tasksReview(String scope) {
+    return 'Ôn: $scope';
+  }
+
+  @override
+  String timetableBreak(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Ra chơi $minutes phút',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timetableWeekNumber(int week) {
+    return 'Tuần $week';
+  }
+
+  @override
+  String get timetablePrevDay => 'Ngày trước';
+
+  @override
+  String get timetableNextDay => 'Ngày sau';
+
+  @override
+  String get moreStudy => 'Học tập';
+
+  @override
+  String get moreShareData => 'Chia sẻ và dữ liệu';
+
+  @override
+  String get moreProfileActions => 'Đổi hồ sơ · Thêm hồ sơ';
+
+  @override
+  String get moreOtherSettings => 'Cài đặt khác';
+
+  @override
+  String get statusOn => 'Đang bật';
+
+  @override
+  String get statusOff => 'Đang tắt';
+
+  @override
+  String get actionDiscard => 'Bỏ thay đổi';
+
+  @override
+  String get unsavedTitle => 'Chưa lưu thay đổi';
+
+  @override
+  String get unsavedBody =>
+      'Bạn vừa chọn lại nhưng chưa bấm Lưu. Thoát ra thì lựa chọn mới sẽ mất.';
+
+  @override
+  String get unsavedKeepEditing => 'Ở lại';
+
+  @override
+  String get exceptionsEdit => 'Sửa thay đổi lịch';
+
+  @override
+  String periodsDeleteAffected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Có $count tiết học đang xếp vào tiết này. Các tiết đó vẫn còn trong thời khóa biểu nhưng sẽ không còn giờ học.',
+      zero: 'Chưa có tiết học nào xếp vào tiết này, xóa không ảnh hưởng thời khóa biểu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timetableSlotTakenBy(String subject) {
+    return 'Tiết này đã có môn $subject. Chọn tiết khác hoặc xóa tiết $subject trước.';
+  }
+
+  @override
+  String periodsOverlap(String period, String range) {
+    return 'Giờ này trùng với $period ($range).';
+  }
+
+  @override
+  String get homeworkAssignedAfterDue =>
+      'Ngày giao phải trước hoặc trùng hạn nộp.';
+
+  @override
+  String yearTermOutsideYear(String start, String end) {
+    return 'Học kỳ phải nằm trong năm học ($start – $end).';
+  }
+
+  @override
+  String exceptionsMakeupSlotTaken(String subject) {
+    return 'Tiết này đã có môn $subject. Hãy dùng Đổi tiết hoặc chọn tiết trống.';
+  }
+
+  @override
+  String get exceptionsLessonOffEmpty =>
+      'Tiết này không có môn nào trong những ngày đã chọn.';
+
+  @override
+  String subjectsDuplicateName(String name) {
+    return 'Đã có môn $name. Hãy đặt tên khác.';
+  }
 }

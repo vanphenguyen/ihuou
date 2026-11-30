@@ -1,29 +1,31 @@
-// Vẽ các màn hình của app ra file PNG, dùng đúng phông thật.
+// Vẽ 6 màn hình App Store của giao diện mới ra file PNG, dùng phông thật.
 //
 // Không phải test kiểm tra đúng/sai, nên KHÔNG nằm trong thư mục test/ và
 // không chạy cùng `flutter test`. Chạy riêng:
 //
 //   flutter test tool/screenshots_test.dart --update-goldens
 //   flutter test tool/screenshots_test.dart --update-goldens --dart-define=DEVICE=ipad
-//
-// Ảnh thô ra ở tool/screenshots/raw/. Sau đó chạy:
-//
+//   python tool/check_shots.py
 //   python tool/make_store_shots.py
 //
-// để đóng khung và đổi về đúng kích thước App Store Connect yêu cầu.
+// Giờ trong ảnh luôn là thứ Hai 23/11/2026, 9:50 sáng (đang học tiết 4): mỗi
+// test chạy trong `withClock`, và app đọc giờ qua `clock.now()`.
+//
+// Ảnh thô ra ở tool/screenshots/raw/<máy>-<ngôn ngữ>-<số>-<tên>.png.
 
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ihuou/app.dart';
 import 'package:ihuou/app_controller.dart';
 import 'package:ihuou/data/sample_data.dart';
+import 'package:ihuou/l10n/app_localizations.dart';
 import 'package:ihuou/models/date_key.dart';
-import 'package:ihuou/screens/exams_screen.dart';
-import 'package:ihuou/screens/supplies_screen.dart';
+import 'package:ihuou/screens/share_screen.dart';
 import 'package:ihuou/screens/theme_picker_screen.dart';
 import 'package:ihuou/services/notifications.dart';
 import 'package:ihuou/services/store.dart';
@@ -44,6 +46,20 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// trong cùng một bộ khớp nhau (BRD mục 2.3).
 const _today = DateKey(2026, 11, 23);
 
+/// Giờ dùng cho mọi ảnh: 9:50, giữa tiết 4 (9:45-10:30), để thấy "Đang học".
+final _now = DateTime(2026, 11, 23, 9, 50);
+
+/// Chạy [body] với đồng hồ đứng yên ở [_now].
+///
+/// Đặt bên trong từng test: testWidgets tự dựng đồng hồ giả của nó, nên bọc
+/// ở ngoài không có tác dụng.
+Future<void> _atFixedTime(Future<void> Function() body) =>
+    withClock(Clock.fixed(_now), body);
+
+/// Đăng ký một ảnh chụp với đồng hồ cố định.
+void _shot(String name, Future<void> Function(WidgetTester) body) =>
+    testWidgets(name, (tester) => _atFixedTime(() => body(tester)));
+
 /// Chụp cho máy nào: 'phone' (mặc định) hoặc 'ipad'.
 const _device = String.fromEnvironment('DEVICE', defaultValue: 'phone');
 
@@ -51,23 +67,32 @@ final _isIpad = _device == 'ipad';
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('Nunito');
-  for (final name in const [
-    'Nunito-400.ttf',
-    'Nunito-600.ttf',
-    'Nunito-700.ttf',
-    'Nunito-800.ttf',
-    'Nunito-900.ttf',
-  ]) {
-    final bytes = File('assets/fonts/$name').readAsBytesSync();
+  for (final w in const ['400', '600', '700', '800', '900']) {
+    final bytes = File('assets/fonts/Nunito-$w.ttf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.view(bytes.buffer)));
   }
   await loader.load();
+
+  // Phông icon thật, nếu không icon vẽ thành ô vuông.
+  final root =
+      Platform.environment['FLUTTER_ROOT'] ?? 'D:/WORK/AI/tools/flutter';
+  final icons = File(
+    '$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+  );
+  if (!icons.existsSync()) {
+    throw StateError('Không thấy phông icon: ${icons.path}');
+  }
+  final iconLoader = FontLoader('MaterialIcons')
+    ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
+  await iconLoader.load();
 }
 
-/// Hồ sơ mẫu, đã nạp sẵn và đã qua màn hình chào.
+/// Hồ sơ mẫu Hoàng Thu Hương, 10I, THPT Triệu Quang Phục; theme mặc định
+/// (Little Forest), đã qua màn hình chào.
 Future<AppController> _controller(String lang) async {
   // Dùng bộ nhớ tạm thay cho ổ đĩa: test không có chỗ ghi thật.
-  SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
 
   final controller = AppController(
     store: AppStore(prefs: SharedPreferencesAsync()),
@@ -87,8 +112,7 @@ void main() {
   /// Đặt kích thước màn hình và vùng bị khuyết (tai thỏ, vạch home).
   void sizeScreen(WidgetTester tester) {
     if (_isIpad) {
-      // iPad Pro 13 inch: 1032 x 1376 điểm ở 2x, ra đúng 2064 x 2752 mà App
-      // Store Connect yêu cầu.
+      // iPad Pro 13 inch: 1032 x 1376 điểm ở 2x, ra đúng 2064 x 2752.
       tester.view.physicalSize = const Size(2064, 2752);
       tester.view.devicePixelRatio = 2;
       tester.view.padding = const FakeViewPadding(top: 24 * 2, bottom: 20 * 2);
@@ -106,20 +130,40 @@ void main() {
         bottom: 34 * 3,
       );
     }
+    // Giao diện sáng.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  }
+
+  /// Ảnh trong test chỉ giải mã khi chạy "thật", nên nạp trước rồi vẽ lại.
+  Future<void> precache(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      for (final e in find.byType(Image).evaluate()) {
+        await precacheImage((e.widget as Image).image, e);
+      }
+    });
+    await tester.pumpAndSettle();
   }
 
   /// Dựng app rồi chờ cho mọi hiệu ứng chạy xong.
   Future<AppController> boot(WidgetTester tester, String lang) async {
+    // App lấy "hôm nay" qua clock. Nếu đồng hồ không đúng ngày đã chốt thì
+    // dữ liệu mẫu (dựng theo _today) lệch với app, ảnh sai mà không ai biết.
+    expect(DateKey.today(), _today, reason: 'đồng hồ cố định không có tác dụng');
     sizeScreen(tester);
-    final controller = await _controller(lang);
+    final controller = (await tester.runAsync(() => _controller(lang)))!;
     await tester.pumpWidget(IHuouApp(controller: controller));
     await tester.pumpAndSettle();
+    await precache(tester);
     return controller;
   }
 
+  AppLocalizations l10nOf(WidgetTester tester) =>
+      AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+
   Future<void> save(WidgetTester tester, String lang, String name) async {
-    await tester.pumpAndSettle();
+    await precache(tester);
     final prefix = _isIpad ? 'ipad' : 'iphone';
     await expectLater(
       find.byType(IHuouApp),
@@ -127,60 +171,79 @@ void main() {
     );
   }
 
-  /// Chuyển thẻ ở thanh dưới theo thứ tự, không dựa vào chữ nên không phụ
-  /// thuộc ngôn ngữ.
+  /// Chuyển thẻ theo thứ tự (thanh dưới trên iPhone, thanh bên trên iPad),
+  /// không dựa vào chữ nên không phụ thuộc ngôn ngữ.
   Future<void> openTab(WidgetTester tester, int index) async {
-    final bar = find.byType(NavigationBar);
-    expect(bar, findsOneWidget, reason: 'không thấy thanh thẻ ở dưới');
-    final destinations = find.descendant(
-      of: bar,
-      matching: find.byType(NavigationDestination),
-    );
-    await tester.tap(destinations.at(index));
+    final Finder items;
+    if (_isIpad) {
+      final rail = find.byType(NavigationRail);
+      expect(rail, findsOneWidget, reason: 'không thấy thanh bên');
+      // Bấm vào chữ của mục thứ index trong thanh bên.
+      final labels = (tester.widget<NavigationRail>(rail)).destinations;
+      final text = (labels[index].label as Text).data!;
+      items = find.descendant(of: rail, matching: find.text(text));
+    } else {
+      final bar = find.byType(NavigationBar);
+      expect(bar, findsOneWidget, reason: 'không thấy thanh thẻ ở dưới');
+      items = find
+          .descendant(of: bar, matching: find.byType(NavigationDestination))
+          .at(index);
+    }
+    await tester.tap(items);
+    await tester.pumpAndSettle();
+  }
+
+  /// Bấm nút chia đoạn "Ngày"/"Tuần" ở thẻ Lịch học.
+  Future<void> pickSegment(WidgetTester tester, String label) async {
+    final f = find.text(label);
+    expect(f, findsWidgets, reason: 'không thấy nút "$label"');
+    await tester.tap(f.first);
     await tester.pumpAndSettle();
   }
 
   /// Mở một màn hình phụ. Đẩy thẳng vào Navigator, chắc chắn hơn là bấm lần
-  /// lượt qua danh sách trong thẻ "Thêm".
+  /// lượt qua danh sách trong thẻ "Khác".
   Future<void> push(WidgetTester tester, Widget screen) async {
     tester
-        .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute(builder: (_) => screen));
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(MaterialPageRoute<void>(builder: (_) => screen));
     await tester.pumpAndSettle();
   }
 
   for (final lang in const ['vi', 'en']) {
     group('ảnh App Store ($_device, $lang)', () {
-      testWidgets('1 hôm nay', (tester) async {
+      _shot('1 trang chủ', (tester) async {
         await boot(tester, lang);
-        await save(tester, lang, '1-today');
+        await save(tester, lang, '1-home');
       });
 
-      testWidgets('2 thời khóa biểu', (tester) async {
+      _shot('2 lịch học theo ngày', (tester) async {
         await boot(tester, lang);
         await openTab(tester, 1);
-        await save(tester, lang, '2-timetable');
+        await pickSegment(tester, l10nOf(tester).timetableDayView);
+        await save(tester, lang, '2-day');
       });
 
-      testWidgets('3 bài tập', (tester) async {
+      _shot('3 lịch tuần', (tester) async {
+        await boot(tester, lang);
+        await openTab(tester, 1);
+        await pickSegment(tester, l10nOf(tester).timetableWeekView);
+        await save(tester, lang, '3-week');
+      });
+
+      _shot('4 việc cần làm', (tester) async {
         await boot(tester, lang);
         await openTab(tester, 2);
-        await save(tester, lang, '3-homework');
+        await save(tester, lang, '4-tasks');
       });
 
-      testWidgets('4 kiểm tra', (tester) async {
+      _shot('5 chia sẻ thời khóa biểu', (tester) async {
         final c = await boot(tester, lang);
-        await push(tester, ExamsScreen(controller: c));
-        await save(tester, lang, '4-exams');
+        await push(tester, ShareScreen(controller: c));
+        await save(tester, lang, '5-share');
       });
 
-      testWidgets('5 đồ dùng', (tester) async {
-        final c = await boot(tester, lang);
-        await push(tester, SuppliesScreen(controller: c));
-        await save(tester, lang, '5-supplies');
-      });
-
-      testWidgets('6 giao diện', (tester) async {
+      _shot('6 chọn giao diện', (tester) async {
         final c = await boot(tester, lang);
         await push(tester, ThemePickerScreen(controller: c));
         await save(tester, lang, '6-themes');

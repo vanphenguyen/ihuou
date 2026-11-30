@@ -3,13 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import '../logic/day_schedule.dart';
 import '../models/date_key.dart';
 import '../models/enums.dart';
+import '../models/ids.dart';
 import '../models/lesson.dart';
 import '../models/profile.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/ui_kit.dart';
 
 /// Màn hình thay đổi lịch: nghỉ học, đổi tiết, học bù (BR-04, BR-16).
 ///
@@ -29,15 +33,19 @@ class ExceptionsScreen extends StatelessWidget {
         final profile = controller.activeProfile;
 
         return Scaffold(
-          appBar: AppBar(
+          appBar: ContentAppBar(
             title: Text(l10n.exceptionsTitle),
             actions: profile == null
                 ? null
                 : [
-                    IconButton(
-                      tooltip: l10n.exceptionsAdd,
-                      onPressed: () => _openForm(context),
-                      icon: const Icon(Icons.add),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: RoundButton(
+                        icon: Icons.add,
+                        tooltip: l10n.exceptionsAdd,
+                        onPressed: () => _openForm(context),
+                        filled: true,
+                      ),
                     ),
                   ],
           ),
@@ -159,6 +167,8 @@ class ExceptionsScreen extends StatelessWidget {
     ];
 
     return AppCard(
+      // Bấm vào thẻ là mở bảng sửa, giống các màn hình khác (A-09).
+      onTap: () => _openForm(context, initial: e),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -230,12 +240,15 @@ class ExceptionsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _openForm(BuildContext context) async {
+  Future<void> _openForm(
+    BuildContext context, {
+    ScheduleException? initial,
+  }) async {
     final l10n = AppLocalizations.of(context);
     await showFormSheet<void>(
       context,
-      title: l10n.exceptionsAdd,
-      builder: (_) => _ExceptionForm(controller: controller),
+      title: initial == null ? l10n.exceptionsAdd : l10n.exceptionsEdit,
+      builder: (_) => _ExceptionForm(controller: controller, initial: initial),
     );
   }
 
@@ -278,24 +291,43 @@ bool _needsSubject(ScheduleExceptionKind kind) =>
 
 /// Biểu mẫu khai báo một thay đổi lịch.
 class _ExceptionForm extends StatefulWidget {
-  const _ExceptionForm({required this.controller});
+  const _ExceptionForm({required this.controller, this.initial});
 
   final AppController controller;
+
+  /// Thay đổi lịch đang sửa. Null nghĩa là thêm mới.
+  final ScheduleException? initial;
 
   @override
   State<_ExceptionForm> createState() => _ExceptionFormState();
 }
 
 class _ExceptionFormState extends State<_ExceptionForm> {
-  ScheduleExceptionKind _kind = ScheduleExceptionKind.dayOff;
-  DateKey _from = DateKey.today();
-  DateKey? _to;
-  DayPart _part = DayPart.morning;
-  int _period = 1;
-  String? _subjectId;
-  final TextEditingController _teacher = TextEditingController();
-  final TextEditingController _room = TextEditingController();
-  final TextEditingController _reason = TextEditingController();
+  late ScheduleExceptionKind _kind =
+      widget.initial?.kind ?? ScheduleExceptionKind.dayOff;
+  late DateKey _from = widget.initial?.date ?? DateKey.today();
+  late DateKey? _to = widget.initial?.dateTo;
+  late DayPart _part = widget.initial?.dayPart ?? DayPart.morning;
+  late int _period = widget.initial?.periodIndex ?? 1;
+  late String? _subjectId = widget.initial?.subjectId;
+  late final TextEditingController _teacher = TextEditingController(
+    text: widget.initial?.teacher ?? '',
+  );
+  late final TextEditingController _room = TextEditingController(
+    text: widget.initial?.room ?? '',
+  );
+  late final TextEditingController _reason = TextEditingController(
+    text: widget.initial?.note ?? '',
+  );
+
+  /// Lỗi hiện ngay dưới hàng chọn môn, không dùng SnackBar (bị bảng che).
+  String? _subjectError;
+
+  /// Lỗi hiện ngay dưới ô "Đến ngày" (A-18).
+  String? _toError;
+
+  /// Lỗi hiện ngay dưới hàng chọn tiết (F-07, F-12).
+  String? _slotError;
 
   @override
   void dispose() {
@@ -330,7 +362,10 @@ class _ExceptionFormState extends State<_ExceptionForm> {
             for (final k in ScheduleExceptionKind.values)
               ChoiceChip(
                 selected: k == _kind,
-                onSelected: (_) => setState(() => _kind = k),
+                onSelected: (_) => setState(() {
+                  _kind = k;
+                  _slotError = null;
+                }),
                 label: Text(l10n.exceptionKind(k)),
               ),
           ],
@@ -340,13 +375,20 @@ class _ExceptionFormState extends State<_ExceptionForm> {
         _dateButton(context, fmt.fullDate(_from), () => _pickFrom(context)),
         const SizedBox(height: Insets.md),
         _label(context, l10n.exceptionsTo),
+        // Nút ghi "Chưa chọn"; câu hướng dẫn chỉ hiện một lần bên dưới (A-19).
         _dateButton(
           context,
-          _to == null ? l10n.exceptionsToHelp : fmt.fullDate(_to!),
+          _to == null ? l10n.valueNotSet : fmt.fullDate(_to!),
           () => _pickTo(context),
           muted: _to == null,
-          onClear: _to == null ? null : () => setState(() => _to = null),
+          onClear: _to == null
+              ? null
+              : () => setState(() {
+                  _to = null;
+                  _toError = null;
+                }),
         ),
+        if (_toError != null) FieldError(_toError!),
         Padding(
           padding: const EdgeInsets.only(top: Insets.xs, left: 2),
           child: Text(
@@ -367,7 +409,10 @@ class _ExceptionFormState extends State<_ExceptionForm> {
                     _part == DayPart.evening)
                   ChoiceChip(
                     selected: p == _part,
-                    onSelected: (_) => setState(() => _part = p),
+                    onSelected: (_) => setState(() {
+                      _part = p;
+                      _slotError = null;
+                    }),
                     label: Text(l10n.dayPart(p)),
                   ),
             ],
@@ -383,11 +428,15 @@ class _ExceptionFormState extends State<_ExceptionForm> {
               for (final i in indices)
                 ChoiceChip(
                   selected: i == _period,
-                  onSelected: (_) => setState(() => _period = i),
+                  onSelected: (_) => setState(() {
+                    _period = i;
+                    _slotError = null;
+                  }),
                   label: Text(l10n.periodLabel(i)),
                 ),
             ],
           ),
+          if (_slotError != null) FieldError(_slotError!),
           const SizedBox(height: Insets.md),
         ],
         if (_needsSubject(_kind)) ...[
@@ -407,12 +456,16 @@ class _ExceptionFormState extends State<_ExceptionForm> {
                 for (final s in profile.subjects)
                   ChoiceChip(
                     selected: s.id == _subjectId,
-                    onSelected: (_) => setState(() => _subjectId = s.id),
+                    onSelected: (_) => setState(() {
+                      _subjectId = s.id;
+                      _subjectError = null;
+                    }),
                     avatar: ColorDot(Color(s.colorValue)),
                     label: Text(s.name),
                   ),
               ],
             ),
+          if (_subjectError != null) FieldError(_subjectError!),
           const SizedBox(height: Insets.md),
           AppField(controller: _teacher, label: l10n.lessonTeacher),
           AppField(controller: _room, label: l10n.lessonRoom),
@@ -470,40 +523,108 @@ class _ExceptionFormState extends State<_ExceptionForm> {
   Future<void> _pickFrom(BuildContext context) async {
     final picked = await _pickDate(context, _from);
     if (picked == null) return;
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _from = picked;
-      // Khoảng ngược thì bỏ ngày cuối, để dữ liệu không vô nghĩa.
-      if (_to != null && _to!.isBefore(picked)) _to = null;
+      _slotError = null;
+      // Khoảng ngược thì giữ ngày cuối và báo ngay dưới ô (F-06), không xóa
+      // im lặng.
+      _toError = _to != null && _to!.isBefore(picked)
+          ? l10n.yearEndBeforeStart
+          : null;
     });
   }
 
-  Future<void> _pickTo(BuildContext context) async {
-    final picked = await _pickDate(context, _to ?? _from);
-    if (picked == null) return;
-    if (picked.isBefore(_from)) return;
-    setState(() => _to = picked);
+  /// Lỗi của hàng chọn tiết: học bù vào tiết đã có môn (F-07), hoặc nghỉ một
+  /// tiết vốn không có môn (F-12). Tính trên lịch đã áp dụng các thay đổi
+  /// khác, bỏ chính thay đổi đang sửa. Không sửa lịch gốc.
+  String? _slotProblem(AppLocalizations l10n, StudentProfile profile) {
+    if (_kind != ScheduleExceptionKind.makeupLesson &&
+        _kind != ScheduleExceptionKind.lessonOff) {
+      return null;
+    }
+    final editingId = widget.initial?.id;
+    final engine = ScheduleEngine(
+      profile.copyWith(
+        exceptions: [
+          for (final e in profile.exceptions)
+            if (e.id != editingId) e,
+        ],
+      ),
+    );
+    final last = _to ?? _from;
+    var anyLesson = false;
+    // Giới hạn một năm để khoảng ngày rất dài không làm treo biểu mẫu.
+    for (var d = _from, n = 0; !last.isBefore(d) && n < 366; d = d.addDays(1), n++) {
+      final day = engine.resolve(d);
+      for (final x in day.lessons) {
+        if (x.dayPart != _part || x.periodIndex != _period) continue;
+        if (_kind == ScheduleExceptionKind.makeupLesson && !x.isCancelled) {
+          final name = x.subject?.name ?? x.originalSubject?.name ?? '';
+          return l10n.exceptionsMakeupSlotTaken(name);
+        }
+        if (x.status != LessonStatus.makeup) anyLesson = true;
+      }
+    }
+    if (_kind == ScheduleExceptionKind.lessonOff && !anyLesson) {
+      return l10n.exceptionsLessonOffEmpty;
+    }
+    return null;
   }
 
-  Future<DateKey?> _pickDate(BuildContext context, DateKey initial) async {
+  Future<void> _pickTo(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    // Lịch chỉ cho chọn từ "Từ ngày" trở đi (A-18).
+    final picked = await _pickDate(context, _to ?? _from, first: _from);
+    if (picked == null) return;
+    setState(() {
+      if (picked.isBefore(_from)) {
+        _toError = l10n.yearEndBeforeStart;
+      } else {
+        _to = picked;
+        _toError = null;
+      }
+    });
+  }
+
+  Future<DateKey?> _pickDate(
+    BuildContext context,
+    DateKey initial, {
+    DateKey? first,
+  }) async {
     final now = DateTime.now();
+    final firstDate = first?.toDateTime() ?? DateTime(now.year - 2);
+    final lastDate = DateTime(now.year + 2, 12, 31);
+    var start = initial.toDateTime();
+    if (start.isBefore(firstDate)) start = firstDate;
+    if (start.isAfter(lastDate)) start = lastDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: initial.toDateTime(),
-      firstDate: DateTime(now.year - 2),
-      lastDate: DateTime(now.year + 2, 12, 31),
+      initialDate: start,
+      firstDate: firstDate.isAfter(lastDate) ? lastDate : firstDate,
+      lastDate: lastDate,
     );
     return picked == null ? null : DateKey.fromDateTime(picked);
   }
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    if (_needsSubject(_kind) && (_subjectId == null || _subjectId!.isEmpty)) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.validationPickSubject)),
-      );
+    final profile = widget.controller.activeProfile;
+    if (profile == null) return;
+    // Kiểm tra mọi ô một lượt để người dùng thấy hết lỗi ngay (F-09).
+    final noSubject =
+        _needsSubject(_kind) && (_subjectId == null || _subjectId!.isEmpty);
+    final badRange = _to != null && _to!.isBefore(_from);
+    final slotProblem = badRange ? null : _slotProblem(l10n, profile);
+    if (noSubject || badRange || slotProblem != null) {
+      setState(() {
+        _subjectError = noSubject ? l10n.validationPickSubject : null;
+        _toError = badRange ? l10n.yearEndBeforeStart : null;
+        _slotError = slotProblem;
+      });
       return;
     }
 
@@ -511,8 +632,14 @@ class _ExceptionFormState extends State<_ExceptionForm> {
     final room = _room.text.trim();
     final reason = _reason.text.trim();
 
-    await widget.controller.addException(
-      ScheduleException.create(
+    final initial = widget.initial;
+    final save = initial == null
+        ? widget.controller.addException
+        : widget.controller.updateException;
+    await save(
+      ScheduleException(
+        id: initial?.id ?? IdGen.next(),
+        lessonId: initial?.lessonId,
         kind: _kind,
         date: _from,
         dateTo: _to,

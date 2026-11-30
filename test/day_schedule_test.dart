@@ -350,12 +350,12 @@ void main() {
           _lesson(id: 'b', subjectId: 's-lit', pattern: WeekPattern.weekB),
         ],
       );
-      // Chưa bật chu kỳ: tuần nào cũng là "mọi tuần", nên tiết chỉ dành cho
-      // tuần A hoặc tuần B đều không khớp... trừ tiết every.
+      // Chưa bật chu kỳ: tuần nào cũng là "mọi tuần". Tiết tuần A/B cũ vẫn
+      // hiện để người dùng thấy và sửa được, không bị ẩn mà vẫn chiếm chỗ
+      // (F-05).
       final day = ScheduleEngine(p).resolve(monday);
       expect(day.weekPattern, WeekPattern.every);
-      // Tiết gắn tuần A/B không khớp "every" nên không hiện.
-      expect(day.lessons, isEmpty);
+      expect(day.lessons.map((l) => l.lessonId).toSet(), {'a', 'b'});
     });
 
     test('tuần A/B luân phiên theo mốc đã chọn', () {

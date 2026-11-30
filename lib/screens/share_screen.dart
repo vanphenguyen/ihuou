@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_controller.dart';
@@ -12,9 +11,13 @@ import '../logic/share_codec.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Cách gửi thời khóa biểu đi.
-enum _ShareWay { qr, code, file }
+///
+/// Mã QR tạm ẩn: app chưa có máy quét QR, nên người nhận quét bằng camera
+/// iPhone chỉ thấy một chuỗi chữ và báo lỗi. Bật lại khi đã có phần quét.
+enum _ShareWay { code, file }
 
 /// Chia sẻ thời khóa biểu ngoại tuyến: mã QR, chuỗi mã, hoặc file (BR-11).
 ///
@@ -30,7 +33,7 @@ class ShareScreen extends StatefulWidget {
 }
 
 class _ShareScreenState extends State<ShareScreen> {
-  _ShareWay _way = _ShareWay.qr;
+  _ShareWay _way = _ShareWay.code;
 
   /// Chuỗi chia sẻ, mã hóa một lần lúc mở màn hình.
   ///
@@ -144,7 +147,6 @@ class _ShareScreenState extends State<ShareScreen> {
           const SizedBox(height: Insets.lg),
 
           switch (_way) {
-            _ShareWay.qr => _qrSection(context, l10n),
             _ShareWay.code => _codeSection(context, l10n),
             _ShareWay.file => _fileSection(context, l10n),
           },
@@ -154,104 +156,15 @@ class _ShareScreenState extends State<ShareScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.shareTitle)),
+      appBar: ContentAppBar(title: Text(l10n.shareTitle)),
       body: GlassBackdrop(child: _constrain(context, body)),
     );
   }
 
   String _wayLabel(AppLocalizations l10n, _ShareWay way) => switch (way) {
-    _ShareWay.qr => l10n.shareByQr,
     _ShareWay.code => l10n.shareByCode,
     _ShareWay.file => l10n.shareByFile,
   };
-
-  Widget _qrSection(BuildContext context, AppLocalizations l10n) {
-    final t = context.glass;
-
-    // Chuỗi dài quá thì một mã QR không chứa hết. Cắt bớt dữ liệu là sai
-    // (BR-11), nên chuyển người dùng sang chuỗi mã hoặc file.
-    if (_payload.length > ShareCodec.qrSafeLimit) {
-      return AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: Insets.md),
-                  child: Icon(
-                    Icons.info_outline,
-                    color: t.isDark
-                        ? AppleColors.orangeDark
-                        : AppleColors.orangeLight,
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.shareTooBigForQr,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Insets.md),
-            Wrap(
-              spacing: Insets.sm,
-              runSpacing: Insets.sm,
-              children: [
-                FilledButton.tonal(
-                  onPressed: () => setState(() => _way = _ShareWay.code),
-                  child: Text(l10n.shareByCode),
-                ),
-                FilledButton.tonal(
-                  onPressed: () => setState(() => _way = _ShareWay.file),
-                  child: Text(l10n.shareByFile),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    final width = MediaQuery.of(context).size.width;
-    final maxWidth = width > 700 ? 700.0 : width;
-    final qrSize = (maxWidth - 96).clamp(160.0, 280.0);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Mã QR phải là module đen trên nền trắng để điện thoại quét được,
-        // nên thẻ này giữ màu sáng cả ở chế độ tối.
-        AppCard(
-          color: AppleColors.cardLight,
-          child: Center(
-            child: QrImageView(
-              data: _payload,
-              size: qrSize,
-              backgroundColor: AppleColors.cardLight,
-              eyeStyle: const QrEyeStyle(
-                eyeShape: QrEyeShape.square,
-                color: AppleColors.labelLight,
-              ),
-              dataModuleStyle: const QrDataModuleStyle(
-                dataModuleShape: QrDataModuleShape.square,
-                color: AppleColors.labelLight,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: Insets.md),
-        Text(
-          l10n.shareQrHelp,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: context.glass.secondaryLabel,
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _codeSection(BuildContext context, AppLocalizations l10n) {
     final t = context.glass;

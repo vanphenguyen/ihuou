@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_controller.dart';
@@ -9,16 +10,25 @@ import '../models/enums.dart';
 import '../models/profile.dart';
 import '../models/tasks.dart';
 import '../style/glass.dart';
+import '../style/mascot.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import '../widgets/task_labels.dart';
+import '../widgets/ui_kit.dart';
+import 'profiles_screen.dart';
 
-/// Màn hình chính: lịch của một ngày và những việc cần làm quanh ngày đó.
+/// Trang chủ: lời chào, thẻ "hôm nay", dải 7 ngày, lịch của ngày đang xem và
+/// những việc sắp đến hạn (bản mẫu tool/mockup/mock_home.dart).
 ///
 /// Có trạng thái vì người dùng chọn được ngày khác trong tuần để xem trước.
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key, required this.controller});
+  const TodayScreen({super.key, required this.controller, this.onOpenTab});
 
   final AppController controller;
+
+  /// Chuyển sang thẻ khác của HomeShell (1 = Lịch học, 2 = Việc cần làm).
+  final ValueChanged<int>? onOpenTab;
 
   @override
   State<TodayScreen> createState() => _TodayScreenState();
@@ -45,578 +55,471 @@ class _TodayScreenState extends State<TodayScreen> {
 
     // Chưa có hồ sơ thì không được văng: hiện trạng thái rỗng.
     if (profile == null || engine == null) {
-      return GlassBackdrop(
-        child: EmptyState(title: l10n.emptyNoData, icon: Icons.school),
-      );
+      return GlassBackdrop(child: EmptyState(title: l10n.emptyNoData));
     }
 
     final day = engine.resolve(_selected);
     final week = engine.resolveWeek(_selected);
-    // iPad: chữ trải hết bề ngang rất khó đọc.
-    final wide = MediaQuery.of(context).size.width > 700;
+    final parts = <DayPart>[
+      DayPart.morning,
+      DayPart.afternoon,
+      if (profile.settings.showEveningPart ||
+          day.lessons.any((l) => l.dayPart == DayPart.evening))
+        DayPart.evening,
+    ];
+    final visible = day.lessons.where((l) => parts.contains(l.dayPart)).toList();
 
-    // HomeShell đã bọc sẵn Scaffold + GlassBackdrop + SafeArea cho mỗi thẻ,
-    // nên ở đây không bọc lại: thêm một nền đặc nữa sẽ che mất nền chuyển màu.
+    final main = <Widget>[
+      _header(context, profile),
+      const SizedBox(height: 12),
+      _banner(context, day, visible),
+      const SizedBox(height: 12),
+      _dayStrip(context, week),
+      ..._lessonsSection(context, day, visible),
+    ];
+    final side = <Widget>[
+      ..._eventsSection(context, day),
+      ..._dueSection(context, profile),
+      ..._suppliesSection(context, day),
+    ];
+    final children = [...main, ...side];
+
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= wideLayoutMin
+          ? TwoColumnScroll(left: main, right: side)
+          : _singleColumn(children),
+    );
+  }
+
+  Widget _singleColumn(List<Widget> children) {
+    // iPad: chữ trải hết bề ngang rất khó đọc, nên giữ cột giữa 700pt.
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: wide ? 700 : double.infinity,
-        ),
-        // Phần đầu nằm NGOÀI danh sách cuộn: lớp kính trong từng dòng của
-        // ListView sẽ tốn một lần sao chép nền mỗi dòng và gây giật.
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Insets.screen,
-                Insets.md,
-                Insets.screen,
-                0,
-              ),
-              child: _header(context, profile, day),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Insets.screen,
-                Insets.md,
-                Insets.screen,
-                0,
-              ),
-              child: _weekStrip(context, week),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Insets.screen,
-                  0,
-                  Insets.screen,
-                  Insets.xl,
-                ),
-                children: _dayContent(context, profile, day),
-              ),
-            ),
-          ],
+        constraints: const BoxConstraints(maxWidth: 700),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, Insets.xl),
+          children: children,
         ),
       ),
     );
   }
 
-  // --- Phần đầu màn hình ---
+  // --- Lời chào và đổi hồ sơ ---
 
-  Widget _header(
+  Widget _header(BuildContext context, StudentProfile profile) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.glass;
+    final who = [
+      profile.classLabel,
+      if (profile.schoolName != null) profile.schoolName!,
+    ].where((s) => s.trim().isNotEmpty).join(' · ');
+
+    return Semantics(
+      button: true,
+      label: l10n.profileSwitch,
+      child: InkWell(
+        onTap: _switchProfile,
+        borderRadius: BorderRadius.circular(Radii.card),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              const MascotAvatar(size: 56),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.homeHello,
+                      style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                    ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            profile.displayName,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            style: uiText(22, FontWeight.w800, t.label),
+                          ),
+                        ),
+                        Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 26,
+                          color: t.secondaryLabel,
+                        ),
+                      ],
+                    ),
+                    if (who.isNotEmpty)
+                      Text(
+                        who,
+                        style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Bảng chọn hồ sơ khác, kèm lối vào màn hình quản lý hồ sơ.
+  Future<void> _switchProfile() async {
+    final l10n = AppLocalizations.of(context);
+    final c = widget.controller;
+    final activeId = c.activeProfile?.id;
+    final picked = await showFormSheet<String>(
+      context,
+      title: l10n.profileSwitch,
+      builder: (sheet) => RowGroup(
+        children: [
+          for (final p in c.profiles)
+            AppRow(
+              title: p.displayName,
+              subtitle: p.classLabel.trim().isEmpty ? null : p.classLabel,
+              leading: const MascotAvatar(size: 40),
+              trailing: p.id == activeId
+                  ? Icon(Icons.check, color: sheet.glass.accent)
+                  : null,
+              onTap: () => Navigator.of(sheet).pop(p.id),
+            ),
+          AppRow(
+            title: l10n.profileManage,
+            leading: const Icon(Icons.people_outline),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(sheet).pop(''),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || picked == null) return;
+    if (picked.isEmpty) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ProfilesScreen(controller: c)),
+      );
+      return;
+    }
+    if (picked != activeId) await c.switchProfile(picked);
+  }
+
+  // --- Thẻ "hôm nay" có linh vật vẫy tay ---
+
+  Widget _banner(
     BuildContext context,
-    StudentProfile profile,
     ResolvedDay day,
+    List<ResolvedLesson> visible,
   ) {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
     final t = context.glass;
-    final text = Theme.of(context).textTheme;
     final isToday = _selected == DateKey.today();
-    final cycleLabel = _weekCycleLabel(l10n, profile, day);
-    final who = [
-      profile.displayName,
-      profile.classLabel,
-    ].where((s) => s.trim().isNotEmpty).join(' · ');
+    final count = visible.where((l) => !l.isCancelled).length;
+    final next = isToday ? _nextLesson(visible) : null;
+    final big = MediaQuery.textScalerOf(context).scale(10) >= 15;
 
-    // Mặt kính duy nhất của màn hình, và nó nằm ngoài danh sách cuộn nên chỉ
-    // tốn một lần sao chép nền.
-    return GlassSurface(
-      radius: Radii.panel,
-      padding: const EdgeInsets.all(Insets.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(l10n.todayGreeting, style: text.headlineMedium),
-              ),
-              if (!isToday)
-                TextButton(
-                  onPressed: () =>
-                      setState(() => _selected = DateKey.today()),
-                  child: Text(l10n.actionToday),
-                ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              fmt.weekdayAndDate(_selected),
-              style: text.titleMedium?.copyWith(color: t.secondaryLabel),
-            ),
-          ),
-          if (who.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: Insets.sm),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: Insets.xs, top: 2),
-                    child: Icon(
-                      Icons.person,
-                      size: 16,
-                      color: t.secondaryLabel,
-                    ),
-                  ),
-                  Expanded(child: Text(who, style: text.bodySmall)),
-                ],
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(top: Insets.md),
-            child: Wrap(
-              spacing: Insets.sm,
-              runSpacing: Insets.sm,
-              children: [
-                StatusPill(
-                  l10n.todayLessonsCount(day.teachingLessons.length),
-                  color: t.accent,
-                  icon: Icons.schedule,
-                ),
-                if (cycleLabel != null)
-                  StatusPill(
-                    cycleLabel,
-                    color: t.accent,
-                    icon: Icons.swap_horiz,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Nhãn "tuần này là tuần A/B". Null khi hồ sơ không dùng chu kỳ tuần.
-  String? _weekCycleLabel(
-    AppLocalizations l10n,
-    StudentProfile profile,
-    ResolvedDay day,
-  ) {
-    if (profile.settings.weekCycle.mode == WeekCycleMode.none) return null;
-    return switch (day.weekPattern) {
-      WeekPattern.weekA => l10n.weekCycleNowA,
-      WeekPattern.weekB => l10n.weekCycleNowB,
-      WeekPattern.every => null,
-    };
-  }
-
-  /// Dải 7 ngày của tuần đang xem.
-  Widget _weekStrip(BuildContext context, List<ResolvedDay> week) {
-    final today = DateKey.today();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final d in week)
-            _dayChip(
-              context,
-              d,
-              selected: d.date == _selected,
-              isToday: d.date == today,
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _dayChip(
-    BuildContext context,
-    ResolvedDay day, {
-    required bool selected,
-    required bool isToday,
-  }) {
-    final l10n = AppLocalizations.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
-    final fg = selected ? t.onAccent : t.label;
-
-    return Padding(
-      padding: const EdgeInsets.only(right: Insets.sm),
-      child: Material(
-        color: selected ? t.accent : t.card,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(Radii.control),
-          // Hôm nay luôn có viền, để nhận ra kể cả khi đang xem ngày khác.
-          side: isToday && !selected
-              ? BorderSide(color: t.accent, width: 1.5)
-              : BorderSide.none,
-        ),
-        child: InkWell(
-          onTap: () => setState(() => _selected = day.date),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minWidth: Insets.minTouch,
-              minHeight: Insets.minTouch,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Insets.md,
-                vertical: Insets.sm,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    l10n.weekdayShort(day.date.weekday),
-                    style: text.labelMedium?.copyWith(
-                      color: selected ? t.onAccent : t.secondaryLabel,
-                    ),
-                  ),
-                  Text(
-                    '${day.date.day}',
-                    style: text.titleLarge?.copyWith(color: fg),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    // Dấu nhỏ cho ngày có tiết. Ngày trống để chỗ trống cùng
-                    // cỡ, để các ô không cao thấp khác nhau.
-                    child: day.isEmpty
-                        ? const SizedBox(width: 6, height: 6)
-                        : ColorDot(
-                            selected ? t.onAccent : t.accent,
-                            size: 6,
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // --- Nội dung của ngày ---
-
-  List<Widget> _dayContent(
-    BuildContext context,
-    StudentProfile profile,
-    ResolvedDay day,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final out = <Widget>[];
-
+    final String? line;
     if (day.dayOff) {
-      out.add(_gap);
-      out.add(_dayOffCard(context, day));
-    } else if (day.isEmpty) {
-      out.add(_gap);
-      out.add(
-        EmptyState(
-          title: l10n.todayNoSchool,
-          icon: Icons.event_available,
-        ),
+      line = l10n.todayDayOff;
+    } else if (next != null && next.slot != null) {
+      line = l10n.homeNextAt(
+        (next.subject ?? next.originalSubject)?.name ??
+            l10n.timetableFreePeriod,
+        fmt.time(next.slot!.start),
       );
+    } else if (isToday && count > 0) {
+      line = l10n.homeDoneForToday;
+    } else {
+      line = null;
     }
 
-    // Buổi tối chỉ hiện khi hồ sơ bật, vì phần lớn trường không học buổi tối.
-    final parts = <DayPart>[
-      DayPart.morning,
-      DayPart.afternoon,
-      if (profile.settings.showEveningPart) DayPart.evening,
-    ];
-    final visible = day.lessons
-        .where((l) => parts.contains(l.dayPart))
-        .toList();
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: t.card,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: t.separator),
+        ),
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: BorderRadius.circular(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 128),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -30,
+                bottom: -44,
+                child: Container(
+                  width: 160,
+                  height: 160,
+                  decoration: BoxDecoration(
+                    color: t.deco,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              // Linh vật nhỏ, chỉ chiếm góc phải của thẻ.
+              // Chữ lớn (>= 1,5): hươu nhỏ lại để chữ có chỗ (L-15).
+              Positioned(
+                right: big ? 4 : 10,
+                bottom: 0,
+                child: Mascot(MascotPose.wave, size: big ? 72 : 108),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, big ? 80 : 124, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fmt.weekdayAndDate(_selected),
+                      style: uiText(15, FontWeight.w700, t.secondaryLabel),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isToday
+                          ? l10n.homeLessonsToday(count)
+                          : l10n.homeLessonsOnDay(count),
+                      style: uiText(22, FontWeight.w800, t.label),
+                    ),
+                    if (line != null) ...[
+                      const SizedBox(height: 6),
+                      Text(line, style: uiText(15, FontWeight.w700, t.accent)),
+                    ],
+                    if (!isToday)
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _selected = DateKey.today()),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          alignment: Alignment.centerLeft,
+                        ),
+                        child: Text(l10n.actionToday),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-    out.addAll(_highlightSection(context, visible));
-    out.addAll(_lessonsSection(context, parts, visible));
-    out.addAll(_eventsSection(context, day));
-    out.addAll(_homeworkSection(context, profile));
-    out.addAll(_examsSection(context, profile));
-    out.addAll(_suppliesSection(context, day));
+  /// Tiết sắp học hoặc đang học của hôm nay.
+  ResolvedLesson? _nextLesson(List<ResolvedLesson> visible) {
+    final now = clock.now();
+    final m = now.hour * 60 + now.minute;
+    for (final l in visible) {
+      final slot = l.slot;
+      if (l.isCancelled || slot == null) continue;
+      if (slot.end.minutes > m) return l;
+    }
+    return null;
+  }
+
+  // --- Dải 7 ngày ---
+
+  Widget _dayStrip(BuildContext context, List<ResolvedDay> week) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.glass;
+    final today = DateKey.today();
+    return Row(
+      children: [
+        for (final d in week)
+          Expanded(
+            // Lề 1pt để mỗi ô rộng >= 44pt ở iPhone SE 375pt (L-09).
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1),
+              child: Semantics(
+                selected: d.date == _selected,
+                button: true,
+                child: Material(
+                  color: d.date == _selected ? t.accent : t.card,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: d.date == _selected
+                          ? t.accent
+                          : (d.date == today ? t.accent : t.separator),
+                      width: d.date == today && d.date != _selected ? 2 : 1,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => setState(() => _selected = d.date),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 60),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          // Chữ lớn: thu nhỏ cho vừa ô, không bị cắt (L-05).
+                          children: [
+                            for (final w in [
+                            Text(
+                              l10n.weekdayShort(d.date.weekday),
+                              maxLines: 1,
+                              style: uiText(
+                                13,
+                                FontWeight.w700,
+                                d.date == _selected
+                                    ? t.onAccent
+                                    : t.secondaryLabel,
+                              ),
+                            ),
+                            Text(
+                              '${d.date.day}',
+                              maxLines: 1,
+                              style: uiText(
+                                19,
+                                FontWeight.w800,
+                                d.date == _selected ? t.onAccent : t.label,
+                              ),
+                            ),
+                            ])
+                              FittedBox(fit: BoxFit.scaleDown, child: w),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // --- Lịch của ngày ---
+
+  List<Widget> _lessonsSection(
+    BuildContext context,
+    ResolvedDay day,
+    List<ResolvedLesson> visible,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final isToday = _selected == DateKey.today();
+    final now = isToday ? _nextLesson(visible) : null;
+    final out = <Widget>[
+      SectionTitle(
+        _selected == DateKey.today()
+            ? l10n.todayGreeting
+            : Fmt.of(context).weekdayAndDate(_selected),
+        action: l10n.homeSeeWeek,
+        onAction: widget.onOpenTab == null
+            ? null
+            : () => widget.onOpenTab!(1),
+      ),
+    ];
+    if (visible.isEmpty) {
+      out.add(
+        AppCard(
+          child: Row(
+            children: [
+              const Mascot(MascotPose.face, size: 48),
+              const SizedBox(width: Insets.md),
+              Expanded(
+                child: Text(
+                  day.dayOff ? l10n.todayDayOff : l10n.todayNoSchool,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      return out;
+    }
+    out.add(
+      AppCard(
+        padding: const EdgeInsets.all(6),
+        child: Column(
+          children: [
+            for (final l in visible)
+              _lessonRow(context, l, current: _isNow(l) && identical(l, now)),
+          ],
+        ),
+      ),
+    );
     return out;
   }
 
-  static const Widget _gap = SizedBox(height: Insets.lg);
+  bool _isNow(ResolvedLesson l) {
+    final slot = l.slot;
+    if (slot == null || l.isCancelled) return false;
+    final n = clock.now();
+    final m = n.hour * 60 + n.minute;
+    return m >= slot.start.minutes && m < slot.end.minutes;
+  }
 
-  Widget _dayOffCard(BuildContext context, ResolvedDay day) {
+  Widget _lessonRow(
+    BuildContext context,
+    ResolvedLesson l, {
+    required bool current,
+  }) {
     final l10n = AppLocalizations.of(context);
+    final fmt = Fmt.of(context);
     final t = context.glass;
-    final text = Theme.of(context).textTheme;
-    final note = day.dayOffNote;
-    return AppCard(
+    final subject = l.subject ?? l.originalSubject;
+    final slot = l.slot;
+    final info = [
+      if (slot != null) fmt.timeRange(slot.start, slot.end),
+      if (l.room != null && l.room!.trim().isNotEmpty) l.room!,
+    ].join(' · ');
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
+      decoration: ShapeDecoration(
+        color: current ? t.highlight : null,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: Insets.md),
-            child: Icon(Icons.beach_access, color: t.accent),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 24),
+            child: Text(
+              '${l.periodIndex}',
+              style: uiText(17, FontWeight.w800, t.secondaryLabel),
+            ),
           ),
+          SubjectTile(colorValue: subject?.colorValue, name: subject?.name),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.todayDayOff, style: text.titleLarge),
-                if (note != null && note.trim().isNotEmpty)
+                Text(
+                  subject?.name ?? l10n.timetableFreePeriod,
+                  style: uiText(17, FontWeight.w800, t.label).copyWith(
+                    decoration: l.isCancelled
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
+                if (info.isNotEmpty)
+                  Text(
+                    info,
+                    style: uiText(
+                      15,
+                      FontWeight.w600,
+                      current ? t.onHighlight : t.secondaryLabel,
+                    ),
+                  ),
+                if (l.status != LessonStatus.normal)
                   Padding(
-                    padding: const EdgeInsets.only(top: Insets.xs),
-                    child: Text(note, style: text.bodySmall),
+                    padding: const EdgeInsets.only(top: 4),
+                    child: _statusPill(context, l.status),
                   ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  /// Thẻ nổi bật: tiết tiếp theo nếu đang trong ngày hôm nay, nếu không thì
-  /// tiết đầu của ngày đang xem.
-  List<Widget> _highlightSection(
-    BuildContext context,
-    List<ResolvedLesson> visible,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final fmt = Fmt.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
-
-    final teaching = visible.where((l) => !l.isCancelled).toList();
-    if (teaching.isEmpty) return const [];
-
-    ResolvedLesson? pick;
-    var isNext = false;
-    if (_selected == DateKey.today()) {
-      final now = DateTime.now();
-      final nowMinutes = now.hour * 60 + now.minute;
-      for (final l in teaching) {
-        final start = l.start;
-        if (start != null && start.minutes >= nowMinutes) {
-          pick = l;
-          isNext = true;
-          break;
-        }
-      }
-    }
-    final lesson = pick ?? teaching.first;
-    final slot = lesson.slot;
-    final subject = lesson.subject ?? lesson.originalSubject;
-    final room = lesson.room;
-    final teacher = lesson.teacher;
-
-    return [
-      _gap,
-      AppCard(
-        color: Color.alphaBlend(t.accent.withValues(alpha: 0.12), t.card),
-        border: BorderSide(color: t.accent.withValues(alpha: 0.35)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: Insets.xs),
-                  child: Icon(Icons.schedule, size: 16, color: t.accent),
-                ),
-                Expanded(
-                  child: Text(
-                    isNext ? l10n.todayNextLesson : l10n.todayFirstLesson,
-                    style: text.labelLarge?.copyWith(color: t.accent),
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: Insets.xs),
-              child: Text(
-                subject?.name ?? l10n.timetableFreePeriod,
-                style: text.headlineSmall,
-              ),
-            ),
-            if (slot != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  fmt.timeRange(slot.start, slot.end),
-                  style: text.titleMedium?.copyWith(color: t.secondaryLabel),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.only(top: Insets.sm),
-              child: Wrap(
-                spacing: Insets.md,
-                runSpacing: Insets.xs,
-                children: [
-                  _iconText(
-                    context,
-                    Icons.tag,
-                    l10n.periodLabel(lesson.periodIndex),
-                  ),
-                  if (room != null && room.trim().isNotEmpty)
-                    _iconText(context, Icons.room, room),
-                  if (teacher != null && teacher.trim().isNotEmpty)
-                    _iconText(context, Icons.person, teacher),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ];
-  }
-
-  /// Danh sách tiết của ngày, chia theo buổi.
-  List<Widget> _lessonsSection(
-    BuildContext context,
-    List<DayPart> parts,
-    List<ResolvedLesson> visible,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final out = <Widget>[];
-    for (final part in parts) {
-      final rows = visible.where((l) => l.dayPart == part).toList();
-      if (rows.isEmpty) continue;
-      out.add(_gap);
-      out.add(SectionHeader(l10n.dayPart(part)));
-      for (var i = 0; i < rows.length; i++) {
-        if (i > 0) out.add(const SizedBox(height: Insets.sm));
-        out.add(_lessonCard(context, rows[i]));
-      }
-    }
-    return out;
-  }
-
-  Widget _lessonCard(BuildContext context, ResolvedLesson lesson) {
-    final l10n = AppLocalizations.of(context);
-    final fmt = Fmt.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
-
-    final subject = lesson.subject ?? lesson.originalSubject;
-    final original = lesson.originalSubject;
-    final slot = lesson.slot;
-    final room = lesson.room;
-    final teacher = lesson.teacher;
-    final note = lesson.note;
-    final cancelled = lesson.isCancelled;
-    final dotColor = subject == null
-        ? t.tertiaryLabel
-        : Color(subject.colorValue);
-
-    // Tiết nghỉ: chữ mờ và gạch ngang, kèm nhãn chữ để không chỉ dựa vào màu.
-    final nameStyle = cancelled
-        ? text.titleLarge?.copyWith(
-            color: t.tertiaryLabel,
-            decoration: TextDecoration.lineThrough,
-          )
-        : text.titleLarge;
-
-    return AppCard(
-      padding: const EdgeInsets.all(Insets.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Ô số tiết. Trình đọc màn hình đọc "Tiết 3" chứ không đọc "T3".
-          Semantics(
-            label: l10n.periodLabel(lesson.periodIndex),
-            excludeSemantics: true,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: dotColor.withValues(alpha: 0.14),
-                  shape: const RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(Radii.chip),
-                    ),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(Insets.sm),
-                  child: Center(
-                    child: Text(
-                      l10n.periodShort(lesson.periodIndex),
-                      style: text.labelLarge?.copyWith(
-                        color: cancelled ? t.tertiaryLabel : t.label,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: Insets.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          right: Insets.sm,
-                          top: 6,
-                        ),
-                        child: ColorDot(dotColor),
-                      ),
-                      Expanded(
-                        child: Text(
-                          subject?.name ?? l10n.timetableFreePeriod,
-                          style: nameStyle,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (slot != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        fmt.timeRange(slot.start, slot.end),
-                        style: text.bodySmall,
-                      ),
-                    ),
-                  if ((room != null && room.trim().isNotEmpty) ||
-                      (teacher != null && teacher.trim().isNotEmpty))
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.xs),
-                      child: Wrap(
-                        spacing: Insets.md,
-                        runSpacing: Insets.xs,
-                        children: [
-                          if (room != null && room.trim().isNotEmpty)
-                            _iconText(context, Icons.room, room),
-                          if (teacher != null && teacher.trim().isNotEmpty)
-                            _iconText(context, Icons.person, teacher),
-                        ],
-                      ),
-                    ),
-                  if (lesson.status != LessonStatus.normal)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.sm),
-                      child: Wrap(
-                        spacing: Insets.sm,
-                        runSpacing: Insets.xs,
-                        children: [
-                          _statusPill(context, lesson.status),
-                          if (lesson.status == LessonStatus.changed &&
-                              original != null)
-                            Text(
-                              l10n.lessonChangedFrom(original.name),
-                              style: text.bodySmall,
-                            ),
-                        ],
-                      ),
-                    ),
-                  if (note != null && note.trim().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.xs),
-                      child: Text(note, style: text.bodySmall),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          if (current) TagChip(l10n.lessonNow, bg: t.accent, fg: t.onAccent),
         ],
       ),
     );
@@ -628,283 +531,194 @@ class _TodayScreenState extends State<TodayScreen> {
     return switch (status) {
       LessonStatus.cancelled => StatusPill(
         l10n.lessonStatusCancelled,
-        color: t.isDark ? AppleColors.redDark : AppleColors.redLight,
-        icon: Icons.do_not_disturb_on,
+        color: t.danger,
+        icon: Icons.block,
       ),
       LessonStatus.changed => StatusPill(
         l10n.lessonStatusChanged,
-        color: t.isDark ? AppleColors.orangeDark : AppleColors.orangeLight,
+        color: t.accent,
         icon: Icons.swap_horiz,
       ),
       LessonStatus.makeup => StatusPill(
         l10n.lessonStatusMakeup,
-        color: t.isDark ? AppleColors.indigoDark : AppleColors.indigoLight,
-        icon: Icons.more_time,
+        color: t.onHighlight,
+        icon: Icons.add_circle_outline,
       ),
       LessonStatus.normal => const SizedBox.shrink(),
     };
   }
 
-  /// Hoạt động riêng (BR-17): phải nhìn ra ngay là không phải tiết học, nên
-  /// dùng thẻ màu riêng và biểu tượng khác.
+  // --- Lịch riêng (BR-17) ---
+
   List<Widget> _eventsSection(BuildContext context, ResolvedDay day) {
     final l10n = AppLocalizations.of(context);
+    final fmt = Fmt.of(context);
+    final t = context.glass;
     final events = widget.controller.eventsOn(day.date);
     if (events.isEmpty) return const [];
-
-    final out = <Widget>[_gap, SectionHeader(l10n.eventsTitle)];
-    for (var i = 0; i < events.length; i++) {
-      if (i > 0) out.add(const SizedBox(height: Insets.sm));
-      out.add(_eventCard(context, events[i]));
-    }
-    return out;
+    return [
+      SectionTitle(l10n.eventsTitle),
+      AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(
+          children: [
+            for (var i = 0; i < events.length; i++) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, color: t.separator),
+              _infoRow(
+                context,
+                leading: Icon(
+                  Icons.event,
+                  size: 28,
+                  color: t.subjectInk(events[i].colorValue),
+                ),
+                title: events[i].title,
+                subtitle: [
+                  fmt.timeRange(events[i].start, events[i].end),
+                  if (events[i].place != null &&
+                      events[i].place!.trim().isNotEmpty)
+                    events[i].place!,
+                ].join(' · '),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ];
   }
 
-  Widget _eventCard(BuildContext context, PersonalEvent event) {
+  // --- Sắp đến hạn: bài tập và kiểm tra gộp chung ---
+
+  List<Widget> _dueSection(BuildContext context, StudentProfile profile) {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
     final t = context.glass;
-    final text = Theme.of(context).textTheme;
-    final color = Color(event.colorValue);
-    final place = event.place;
-
-    return AppCard(
-      padding: const EdgeInsets.all(Insets.md),
-      color: Color.alphaBlend(color.withValues(alpha: 0.10), t.card),
-      border: BorderSide(color: color.withValues(alpha: 0.30)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: color.withValues(alpha: 0.18),
-                shape: const RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(Radii.chip)),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(Insets.sm),
-                child: Center(child: Icon(Icons.event, size: 20, color: color)),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: Insets.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(event.title, style: text.titleLarge),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      fmt.timeRange(event.start, event.end),
-                      style: text.bodySmall,
-                    ),
-                  ),
-                  if (place != null && place.trim().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.xs),
-                      child: _iconText(context, Icons.place, place),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.sm),
-                    child: StatusPill(
-                      l10n.recurrence(event.mode),
-                      color: color,
-                      icon: Icons.event_repeat,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- Bài tập, kiểm tra, sách vở ---
-
-  List<Widget> _homeworkSection(
-    BuildContext context,
-    StudentProfile profile,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final items = widget.controller.pendingHomework(limit: 4);
-    if (items.isEmpty) return const [];
-
-    final out = <Widget>[_gap, SectionHeader(l10n.todayDueSoon)];
-    for (var i = 0; i < items.length; i++) {
-      if (i > 0) out.add(const SizedBox(height: Insets.sm));
-      out.add(_homeworkCard(context, profile, items[i]));
-    }
-    return out;
-  }
-
-  Widget _homeworkCard(
-    BuildContext context,
-    StudentProfile profile,
-    Homework hw,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
     final today = DateKey.today();
-    final days = hw.due.daysSince(today);
-    final overdue = days < 0;
-    final dueLabel = switch (days) {
-      0 => l10n.homeworkDueToday,
-      1 => l10n.homeworkDueTomorrow,
-      _ => overdue
-          ? l10n.homeworkOverdueByDays(-days)
-          : l10n.homeworkDueInDays(days),
-    };
-    final Color pillColor;
-    if (overdue) {
-      pillColor = t.isDark ? AppleColors.redDark : AppleColors.redLight;
-    } else if (days == 0) {
-      pillColor = t.isDark ? AppleColors.orangeDark : AppleColors.orangeLight;
-    } else {
-      pillColor = t.accent;
-    }
-    final subject = profile.subjectById(hw.subjectId);
+    final hw = widget.controller.pendingHomework(limit: 4);
+    final exams = widget.controller.upcomingExams(limit: 3);
 
-    return AppCard(
-      padding: const EdgeInsets.all(Insets.md),
-      onTap: () async {
-        await widget.controller.toggleHomework(hw.id);
-      },
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: Insets.md),
-            child: Icon(
-              hw.isDone ? Icons.check_circle : Icons.circle_outlined,
-              color: hw.isDone ? t.accent : t.tertiaryLabel,
-            ),
+    final rows = <(DateKey, Widget)>[
+      for (final h in hw) (h.due, _homeworkRow(context, h, today)),
+      for (final e in exams)
+        (
+          e.date,
+          _infoRow(
+            context,
+            leading: Icon(Icons.event, size: 28, color: t.onHighlight),
+            title: [
+              l10n.examKind(e.kind),
+              if (profile.subjectById(e.subjectId) != null)
+                profile.subjectById(e.subjectId)!.name,
+            ].join(' · '),
+            subtitle: [
+              fmt.weekdayAndDate(e.date),
+              if (e.start != null) fmt.time(e.start!),
+            ].join(' · '),
           ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(hw.title, style: text.titleLarge),
-                if (subject != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            right: Insets.sm,
-                            top: 4,
-                          ),
-                          child: ColorDot(Color(subject.colorValue)),
-                        ),
-                        Expanded(
-                          child: Text(subject.name, style: text.bodySmall),
-                        ),
-                      ],
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(top: Insets.sm),
-                  child: StatusPill(
-                    dueLabel,
-                    color: pillColor,
-                    icon: overdue ? Icons.history_toggle_off : Icons.schedule,
-                  ),
+        ),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+
+    final out = <Widget>[
+      SectionTitle(
+        l10n.todayDueSoon,
+        action: l10n.homeSeeAll,
+        onAction: widget.onOpenTab == null ? null : () => widget.onOpenTab!(2),
+      ),
+    ];
+    if (rows.isEmpty) {
+      out.add(
+        AppCard(
+          child: Row(
+            children: [
+              const Mascot(MascotPose.cheer, size: 48),
+              const SizedBox(width: Insets.md),
+              Expanded(
+                child: Text(
+                  l10n.todayAllDone,
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
+      );
+      return out;
+    }
+    final shown = rows.take(5).toList();
+    out.add(
+      AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(
+          children: [
+            for (var i = 0; i < shown.length; i++) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, color: t.separator),
+              shown[i].$2,
+            ],
+          ],
+        ),
       ),
     );
-  }
-
-  List<Widget> _examsSection(BuildContext context, StudentProfile profile) {
-    final l10n = AppLocalizations.of(context);
-    final items = widget.controller.upcomingExams(limit: 3);
-    if (items.isEmpty) return const [];
-
-    final out = <Widget>[_gap, SectionHeader(l10n.todayExamSoon)];
-    for (var i = 0; i < items.length; i++) {
-      if (i > 0) out.add(const SizedBox(height: Insets.sm));
-      out.add(_examCard(context, profile, items[i]));
-    }
     return out;
   }
 
-  Widget _examCard(
-    BuildContext context,
-    StudentProfile profile,
-    Exam exam,
-  ) {
+  Widget _homeworkRow(BuildContext context, Homework h, DateKey today) {
     final l10n = AppLocalizations.of(context);
-    final fmt = Fmt.of(context);
     final t = context.glass;
-    final text = Theme.of(context).textTheme;
-    final subject = profile.subjectById(exam.subjectId);
-    final days = exam.date.daysSince(DateKey.today());
-    final start = exam.start;
-    final room = exam.room;
-    final scope = exam.scope;
-
-    return AppCard(
-      padding: const EdgeInsets.all(Insets.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: Insets.md),
-            child: Icon(Icons.fact_check, color: t.accent),
+    final overdue = h.isOverdue(today);
+    return _infoRow(
+      context,
+      leading: Semantics(
+        button: true,
+        checked: h.isDone,
+        label: h.isDone ? l10n.homeworkDone : l10n.homeworkTodo,
+        child: InkResponse(
+          onTap: () => widget.controller.toggleHomework(h.id),
+          radius: 24,
+          child: SizedBox(
+            width: Insets.minTouch,
+            height: Insets.minTouch,
+            child: Icon(
+              h.isDone ? Icons.check_circle : Icons.radio_button_unchecked,
+              size: 28,
+              color: h.isDone ? t.accent : t.secondaryLabel,
+            ),
           ),
+        ),
+      ),
+      title: h.title,
+      subtitle: dueText(l10n, Fmt.of(context), h.due, today),
+      subtitleColor: overdue ? t.warning : null,
+    );
+  }
+
+  /// Một dòng trong thẻ danh sách: biểu tượng, tiêu đề 17pt, dòng phụ 15pt.
+  Widget _infoRow(
+    BuildContext context, {
+    required Widget leading,
+    required String title,
+    String? subtitle,
+    Color? subtitleColor,
+  }) {
+    final t = context.glass;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          SizedBox(width: Insets.minTouch, child: Center(child: leading)),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  subject?.name ?? l10n.examKind(exam.kind),
-                  style: text.titleLarge,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    [
-                      l10n.examKind(exam.kind),
-                      fmt.dayMonth(exam.date),
-                      if (start != null) fmt.time(start),
-                    ].join(' · '),
-                    style: text.bodySmall,
+                Text(title, style: uiText(17, FontWeight.w700, t.label)),
+                if (subtitle != null && subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    style: uiText(
+                      15,
+                      FontWeight.w600,
+                      subtitleColor ?? t.secondaryLabel,
+                    ),
                   ),
-                ),
-                if (room != null && room.trim().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.xs),
-                    child: _iconText(context, Icons.room, room),
-                  ),
-                if (scope != null && scope.trim().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.xs),
-                    child: Text(scope, style: text.bodySmall),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(top: Insets.sm),
-                  child: StatusPill(
-                    l10n.examsInDays(days),
-                    color: days <= 1
-                        ? (t.isDark
-                              ? AppleColors.orangeDark
-                              : AppleColors.orangeLight)
-                        : t.accent,
-                    icon: Icons.event,
-                  ),
-                ),
               ],
             ),
           ),
@@ -912,94 +726,61 @@ class _TodayScreenState extends State<TodayScreen> {
       ),
     );
   }
+
+  // --- Đồ cần mang ---
 
   List<Widget> _suppliesSection(BuildContext context, ResolvedDay day) {
     final l10n = AppLocalizations.of(context);
+    final t = context.glass;
     final items = widget.controller.suppliesFor(day.date);
     if (items.isEmpty) return const [];
-
     final done = items.where((s) => s.isPackedOn(day.date)).length;
-    final out = <Widget>[
-      _gap,
-      SectionHeader(
-        l10n.todayBringToday,
-        subtitle: l10n.suppliesPackedCount(done, items.length),
-      ),
-    ];
-    for (var i = 0; i < items.length; i++) {
-      if (i > 0) out.add(const SizedBox(height: Insets.sm));
-      out.add(_supplyCard(context, items[i], day.date));
-    }
-    return out;
-  }
-
-  Widget _supplyCard(BuildContext context, SupplyItem item, DateKey day) {
-    final l10n = AppLocalizations.of(context);
-    final t = context.glass;
-    final text = Theme.of(context).textTheme;
-    final packed = item.isPackedOn(day);
-    final quantity = item.quantity;
-
-    return AppCard(
-      padding: const EdgeInsets.all(Insets.md),
-      onTap: () async {
-        await widget.controller.toggleSupplyPacked(item.id, day);
-      },
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: Insets.md),
-            child: Icon(
-              packed ? Icons.check_circle : Icons.circle_outlined,
-              color: packed ? t.accent : t.tertiaryLabel,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  style: packed
-                      ? text.bodyLarge?.copyWith(color: t.secondaryLabel)
-                      : text.bodyLarge,
-                ),
-                if (quantity != null && quantity.trim().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(quantity, style: text.bodySmall),
-                  ),
-              ],
-            ),
-          ),
-          if (packed)
+    return [
+      SectionTitle(l10n.todayBringToday),
+      AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Padding(
-              padding: const EdgeInsets.only(left: Insets.sm),
-              child: StatusPill(
-                l10n.suppliesPacked,
-                color: t.accent,
-                icon: Icons.check_circle,
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l10n.suppliesPackedCount(done, items.length),
+                style: uiText(15, FontWeight.w700, t.secondaryLabel),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  /// Một mẩu thông tin nhỏ: biểu tượng kèm chữ.
-  Widget _iconText(BuildContext context, IconData icon, String label) {
-    final t = context.glass;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(right: Insets.xs, top: 2),
-          child: Icon(icon, size: 14, color: t.secondaryLabel),
+            for (final s in items)
+              _infoRow(
+                context,
+                leading: Semantics(
+                  button: true,
+                  checked: s.isPackedOn(day.date),
+                  label: s.name,
+                  child: InkResponse(
+                    onTap: () =>
+                        widget.controller.toggleSupplyPacked(s.id, day.date),
+                    radius: 24,
+                    child: SizedBox(
+                      width: Insets.minTouch,
+                      height: Insets.minTouch,
+                      child: Icon(
+                        s.isPackedOn(day.date)
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        size: 28,
+                        color: s.isPackedOn(day.date)
+                            ? t.accent
+                            : t.secondaryLabel,
+                      ),
+                    ),
+                  ),
+                ),
+                title: s.name,
+                subtitle: s.quantity,
+              ),
+          ],
         ),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    );
+      ),
+    ];
   }
 }

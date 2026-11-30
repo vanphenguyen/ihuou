@@ -1,20 +1,12 @@
-import 'dart:ui' as ui;
-
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Một mặt kính theo kiểu Liquid Glass của iOS.
+/// Một tấm nền đặc có viền mảnh, góc squircle.
 ///
-/// Cách vẽ: cắt góc squircle, làm mờ phần phía sau, tăng độ rực màu, phủ một
-/// lớp sáng dần từ trên xuống, rồi viền một đường mảnh.
-///
-/// GIÁ PHẢI TRẢ: mỗi mặt kính tốn **một lần sao chép nền**. Cả một khung hình
-/// chỉ nên có 1-2 lần. **Không bao giờ** đặt widget này trong từng dòng của
-/// [ListView]: mỗi dòng sẽ là một lần sao chép và app sẽ giật.
-///
-/// Khi người dùng bật "Giảm độ trong suốt" của iOS, widget tự vẽ nền đặc thay
-/// vì làm mờ (BRD 8.7 về khả năng tiếp cận).
+/// Tên cũ là "kính" (Liquid Glass). Bản thiết kế mới bỏ hẳn làm mờ: học sinh
+/// hay dùng iPhone cũ, và chữ trên nền mờ khó đọc. Không còn [BackdropFilter]
+/// nên đặt bao nhiêu tấm cũng được.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -44,65 +36,20 @@ class GlassSurface extends StatelessWidget {
       child: child,
     );
 
-    // Người dùng tắt hiệu ứng trong suốt, hoặc chỗ gọi yêu cầu nền đặc.
-    final reduceTransparency = MediaQuery.maybeOf(context) != null &&
-        MediaQuery.of(context).highContrast;
-    if (opaque || reduceTransparency) {
-      return DecoratedBox(
-        decoration: ShapeDecoration(
-          color: t.card,
-          shape: RoundedSuperellipseBorder(
-            borderRadius: borderRadius,
-            side: BorderSide(color: t.separator, width: 0.5),
-          ),
-        ),
-        child: content,
-      );
-    }
-
-    return ClipRSuperellipse(
-      borderRadius: borderRadius,
-      child: BackdropFilter(
-        // compose: làm mờ và tăng độ rực trong cùng một bước, nên chỉ tốn một
-        // lần sao chép nền thay vì hai.
-        filter: ui.ImageFilter.compose(
-          outer: ui.ColorFilter.matrix(_saturationMatrix(t.saturation)),
-          inner: ui.ImageFilter.blur(
-            sigmaX: sigma ?? t.glassSigma,
-            sigmaY: sigma ?? t.glassSigma,
-            // Không có clamp thì mép vùng mờ bị viền tối.
-            tileMode: TileMode.clamp,
-          ),
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.glassTint,
-            borderRadius: borderRadius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: t.isDark
-                  ? const [Color(0x24FFFFFF), Color(0x05FFFFFF)]
-                  : const [Color(0x5CFFFFFF), Color(0x0AFFFFFF)],
-            ),
-            border: Border.all(color: t.glassBorder, width: 0.5),
-          ),
-          child: content,
+    // Không làm mờ nữa (máy cũ chạy chậm, chữ trên kính khó đọc). Giữ tên lớp
+    // để các màn hình cũ vẫn chạy; [sigma] và [opaque] được giữ cho tương
+    // thích nhưng không còn tác dụng.
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: t.card,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: borderRadius,
+          side: BorderSide(color: t.separator),
         ),
       ),
+      child: content,
     );
   }
-}
-
-/// Ma trận tăng độ rực màu, giữ nguyên độ sáng (trọng số Rec. 709).
-List<double> _saturationMatrix(double s) {
-  const lr = 0.2126, lg = 0.7152, lb = 0.0722;
-  return <double>[
-    (1 - s) * lr + s, (1 - s) * lg, (1 - s) * lb, 0, 0, //
-    (1 - s) * lr, (1 - s) * lg + s, (1 - s) * lb, 0, 0, //
-    (1 - s) * lr, (1 - s) * lg, (1 - s) * lb + s, 0, 0, //
-    0, 0, 0, 1, 0, //
-  ];
 }
 
 /// Thẻ nội dung thường, nền đặc, góc squircle.
@@ -130,9 +77,11 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
+    // Thẻ nào cũng có viền mảnh, giống bản mẫu đã duyệt: nền thẻ trắng trên
+    // nền nhạt rất dễ lẫn nếu thiếu viền.
     final shape = RoundedSuperellipseBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: border ?? BorderSide.none,
+      side: border ?? BorderSide(color: t.separator),
     );
     return Material(
       color: color ?? t.card,
@@ -146,35 +95,16 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Nền chuyển màu nhạt phía sau lớp kính.
+/// Nền đặc của màn hình, theo màu nền của theme.
 ///
-/// Lớp kính chỉ ra dáng khi phía sau có màu để làm mờ, nên các màn hình chính
-/// đặt nền này ở dưới cùng.
+/// Trước đây là nền chuyển màu cho lớp kính. Giờ chỉ còn một màu, giữ tên
+/// lớp để các màn hình cũ không phải sửa.
 class GlassBackdrop extends StatelessWidget {
   const GlassBackdrop({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.glass;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: t.isDark
-              ? [
-                  Color.alphaBlend(t.accent.withValues(alpha: 0.18), t.background),
-                  t.background,
-                ]
-              : [
-                  Color.alphaBlend(t.accent.withValues(alpha: 0.12), t.background),
-                  t.background,
-                ],
-        ),
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) =>
+      ColoredBox(color: context.glass.background, child: child);
 }
