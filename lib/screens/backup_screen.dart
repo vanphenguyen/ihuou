@@ -8,7 +8,9 @@ import 'package:share_plus/share_plus.dart';
 import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../models/date_key.dart';
+import '../services/avatar_backup.dart';
 import '../services/store.dart';
+import '../services/temp_files.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
@@ -32,6 +34,12 @@ class _BackupScreenState extends State<BackupScreen> {
   /// Dữ liệu đọc từ file, chưa ghi vào máy (BRD quy tắc 7.6).
   ImportPreview? _preview;
 
+  /// Chuỗi gốc của file đã đọc, để lấy ảnh đại diện khi khôi phục (BR-21).
+  String? _rawImport;
+
+  /// Công tắc "Kèm ảnh đại diện" khi sao lưu. Mặc định bật (BR-21).
+  bool _includeAvatars = true;
+
   /// Câu lỗi đã dịch khi file không dùng được.
   String? _error;
 
@@ -47,12 +55,13 @@ class _BackupScreenState extends State<BackupScreen> {
       width: 1,
       height: 1,
     );
-    final json = widget.controller.exportJson();
+    final json = widget.controller.exportJson(includeAvatars: _includeAvatars);
 
     setState(() => _busy = true);
+    File? file;
     try {
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/ihuou-backup-${DateKey.today().iso}.json');
+      file = File('${dir.path}/ihuou-backup-${DateKey.today().iso}.json');
       await file.writeAsString(json);
       final result = await Share.shareXFiles(
         [XFile(file.path)],
@@ -71,6 +80,9 @@ class _BackupScreenState extends State<BackupScreen> {
         SnackBar(content: Text(l10n.errorSomethingWrong)),
       );
     } finally {
+      // File sao lưu (có thể kèm ảnh đại diện) không được nằm lại trong máy
+      // sau khi bảng chia sẻ đóng (F-19).
+      await deleteTempFile(file);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -81,17 +93,30 @@ class _BackupScreenState extends State<BackupScreen> {
     try {
       final picked = await openFile();
       if (picked == null) return;
+      // Kiểm kích thước TRƯỚC khi đọc: file quá lớn mà đọc hết vào bộ nhớ thì
+      // app treo hoặc bị hệ điều hành tắt.
+      if (await picked.length() > AppStore.maxBackupBytes) {
+        if (!mounted) return;
+        setState(() {
+          _preview = null;
+          _rawImport = null;
+          _error = l10n.noticeImportTooBig;
+        });
+        return;
+      }
       final raw = await picked.readAsString();
       if (!mounted) return;
       final result = inspectImport(raw);
       setState(() {
         _preview = result.ok ? result : null;
+        _rawImport = result.ok ? raw : null;
         _error = result.ok ? null : _errorText(l10n, result.error);
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _preview = null;
+        _rawImport = null;
         _error = l10n.receiveErrorNotReadable;
       });
     } finally {
@@ -126,14 +151,29 @@ class _BackupScreenState extends State<BackupScreen> {
     if (!ok) return;
 
     setState(() => _busy = true);
-    await widget.controller.restore(data);
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _preview = null;
-      _error = null;
-    });
-    messenger.showSnackBar(SnackBar(content: Text(l10n.backupRestoreDone)));
+    try {
+      // Ảnh đại diện (nếu file có kèm) chỉ được nhận cho hồ sơ có trong file.
+      final avatars = extractAvatars(
+        _rawImport ?? '',
+        data.profiles.map((p) => p.id).toSet(),
+      );
+      await widget.controller.restore(data, avatars: avatars);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.backupRestoreDone)));
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.errorSomethingWrong)),
+      );
+    } finally {
+      // Dù thành công hay lỗi, nút không được kẹt ở trạng thái đang xử lý.
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _preview = null;
+          _rawImport = null;
+          _error = null;
+        });
+      }
+    }
   }
 
   @override
@@ -183,6 +223,19 @@ class _BackupScreenState extends State<BackupScreen> {
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: t.secondaryLabel),
               ),
+              // Công tắc chỉ hiện khi có hồ sơ dùng ảnh đại diện tự chọn.
+              if (widget.controller.hasAnyAvatar) ...[
+                const SizedBox(height: Insets.sm),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _includeAvatars,
+                  onChanged: _busy
+                      ? null
+                      : (v) => setState(() => _includeAvatars = v),
+                  title: Text(l10n.backupIncludeAvatars),
+                  subtitle: Text(l10n.backupIncludeAvatarsHelp),
+                ),
+              ],
               const SizedBox(height: Insets.md),
               Align(
                 alignment: AlignmentDirectional.centerStart,

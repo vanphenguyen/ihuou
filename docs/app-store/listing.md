@@ -41,7 +41,7 @@ trang app.
 | Privacy Policy URL | `https://vanphenguyen.github.io/iHuou/privacy.html` |
 | Copyright | `2026 <điền tên của bạn>` |
 | Sign-in required | **No** (app không có đăng nhập) |
-| Export Compliance | Đã xử lý trong bản build: `ITSAppUsesNonExemptEncryption=false` nằm trong `ios/Runner/Info.plist`. Nếu App Store Connect vẫn hỏi "Does your app use encryption?", trả lời **No** |
+| Export Compliance | Đã xử lý trong bản build: khóa `ITSAppUsesNonExemptEncryption` = `false` đã có trong `ios/Runner/Info.plist` (thêm ngày 01/12/2026). Nếu App Store Connect vẫn hỏi "Does your app use encryption?", trả lời **No** |
 | Content Rights | **No third-party content.** Toàn bộ chữ, hình và biểu tượng là của bạn; không dùng nội dung của ai khác |
 | Advertising Identifier (IDFA) | **No**. App không có quảng cáo, không dùng IDFA |
 | In-App Purchases | Không có |
@@ -70,43 +70,43 @@ https://vanphenguyen.github.io/iHuou/privacy.html
 
 **Attachment**: không cần gửi gì.
 
-**Notes** (viết bằng tiếng Anh, vì người duyệt của Apple đọc ô này). Phần này quan trọng: nó nói thẳng
-app có những gì và **cái gì chưa có** để người duyệt không đi tìm rồi kết luận app chưa làm xong.
+**Notes** (viết bằng tiếng Anh, vì người duyệt của Apple đọc ô này). Phần này chỉ người duyệt đi
+từng bước qua mọi chức năng, theo đúng tên nút trong app (tên tiếng Anh, vì máy duyệt thường để tiếng
+Anh). Đường dẫn dạng `More > Share your timetable` nghĩa là: bấm thẻ **More** ở thanh dưới, rồi bấm
+dòng **Share your timetable**.
 
 ```
-iHuou is an offline school timetable and homework planner for school students (grades 1 to 12) and their parents. It runs entirely on the device: no account, no sign-in, no backend, no analytics, no ads, no in-app purchases, and no network requests of any kind. All data is stored locally. The app works with the device in airplane mode.
+iHuou is an offline school timetable and homework planner for students (grades 1 to 12) and their parents. Everything runs on the device: no account, no sign-in, no server, no analytics, no ads, no in-app purchases. The app makes no network requests and works in airplane mode.
 
-NO DEMO ACCOUNT IS NEEDED. There is no login screen and no paid or locked content. Every feature is available immediately on first launch.
+NO DEMO ACCOUNT IS NEEDED. There is no login and no locked content.
 
 SAMPLE DATA
-On first launch the app offers to load a sample timetable. Please accept it: it creates the student profile "Hoàng Thu Hương", class 10I, school "THPT Triệu Quang Phục", with a full week of subjects, homework items and upcoming exams. This is fictional data used for demonstration.
+On the first screen, tap "Look around with sample data". This creates a fictional student profile, "Hoàng Thu Hương", class 10I, school "THPT Triệu Quang Phục", with a full week of lessons, homework and upcoming exams. (Tapping "Create my profile" instead starts with an empty timetable.)
 
-WHAT TO TRY
-1. Accept the sample timetable on the first screen. The day view opens showing today's lessons with their periods and times.
-2. Switch to the week view to see the whole week, morning and afternoon sessions.
-3. Open a lesson and change its subject, teacher or room.
-4. Record a schedule exception: pick a day, mark a single period as off, or swap two periods, or add a make-up class. The original repeating timetable is kept underneath and is shown again once the exception's date range ends.
-5. Open Homework. One item is due soon; tick it off as done, then add a new one with a due date.
-6. Open Exams to see the upcoming test, with the subject and what to revise.
-7. Open Settings > Reminders and switch reminder groups on or off. Reminders are local notifications scheduled on the device; no push notifications are used.
-8. Open Settings > Themes and switch between the 8 themes.
-9. Open Settings > Backup to export a JSON backup file, and to restore from one. The file is handled by the system file picker and stays under the user's control.
-10. Open Share to create an offline share: a QR code, a text code, or a file. No internet is involved.
-11. Export the timetable as an image or a PDF.
-12. Open Settings > Language to switch between English and Vietnamese. Both languages are complete.
-13. Open Profiles to add a second student profile; each profile keeps its own timetable, subjects and settings.
+The app has 4 tabs at the bottom: Home, Schedule, To do, More. On iPad the same 4 sections appear in a side bar.
 
-ON iPAD
-The app supports iPhone and iPad. On iPad the week view uses the wider screen rather than scaling up the phone layout.
+STEP BY STEP
+1. Home: today's lessons, the next lesson, homework due soon and the next exam.
+2. Schedule: tap "Day" to see today, with the current lesson marked. Tap "Week" for the whole week. Tap a lesson to edit it, or use "Add lesson".
+3. To do: homework and exams in one list, grouped by date. Tick an item to mark it done. Use the + button to add homework or an exam.
+4. More > School: Subjects, School year, Period times, Week cycle (A/B or odd/even), Schedule changes (day off, period off, swap, make-up), My own schedule, What to pack. A schedule change only overlays the timetable; removing it restores the normal week.
+5. More > Share your timetable: choose "Text code" and tap Copy, or choose "File" and tap Share to open the iOS share sheet. The shared data holds only subjects, period times and lessons, never the student name, class, school, notes or profile picture. Teacher names are added only if you switch on "Include teacher names" (off by default).
+6. More > Receive a timetable: tap "Paste the code" (paste the code copied in step 5) or "Choose a file". A preview is shown, and nothing is saved until you confirm.
+7. More > Export and print: save the timetable as an image or a PDF through the iOS share sheet.
+8. More > Back up and restore: "Save a backup file" (share sheet) and "Restore from a file" (system file picker). A switch decides whether profile pictures go into the backup.
+9. More > Appearance: 3 looks (Little Forest by default, Sweet Bloom, Brave Explorer), each in light and dark following the iPhone setting. Mascot pictures are bundled with the app.
+10. More > Language: Same as device, Tiếng Việt or English. Both languages are complete.
+11. Reminders: all types are on from the moment a profile is created. After "Create my profile", iOS shows the notification permission prompt; please tap Allow. It is not shown at launch. (The same prompt appears after "Look around with sample data", once, for the first profile.) Reminders are local notifications; no push is used.
+12. The profile card at the top of More: switch profile or add a second student profile. Each profile keeps its own timetable, subjects and settings.
+13. Profile picture: More > tap the profile card at the top > tap the pencil (Edit) on a profile > "Profile photo" > "Choose photo". iOS opens its own system photo picker outside the app; no Photo Library permission is requested. Tap one photo, pick a square or round crop, drag and zoom, then Save. "Remove photo" (after a confirmation) restores the mascot face. The picture stays on the device and is never in share codes, files, PDFs or images.
 
-NOT IN THIS VERSION
-Two features are planned for a later release and are deliberately absent from this build, with no placeholder screens or disabled buttons for them:
-- Importing a timetable from a photo using OCR.
-- The "Smart Share" self-contained-URL preview website with Universal Links.
-Offline sharing by QR code, text code and file is fully implemented and is the sharing method in this version.
+PERMISSIONS
+- Notifications: asked once, right after the first profile is created (not at launch).
+- Profile picture: iOS system photo picker (PHPicker); the app gets only the one photo tapped. No Photo Library or Camera permission, and no such keys in Info.plist.
+- Photos (add only, NSPhotoLibraryAddUsageDescription): only if the user taps "Save Image" in the share sheet after exporting an image. The app never reads the library.
 
 PRIVACY
-The app collects nothing. The student name field is optional and may be left blank or filled with a nickname. The privacy policy is at https://vanphenguyen.github.io/iHuou/privacy.html
+App Privacy is "Data Not Collected". All data, including an optional profile picture, stays on the device; share codes, files, PDFs and images never contain the picture. The student name may be a nickname. Privacy policy: https://vanphenguyen.github.io/iHuou/privacy.html
 ```
 
 ---
@@ -119,10 +119,10 @@ Ngôn ngữ chính. Bảng dưới đây là giới hạn ký tự của Apple v
 |---|---|---|---|
 | Name | Tên app | 30 ký tự | 21 |
 | Subtitle | Phụ đề | 30 ký tự | 27 |
-| Promotional Text | Dòng quảng bá | 170 ký tự | 140 |
-| Description | Mô tả | 4000 ký tự | 1786 |
-| Keywords | Từ khóa | 100 ký tự | 98 |
-| What's New | Có gì mới | 4000 ký tự | 444 |
+| Promotional Text | Dòng quảng bá | 170 ký tự | 137 |
+| Description | Mô tả | 4000 ký tự | 1916 |
+| Keywords | Từ khóa | 100 ký tự | 91 |
+| What's New | Có gì mới | 4000 ký tự | 423 |
 
 ### Name
 
@@ -179,9 +179,10 @@ THE HOURS OUTSIDE CLASS
 
 YOUR DATA STAYS YOURS
 • Back up to a file and restore it on a new phone
-• Share a timetable with no internet, by QR code, text code or file
+• A profile picture for each student, or keep the mascot face. It stays on the phone and is never shared
+• Share a timetable with a classmate by text code or file, no internet needed. Names and school are never included
 • Export the timetable as an image or a PDF to print and pin up
-• 8 themes to switch between
+• 3 looks with friendly mascots: Little Forest, Sweet Bloom and Brave Explorer, each in light and dark
 • Full English and Vietnamese
 
 PRIVATE BY DESIGN
@@ -209,8 +210,8 @@ First release.
 • Homework and exams with reminders
 • A/B and odd/even week cycles, school years and terms
 • Supplies checklist, personal events, several student profiles
-• Backup to a file, offline sharing, export to image or PDF
-• 8 themes, English and Vietnamese
+• Backup to a file, sharing by text code or file, export to image or PDF
+• 3 looks in light and dark, English and Vietnamese
 ```
 
 ---
@@ -223,10 +224,10 @@ Chọn ngôn ngữ **Vietnamese** ở góc trên bên phải trang app rồi dá
 |---|---|---|---|
 | Name | Tên app | 30 ký tự | 22 |
 | Subtitle | Phụ đề | 30 ký tự | 28 |
-| Promotional Text | Dòng quảng bá | 170 ký tự | 164 |
-| Description | Mô tả | 4000 ký tự | 1676 |
+| Promotional Text | Dòng quảng bá | 170 ký tự | 148 |
+| Description | Mô tả | 4000 ký tự | 1836 |
 | Keywords | Từ khóa | 100 ký tự | 99 |
-| What's New | Có gì mới | 4000 ký tự | 407 |
+| What's New | Có gì mới | 4000 ký tự | 399 |
 
 ### Name
 
@@ -283,9 +284,10 @@ CẢ NHỮNG GIỜ NGOÀI LỚP
 
 DỮ LIỆU LÀ CỦA BẠN
 • Sao lưu ra file, đổi máy thì khôi phục lại
-• Chia sẻ thời khóa biểu không cần mạng, bằng mã QR, chuỗi mã hoặc file
+• Ảnh đại diện riêng cho từng hồ sơ, hoặc giữ khuôn mặt linh vật. Ảnh chỉ nằm trên máy và không bao giờ được gửi đi cùng bản chia sẻ
+• Gửi thời khóa biểu cho bạn cùng lớp bằng chuỗi mã hoặc file, không cần mạng. Bản gửi đi không có tên và tên trường
 • Xuất thời khóa biểu ra ảnh hoặc PDF để in dán ở góc học tập
-• 8 theme đổi được tùy ý
+• 3 giao diện có linh vật đáng yêu: Khu rừng nhỏ, Vườn hoa xinh, Nhà thám hiểm, đều có bản sáng và tối
 • Đầy đủ tiếng Việt và tiếng Anh
 
 RIÊNG TƯ
@@ -310,8 +312,8 @@ Bản đầu tiên.
 • Bài tập về nhà, lịch kiểm tra và nhắc nhở
 • Tuần A/B, tuần chẵn/lẻ, năm học và học kỳ
 • Danh sách sách vở, lịch cá nhân, nhiều hồ sơ học sinh
-• Sao lưu ra file, chia sẻ không cần mạng, xuất ảnh và PDF
-• 8 theme, tiếng Việt và tiếng Anh
+• Sao lưu ra file, chia sẻ bằng chuỗi mã hoặc file, xuất ảnh và PDF
+• 3 giao diện có bản sáng và tối, tiếng Việt và tiếng Anh
 ```
 
 ---
@@ -335,15 +337,15 @@ hai ngôn ngữ trong cùng một bộ.
 
 | Thứ tự | File | Nội dung |
 |---:|---|---|
-| 1 | `1.png` | Hôm nay: hồ sơ Hoàng Thu Hương, lớp 10I, THPT Triệu Quang Phục |
-| 2 | `2.png` | Thời khóa biểu tuần, có buổi sáng và buổi chiều |
-| 3 | `3.png` | Bài tập theo hạn nộp |
-| 4 | `4.png` | Lịch kiểm tra, giữa kỳ và cuối kỳ |
-| 5 | `5.png` | Đồ dùng cần soạn cho ngày học |
-| 6 | `6.png` | Tám giao diện đổi được theo hồ sơ |
+| 1 | `1.png` | Trang chủ: hồ sơ Hoàng Thu Hương, lớp 10I, THPT Triệu Quang Phục |
+| 2 | `2.png` | Lịch học theo ngày, tiết đang học được đánh dấu |
+| 3 | `3.png` | Lịch tuần, có buổi sáng và buổi chiều |
+| 4 | `4.png` | Việc cần làm: bài tập và kiểm tra trong một danh sách |
+| 5 | `5.png` | Chia sẻ thời khóa biểu bằng chuỗi mã hoặc file |
+| 6 | `6.png` | Ba giao diện, mỗi cái có bản sáng và tối |
 
-Mọi ảnh dùng cùng dữ liệu mẫu. Hai chức năng chưa có — OCR và website Smart Share — không xuất hiện
-trong ảnh, mô tả hoặc ghi chú duyệt.
+Mọi ảnh dùng cùng dữ liệu mẫu, ngày giờ cố định thứ Hai 23/11/2026 lúc 9:50 (đang học tiết 4),
+giao diện mặc định Little Forest bản sáng. Ảnh chỉ có những gì app đang có thật.
 
 ## App Preview (video)
 

@@ -126,17 +126,29 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     required this.isDark,
     this.highlight = const Color(0xFFFFF4D6),
     this.onHighlight = const Color(0xFF7A4E00),
+    this.exam = const Color(0xFFDCD3F5),
+    this.onExam = const Color(0xFF4A2C85),
     this.deco = const Color(0xFFCFE8B5),
     this.warning = const Color(0xFFC2410C),
     this.danger = const Color(0xFFB3261E),
     this.mascotSet = 'explorer',
   });
 
-  /// Nền nhấn nhẹ: tiết đang học, thẻ kiểm tra, ô icon trong danh sách.
+  /// Nền nhấn nhẹ: tiết đang học, ô icon trong danh sách.
   final Color highlight;
 
   /// Chữ đặt trên [highlight]. Đã kiểm tra tương phản >= 4,5:1.
   final Color onHighlight;
+
+  /// Nền riêng của bài kiểm tra (B8). Trước đây thẻ kiểm tra dùng chung màu
+  /// vàng [highlight] với "tiết đang học", nên một màu mang hai nghĩa. Màu tím
+  /// nhạt (sáng) hoặc chàm đậm (tối) không trùng với vàng của [highlight], hồng
+  /// của theme Sweet Bloom, hay xanh lá và xanh dương của hai theme còn lại.
+  final Color exam;
+
+  /// Chữ và icon đặt trên [exam]. Đã kiểm tra tương phản >= 4,5:1 với [exam]
+  /// và >= 3:1 với nền thẻ, ở cả 3 theme, sáng và tối.
+  final Color onExam;
 
   /// Màu trang trí (vòng tròn sau linh vật). Không dùng cho chữ.
   final Color deco;
@@ -197,6 +209,8 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     bool? isDark,
     Color? highlight,
     Color? onHighlight,
+    Color? exam,
+    Color? onExam,
     Color? deco,
     Color? warning,
     Color? danger,
@@ -204,6 +218,8 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
   }) => GlassTokens(
     highlight: highlight ?? this.highlight,
     onHighlight: onHighlight ?? this.onHighlight,
+    exam: exam ?? this.exam,
+    onExam: onExam ?? this.onExam,
     deco: deco ?? this.deco,
     warning: warning ?? this.warning,
     danger: danger ?? this.danger,
@@ -247,6 +263,8 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
       isDark: t < 0.5 ? isDark : other.isDark,
       highlight: Color.lerp(highlight, other.highlight, t)!,
       onHighlight: Color.lerp(onHighlight, other.onHighlight, t)!,
+      exam: Color.lerp(exam, other.exam, t)!,
+      onExam: Color.lerp(onExam, other.onExam, t)!,
       deco: Color.lerp(deco, other.deco, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,

@@ -17,16 +17,28 @@ IconData subjectIcon(String? name) {
 }
 
 const List<(List<String>, IconData)> _rules = [
+  // Chào cờ và sinh hoạt lớp có trong thời khóa biểu thật nhưng không phải môn
+  // học. Đặt trước các luật khác vì "sinh hoạt" chứa chữ "sinh".
+  (['chào cờ', 'flag'], Icons.flag_outlined),
+  (['sinh hoạt', 'homeroom'], Icons.groups_outlined),
   (['toán', 'math'], Icons.calculate_outlined),
   (['anh', 'english', 'ngoại ngữ', 'pháp', 'nhật', 'trung', 'hàn'], Icons.translate),
   (['văn', 'tiếng việt', 'literature', 'vietnamese'], Icons.menu_book_outlined),
-  (['lí', 'lý', 'physics'], Icons.science_outlined),
-  (['hóa', 'hoá', 'chem'], Icons.biotech_outlined),
+  // Địa lí phải đứng TRƯỚC Vật lí: "địa lí" chứa chữ "lí", nếu không môn Địa sẽ
+  // nhận icon của Vật lí.
+  (['địa', 'geo'], Icons.public),
+  // Vật lí: tia điện, gợi năng lượng và lực. Trước đây là bình thí nghiệm, giống
+  // hệt gợi ý của môn Hóa nên dễ nhầm (B4).
+  (['lí', 'lý', 'physics'], Icons.bolt_outlined),
+  // Hóa: bình thí nghiệm. Trước đây là kính hiển vi, nên bị nhầm với Sinh.
+  (['hóa', 'hoá', 'chem'], Icons.science_outlined),
   (['sinh', 'bio'], Icons.eco_outlined),
   (['sử', 'history'], Icons.history_edu_outlined),
-  (['địa', 'geo'], Icons.public),
   (['tin', 'computer', ' it', 'ict'], Icons.computer_outlined),
-  (['thể dục', 'td', 'pe', 'sport', 'physical'], Icons.sports_soccer_outlined),
+  (
+    ['thể dục', 'thể chất', 'gdtc', 'td', 'pe', 'sport', 'physical'],
+    Icons.sports_soccer_outlined,
+  ),
   (['mĩ thuật', 'mỹ thuật', 'art'], Icons.palette_outlined),
   (['nhạc', 'music'], Icons.music_note_outlined),
   (['gdcd', 'công dân', 'đạo đức', 'civic', 'ethic'], Icons.gavel_outlined),

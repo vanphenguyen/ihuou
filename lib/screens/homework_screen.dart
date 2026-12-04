@@ -122,6 +122,9 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
                   child: RoundButton(
                     icon: Icons.event_outlined,
                     tooltip: l10n.examsAdd,
+                    // Chữ ngắn cạnh icon: hình lịch một mình không nói rõ nút
+                    // này thêm lịch kiểm tra (B5).
+                    label: l10n.examsAddShort,
                     onPressed: _openExam,
                   ),
                 )
@@ -273,7 +276,12 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
             Semantics(
               button: true,
               checked: done,
-              label: done ? l10n.homeworkDone : l10n.homeworkTodo,
+              // Nhãn nói cả TÊN bài tập, không chỉ "Chưa làm" (F-38): nếu không,
+              // VoiceOver đọc cùng một câu cho mọi nút tích trong danh sách.
+              label: l10n.a11yItemState(
+                hw.title,
+                done ? l10n.homeworkDone : l10n.homeworkTodo,
+              ),
               child: InkResponse(
                 onTap: () => widget.controller.toggleHomework(hw.id),
                 radius: 24,
@@ -362,12 +370,13 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: AppCard(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        color: t.highlight,
-        border: BorderSide(color: t.highlight),
+        // Màu riêng của bài kiểm tra (B8), không dùng chung vàng "đang học".
+        color: t.exam,
+        border: BorderSide(color: t.exam),
         onTap: () => _openExam(initial: exam),
         child: Row(
           children: [
-            Icon(Icons.event, size: 28, color: t.onHighlight),
+            Icon(Icons.event, size: 28, color: t.onExam),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -375,13 +384,13 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
                 children: [
                   Text(
                     l10n.examKind(exam.kind).toUpperCase(),
-                    style: uiText(13, FontWeight.w900, t.onHighlight),
+                    style: uiText(13, FontWeight.w900, t.onExam),
                   ),
                   Text(
                     subject?.name ?? l10n.examKind(exam.kind),
                     style: uiText(17, FontWeight.w800, t.label),
                   ),
-                  Text(when, style: uiText(15, FontWeight.w700, t.onHighlight)),
+                  Text(when, style: uiText(15, FontWeight.w700, t.onExam)),
                   if (scope != null && scope.trim().isNotEmpty)
                     Text(
                       l10n.tasksReview(scope),

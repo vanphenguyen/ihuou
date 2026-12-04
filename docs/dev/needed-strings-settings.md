@@ -1,3 +1,7 @@
+> **Danh sách giao việc dịch cũ, không còn dùng.** Các khóa này đã được xử lý hoặc dọn
+> khỏi `lib/l10n/*.arb`. Nguồn đúng hiện nay là `app_vi.arb` và `app_en.arb`. Giữ file
+> để tra lịch sử, đừng làm theo.
+
 # Khóa l10n còn thiếu — nhóm màn hình Cài đặt
 
 Các khóa dưới đây được dùng trong `settings_screen.dart`, `periods_screen.dart`

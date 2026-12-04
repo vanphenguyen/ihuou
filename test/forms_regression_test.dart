@@ -77,7 +77,7 @@ void main() {
 
       await openAdd(tester);
       await tapInSheet(tester, l.weekdayShort(DateTime.saturday));
-      await tapInSheet(tester, 'Tin học');
+      await tapInSheet(tester, 'Hóa học');
       await tapSheetSave(tester);
       expect(sheetOpen(), isTrue);
       expectSheetError(l.timetableSlotTakenBy('Toán'));
@@ -149,7 +149,16 @@ void main() {
     testWidgets('F-04: tiết 1 kéo dài đè lên tiết 2 thì báo lỗi, không lưu', (
       tester,
     ) async {
-      final c = await pumpScreen(tester, (c) => PeriodsScreen(controller: c));
+      // Màn cao: khối "Mẫu giờ học" ở đầu trang đẩy các dòng tiết xuống dưới,
+      // danh sách cuộn chưa dựng dòng nằm ngoài màn hình.
+      final c = await pumpScreen(
+        tester,
+        (c) => PeriodsScreen(controller: c),
+        size: const Size(375, 2400),
+      );
+      // Hồ sơ mẫu dùng khung giờ theo trường (BR-25), màn này chỉ để xem. Kiểm
+      // đường sửa từng tiết (BR-13) nên đưa hồ sơ về khung giờ mặc định.
+      await useLegacyPeriodsIn(tester, c);
       final l = l10nOf(tester);
       final before = c.activeProfile!.periods
           .firstWhere((p) => p.dayPart == DayPart.morning && p.index == 1);

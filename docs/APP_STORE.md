@@ -12,7 +12,7 @@ chút ít theo thời gian; nếu không thấy nút đúng tên, tìm nút gầ
 
 - Tài khoản **Apple Developer Program** (99 USD mỗi năm), đã được Apple duyệt.
 - Mã app: `com.phenv.ihuou`. Mã này **không đổi được** sau khi đăng ký.
-- Widget là phần **tùy chọn ở lần phát hành đầu**. Mã Swift đã có, nhưng target widget chưa thể thêm từ Windows; chỉ đăng ký `com.phenv.ihuou.widget` sau khi đã làm theo [IOS_WIDGET.md](IOS_WIDGET.md) trên máy Mac.
+- **Bản 1 không có widget.** Không cần đăng ký `com.phenv.ihuou.widget`. Widget là việc của bản sau, khi có máy Mac (xem [IOS_WIDGET.md](IOS_WIDGET.md)).
 - Repo trên GitHub: `vanphenguyen/iHuou`.
 
 ## Điểm khác so với app Nhớ Ngày Giỗ (AncestryDay)
@@ -25,9 +25,24 @@ chút ít theo thời gian; nếu không thấy nút đúng tên, tìm nút gầ
 
 iHuou chạy được cả trên iPad, nên App Store Connect bắt buộc có ảnh chụp màn hình iPad.
 
-Mã nguồn widget đã có sẵn, nhưng **target WidgetKit chưa được gắn vào project Xcode** vì máy làm bản này
-là Windows. Vì vậy widget không nằm trong IPA đầu tiên. Khi có Mac, làm theo [IOS_WIDGET.md](IOS_WIDGET.md),
-rồi mới đăng ký thêm App ID `com.phenv.ihuou.widget`, App Group và provisioning profile cho widget.
+Bản 1 không có widget. Mã nguồn widget có sẵn trong repo để dành cho bản sau, nhưng chưa được gắn vào
+project Xcode, nên IPA bản 1 không chứa widget và trang store không được nhắc tới widget.
+
+## Quyền iPhone mà app xin (đọc để trả lời Apple nếu bị hỏi)
+
+| Quyền | Khi nào hỏi | Vì sao |
+|---|---|---|
+| Thông báo | Ngay sau khi người dùng tạo hồ sơ đầu tiên bằng nút **Tạo hồ sơ của tôi** (các loại nhắc đã bật sẵn từ lúc tạo hồ sơ). Nút **Xem thử bằng dữ liệu mẫu** cũng hỏi ngay sau khi nạp (sửa code ngày 01/12, có test `test/first_profile_permission_test.dart`). Chỉ hỏi một lần, ở hồ sơ đầu tiên. Không hỏi lúc vừa mở app. Từ chối thì app vẫn dùng được, bật lại ở Cài đặt iPhone | Nhắc nhở là thông báo tạo ngay trên máy, không dùng Push |
+| Ảnh đại diện (không có khóa quyền) | Không hỏi quyền nào. Khi người dùng chọn ảnh, iPhone mở **bộ chọn ảnh của hệ thống** (PHPicker), chạy ngoài app | App chỉ nhận đúng một ảnh người dùng chạm chọn, không đọc được ảnh khác. Vì vậy `Info.plist` **không** có khóa quyền Ảnh đọc hay Camera |
+| Thêm ảnh vào thư viện (`NSPhotoLibraryAddUsageDescription`) | Chỉ khi người dùng xuất ảnh thời khóa biểu rồi bấm **Lưu hình ảnh** trong bảng chia sẻ của iPhone | Bảng chia sẻ của iOS có sẵn nút đó. App chỉ thêm ảnh, không đọc thư viện ảnh |
+
+App **không** dùng camera, không xin quyền đọc Thư viện ảnh, không dùng vị trí, danh bạ hay micro. Hình
+linh vật của 3 giao diện nằm sẵn trong app và là ảnh đại diện mặc định.
+
+Ảnh đại diện hồ sơ (tùy chọn) chọn qua bộ chọn ảnh của hệ thống nên không cần khóa quyền. Ảnh chỉ lưu
+trên máy, không đưa vào chuỗi mã/file chia sẻ, PDF hay ảnh xuất. Không thêm các gói `image_picker`,
+`photo_manager`, `file_picker` vào app: các gói đó kéo theo mã Camera/Ảnh và làm Apple từ chối
+(ITMS-90683). Chi tiết: `CLAUDE.md`, mục "Ảnh đại diện".
 
 ## Cái gì dùng lại từ app cũ, cái gì tạo mới
 
@@ -37,7 +52,7 @@ rồi mới đăng ký thêm App ID `com.phenv.ihuou.widget`, App Group và prov
 | Khóa API App Store Connect tên `codemagic` | **Dùng lại** | Khóa gắn với tài khoản, không gắn với app |
 | Chứng chỉ **Apple Distribution** | **Dùng lại** | Chứng chỉ gắn với tài khoản |
 | Mã app `com.phenv.ihuou` | **Tạo mới** | Mỗi app một mã |
-| Mã app `com.phenv.ihuou.widget` | **Chưa cần ở bản đầu** | Chỉ tạo sau khi thêm target widget trên Mac |
+| Mã app `com.phenv.ihuou.widget` | **Không tạo ở bản 1** | Bản 1 không có widget |
 | Hồ sơ cấp phép | **Tạo mới 1 hồ sơ** | Chỉ cho app chính ở bản đầu |
 | App trên App Store Connect | **Tạo mới** | Đây là app khác |
 | App trên Codemagic | **Tạo mới** | Trỏ vào repo `iHuou` |
@@ -59,8 +74,8 @@ Làm bước này trước khi mất tiền và mất thời gian với Apple. N
 Nếu có bước đỏ: mở bước đó, sao chép phần chữ đỏ, gửi cho người làm code. Đừng đi tiếp khi còn bước đỏ.
 
 Muốn xem thử giao diện ngay trên trình duyệt: chạy workflow **iOS - Bản cho máy ảo iPhone (xem thử)**,
-xong bấm nút **Quick Launch** cạnh file `.app` ở mục Artifacts. Lưu ý: cách này **không xem được widget**
-và **không nhận được thông báo nhắc nhở**, vì máy ảo trên trình duyệt không làm được hai việc đó.
+xong bấm nút **Quick Launch** cạnh file `.app` ở mục Artifacts. Lưu ý: cách này **không nhận được thông báo
+nhắc nhở**, vì máy ảo trên trình duyệt không làm được việc đó.
 
 Workflow **Android - APK chỉ để kiểm tra (không phát hành)** chỉ để biết code còn build được trên
 Android hay không. Giai đoạn này **không phát hành bản Android**, nên bạn có thể bỏ qua nó hoàn toàn.
@@ -77,19 +92,13 @@ bấm dấu **+** > chọn **App IDs** > Continue > chọn **App** > Continue.
 - Capabilities: **không tích gì cả**. App chỉ dùng thông báo tại máy, không dùng Push Notifications.
 - Bấm **Continue** rồi **Register**.
 
-## 2. Widget — chỉ làm sau khi có Mac (không cần cho bản đầu)
+## 2. Widget — bỏ qua ở bản 1
 
-**Bỏ qua toàn bộ mục này khi phát hành bản đầu.** IPA hiện tại không có target widget nên chỉ cần App ID
-`com.phenv.ihuou` ở mục 1.
+**Bản 1 không có widget. Bỏ qua mục này.** Chỉ cần App ID `com.phenv.ihuou` ở mục 1.
 
-Khi đã có Mac, làm theo từng bước ở [IOS_WIDGET.md](IOS_WIDGET.md). Sau khi đã thêm target
-`IHuouWidget` vào Xcode và commit file `ios/Runner.xcodeproj/project.pbxproj`, mới đăng ký thêm:
-
-- Description: `iHuou Widget`
-- Bundle ID: **Explicit**, nhập `com.phenv.ihuou.widget`
-- Capability **App Groups**, chọn `group.com.phenv.ihuou`
-
-App chính cũng phải bật cùng App Group đó. Khi ấy cần thêm provisioning profile cho widget vào Codemagic.
+Ghi lại cho bản sau: khi có Mac và đã làm xong [IOS_WIDGET.md](IOS_WIDGET.md), mới đăng ký thêm App ID
+`com.phenv.ihuou.widget` (Capability **App Groups**: `group.com.phenv.ihuou`), bật cùng App Group cho app
+chính, và thêm provisioning profile cho widget vào Codemagic.
 
 ## 3. Tạo app trên App Store Connect
 
@@ -152,8 +161,7 @@ profiles** > **Fetch profiles** > chọn hồ sơ `ihuou appstore` > lưu.
 Codemagic tự tìm hồ sơ khớp với bundle ID trong `codemagic.yaml`, nên không phải nhập mã app thêm ở
 giao diện Codemagic.
 
-> Khi đã thêm widget trên Mac: tạo **một hồ sơ thứ hai** cho `com.phenv.ihuou.widget`, rồi Fetch thêm
-> hồ sơ đó. Không làm sớm hơn, vì extension chưa nằm trong Xcode project thì hồ sơ widget không có gì để ký.
+> Bản 1 không có widget nên không tạo hồ sơ thứ hai.
 
 ## 7. Chạy build phát hành
 
@@ -182,18 +190,86 @@ App Store Connect > app iHuou > tab **TestFlight** > **Internal Testing** > dấ
 
 Cài app **TestFlight** từ App Store lên iPhone, mở ra, cài bản thử.
 
+### Kiểm nhắc thông báo trên iPhone thật (làm đúng thứ tự)
+
+Lý do phải làm riêng: gói thông báo vừa nâng từ bản 18 lên 23 và đoạn Swift trong `AppDelegate.swift`
+(cho phép hiện thông báo khi app đang mở, chọn ảnh đại diện). **Chưa đoạn mã iOS nào được biên dịch lần nào**,
+vì máy làm bản này là Windows. Máy Windows chỉ chứng minh được phần tính kế hoạch nhắc và chữ trong thông báo.
+Việc iPhone có hiện thông báo hay không chỉ biết được ở các bước dưới đây.
+
+**Bước 1. Đưa code lên GitHub** (nếu chưa). Codemagic đọc code từ GitHub, không đọc từ máy bạn.
+
+**Bước 2. Build thử bằng Codemagic, không cần Apple.**
+1. codemagic.io > app iHuou > **Start new build**.
+2. Nhánh `main`, workflow **iOS - Build thử (không cần Apple)**, bấm **Start**.
+3. Đợi 10 đến 15 phút. Ba bước phải xanh: **Get packages**, **Check and test**, **Build the app without signing**.
+4. Đây là lần **đầu tiên** mã Swift và gói thông báo bản 23 được biên dịch. Nếu bước **Build the app without
+   signing** đỏ: mở bước đó, sao chép **toàn bộ chữ đỏ** gửi cho người làm code. Đừng đi tiếp.
+
+**Bước 3. Build bản TestFlight** (cần tài khoản Apple, làm xong mục 1 đến 6 ở trên).
+1. **Start new build** > nhánh `main` > workflow **iOS - App Store** > **Start**. Mất 15 đến 25 phút.
+2. Đợi thêm 10 đến 30 phút để Apple xử lý. App Store Connect > iHuou > **TestFlight**: bản build hết chữ
+   "Processing" thì cài được.
+
+**Bước 4. Cài bản thử.** Mở app **TestFlight** trên iPhone > iHuou > **Cài đặt** (hoặc **Cập nhật**).
+
+**Bước 5. Thử nhắc.**
+1. Mở iHuou. Nếu iPhone hỏi quyền gửi thông báo, chọn **Cho phép**.
+2. **Khác > Nhắc nhở**. Kéo xuống cuối, bấm **Gửi thông báo thử**.
+3. **Giữ app mở** và nhìn phía trên màn hình: một thông báo phải hiện ngay.
+4. Vuốt về màn hình chính, **chờ đủ 1 phút**. Thông báo thứ hai phải đến.
+
+**Bước 6. Đọc kết quả.**
+
+| Bạn thấy | Nghĩa là | Việc cần làm |
+|---|---|---|
+| Cả hai thông báo (một cái ngay, một cái sau 1 phút) | Gửi được và đặt giờ được. Lời nhắc thật dùng cùng đường này nên chạy | Xong. Thử thêm một bài tập hạn ngày mai ở thẻ **Việc cần làm**, đóng app, xem tối có nhắc không |
+| Chỉ thấy cái hiện ngay, **không thấy** cái sau 1 phút | Gửi được, nhưng **đặt giờ** bị lỗi. Lời nhắc thật sẽ không tới | Chụp ảnh cuối màn **Nhắc nhở**: nếu có dòng nhỏ báo lỗi, ảnh đó là thứ quan trọng nhất. Gửi cho người làm code |
+| **Không thấy cái nào**, và app báo "iPhone chưa cho phép thông báo" | Quyền thông báo đang tắt | **Cài đặt iPhone > Thông báo > iHuou** > bật **Cho phép thông báo**, rồi thử lại |
+| **Không thấy cái nào**, quyền đã bật | Có thể do chế độ **Tập trung / Không làm phiền** đang bật, hoặc lỗi trong mã iOS | Tắt Tập trung rồi thử lại. Vẫn không thấy thì chụp ảnh màn **Nhắc nhở** và **Cài đặt iPhone > Thông báo > iHuou**, gửi cho người làm code |
+| Thấy cái hiện ngay **chỉ khi vuốt về màn hình chính**, không thấy khi app đang mở | Dòng `UNUserNotificationCenter.delegate` trong `AppDelegate.swift` không có tác dụng | Báo cho người làm code |
+
+**Dòng nhỏ báo lỗi ở cuối màn Nhắc nhở:** chỉ hiện khi lần đặt nhắc gần nhất bị lỗi. Chữ ở đó chọn và
+chép được. Không có dòng này nghĩa là lần đặt nhắc gần nhất không báo lỗi gì, **không** nghĩa là chắc chắn
+thông báo sẽ tới: chỉ nút **Gửi thông báo thử** mới chứng minh được điều đó.
+
+**Khung cảnh báo "Bạn đã tắt thông báo cho iHuou":** hiện khi đang bật một loại nhắc mà iPhone chưa cho phép
+thông báo (đã từ chối, hoặc chưa từng được hỏi). iPhone không cho app phân biệt hai trường hợp này. Bấm
+**Mở Cài đặt** để bật.
+
 **Phải thử những việc sau trên máy thật**, vì máy ảo không làm được:
 
-1. Mở app lần đầu, nhận lời mời nạp **thời khóa biểu mẫu**, xem lịch hiện ra đúng chưa.
-2. Bật nhắc nhở trong Cài đặt của app, đặt một bài tập đến hạn ngày mai, đóng app, xem thông báo có đến không.
+1. Mở app lần đầu, bấm **Xem thử bằng dữ liệu mẫu**, xem lịch của hồ sơ Hoàng Thu Hương hiện ra đúng chưa.
+   Mở app lần đầu **không được** hiện hộp thoại xin quyền thông báo.
+2. Cài lại app rồi bấm **Tạo hồ sơ của tôi**. Sau khi tạo hồ sơ,
+   iPhone hiện hộp xin quyền gửi thông báo; hãy chọn **Cho phép**. Bấm **Xem thử bằng dữ liệu mẫu**
+   cũng hiện hộp này (chỉ hỏi một lần, ở hồ sơ đầu tiên). Các loại nhắc đã bật sẵn từ lúc tạo hồ sơ. Thêm một bài
+   tập đến hạn ngày mai ở thẻ **Việc cần làm**, đóng app, xem thông báo có đến không. Vào **Khác > Nhắc
+   nhở** kiểm tra từng loại nhắc đang bật và tắt thử một loại.
+   **Thử nhắc ngay, không phải chờ tới tối:** vào **Khác > Nhắc nhở**, kéo xuống cuối, bấm
+   **Gửi thông báo thử**. Một thông báo hiện ngay (cả khi app đang mở). Vuốt về màn hình chính, chờ 1 phút
+   thì thông báo thứ hai đến. Thấy cả hai nghĩa là nhắc chạy. Không thấy cái nào: kiểm **Cài đặt iPhone >
+   Thông báo > iHuou** đã bật chưa, rồi báo lại cho người làm code kèm ảnh chụp màn hình.
 3. Thử trên **iPad** nếu bạn có: lịch tuần phải dàn ra theo chiều ngang màn hình, không phải giao diện
    điện thoại bị kéo giãn. Đây là chỗ Apple hay bắt lỗi.
-4. Xuất một file sao lưu, xóa app, cài lại, khôi phục từ file đó.
-5. Đổi ngôn ngữ app sang tiếng Anh và ngược lại, xem có chỗ nào còn chữ sai ngôn ngữ.
-6. Xuất thời khóa biểu ra ảnh và PDF, mở ra xem có đọc được không.
+4. **Khác > Sao lưu và khôi phục**: lưu một file sao lưu, xóa app, cài lại, khôi phục từ file đó.
+5. **Khác > Ngôn ngữ**: đổi sang English và ngược lại, xem có chỗ nào còn chữ sai ngôn ngữ.
+6. **Khác > Xuất và in**: lưu thành ảnh và PDF, mở ra xem có đọc được không. Trong bảng chia sẻ của
+   iPhone, thử bấm **Lưu hình ảnh**: iPhone hỏi quyền thêm ảnh vào thư viện, bấm cho phép, ảnh phải vào
+   app Ảnh.
+7. **Khác > Chia sẻ thời khóa biểu**: chọn **Chuỗi mã** > Sao chép. Rồi **Khác > Nhận thời khóa biểu** >
+   **Dán chuỗi mã**, xem phần xem trước có đúng số môn, số tiết không. Thử thêm cách **File**.
+8. **Khác > Giao diện**: đổi qua 3 giao diện. Bật chế độ Tối của iPhone (Cài đặt > Màn hình & Độ sáng),
+   app phải đổi sang bản tối theo.
 
-> Nếu đã làm phần widget trên Mac theo [IOS_WIDGET.md](IOS_WIDGET.md), thử thêm: giữ ngón tay vào chỗ
-> trống trên màn hình chính iPhone > bấm **+** > tìm **iHuou** > thêm widget > xem lịch hôm nay.
+9. **Khác > thẻ hồ sơ ở đầu trang > nút Sửa (hình cây bút)** > mục **Ảnh đại diện** > **Chọn ảnh** (khi đã có ảnh thì nút tên **Đổi ảnh**). iPhone mở bộ chọn ảnh của hệ thống
+   (app **không** hỏi quyền Thư viện ảnh; nếu thấy hộp xin quyền Ảnh là lỗi, ghi lại). Chạm chọn một ảnh >
+   chọn khung vuông hoặc tròn, kéo và thu phóng > **Lưu**. Ảnh mới phải hiện ở hồ sơ. Thử thêm: thay ảnh,
+   **Xóa ảnh** (phải hỏi xác nhận, rồi quay về khuôn mặt linh vật), tạo file sao lưu có và không bật
+   **Kèm ảnh đại diện** rồi khôi phục, và kiểm tra chuỗi mã chia sẻ không mang ảnh sang máy nhận.
+10. Bật **VoiceOver** (Cài đặt > Trợ năng) và duyệt thử màn hình ảnh đại diện: mỗi nút phải được đọc ra tên.
+
+> Widget không có trong bản 1, nên không có gì để thử ở màn hình chính iPhone.
 
 Ghi lại chỗ nào sai rồi gửi cho người làm code sửa, **trước khi** gửi duyệt.
 
@@ -218,6 +294,37 @@ Những ô quan trọng nhất:
 - **Giá**: Free, chọn phát hành ở tất cả các nước.
 - Mục **Build**: chọn bản build đã lên ở mục 7.
 - **App Review Information**: dán phần ghi chú tiếng Anh viết sẵn trong `listing.md`.
+
+### Đăng trang chính sách lên GitHub Pages (làm một lần, trên web GitHub)
+
+File `.github/workflows/pages.yml` đã có trong repo. Nó tự build và đăng trang mỗi khi có thay đổi được đẩy
+lên nhánh `main`. Bạn chỉ phải bật Pages một lần, rồi chạy thử:
+
+1. Mở trình duyệt, vào `https://github.com/vanphenguyen/iHuou` và đăng nhập GitHub.
+2. Bấm thẻ **Settings** (thanh ngang trên cùng của repo, bên phải cùng).
+3. Ở cột bên trái, bấm **Pages** (nằm trong nhóm "Code and automation").
+4. Ở mục **Build and deployment**, ô **Source**, bấm danh sách thả xuống và chọn **GitHub Actions**.
+   Không cần bấm Save, GitHub tự lưu.
+5. Bấm thẻ **Actions** (thanh ngang trên cùng của repo).
+6. Ở cột bên trái bấm **Deploy GitHub Pages**. Nếu không thấy tên này thì file `pages.yml` chưa được đẩy
+   lên nhánh `main`: đẩy lên trước rồi làm lại từ bước 5.
+7. Bấm nút **Run workflow** (bên phải), giữ nhánh **main**, bấm nút xanh **Run workflow**. Đợi 3 đến 8
+   phút, tới khi dòng chạy có dấu tick xanh. Nếu có dấu X đỏ, bấm vào dòng đó, chụp màn hình phần bị
+   đỏ và gửi cho người làm code.
+8. Mở `https://vanphenguyen.github.io/iHuou/privacy.html` bằng trình duyệt. Phải thấy chữ "Chính sách
+   quyền riêng tư" và bản tiếng Anh bên dưới. Đây là đường dẫn dán vào ô **Privacy Policy URL** của
+   App Store Connect.
+
+Ghi chú:
+
+- Lỗi thường gặp: repo ở chế độ **Private** và gói GitHub không cho Pages. Khi đó vào **Settings** >
+  **General** > kéo xuống **Danger Zone** > **Change repository visibility** để đổi sang **Public**,
+  hoặc nâng gói. Hãy chắc chắn không có file bí mật trong repo trước khi đổi.
+- Trang chủ `https://vanphenguyen.github.io/iHuou/` là bản web của app (cùng gói build), không phải
+  trang chính sách. App Store chỉ cần đường dẫn `privacy.html`.
+- Mỗi lần sửa `web/privacy.html` rồi đẩy lên `main`, trang tự cập nhật sau vài phút.
+- Workflow dùng Flutter 3.50.0 (kênh stable) qua `subosito/flutter-action`. Nếu bước **Cài Flutter**
+  báo không tìm thấy bản này, đọc ghi chú ngay trong `pages.yml` để biết cách xử lý.
 
 ## 10. Gửi duyệt
 
@@ -253,14 +360,13 @@ Phản bác: app này có nhiều chức năng thật, chạy được thật, k
 | Lịch cá nhân ngoài giờ học | Có |
 | Danh sách sách vở, đồ dùng cần chuẩn bị | Có |
 | Sao lưu và khôi phục bằng file JSON | Có |
-| Chia sẻ ngoại tuyến bằng QR, chuỗi mã và file | Có |
+| Chia sẻ không cần mạng bằng chuỗi mã và file; nhận lại có xem trước | Có |
 | Xuất thời khóa biểu ra ảnh và PDF | Có |
-| 8 theme đổi được | Có |
+| 3 giao diện (Little Forest, Sweet Bloom, Brave Explorer), mỗi cái có bản sáng và tối theo iPhone | Có |
 | Đầy đủ tiếng Việt và tiếng Anh | Có |
-| Widget ngoài màn hình chính (lịch hôm nay / tiết tiếp theo) | **Để bản cập nhật sau**; mã đã chuẩn bị nhưng target Xcode chưa gắn |
 
-Bản đầu vẫn có đủ chức năng học tập độc lập để đáp ứng 4.2. Widget sẽ là điểm cộng thêm sau khi đã được
-thêm và thử trên máy Mac, không được mô tả là đã có trong App Store của bản đầu.
+Không có trong bản 1 và **không được nhắc trên store**: mã QR, widget, nhập lịch từ ảnh (OCR), website
+Smart Share. Bản 1 đủ chức năng học tập độc lập để đáp ứng 4.2.
 
 ### 2.1 App Completeness — app chưa làm xong
 
@@ -276,8 +382,9 @@ Apple từ chối app có màn hình trống, nút bấm không chạy, chữ "c
 | Mô tả trên store chỉ nói những chức năng đang có | Xong, ở `listing.md` |
 | Có dữ liệu mẫu nạp được ngay khi mở lần đầu, để người duyệt không thấy app trống | Có (hồ sơ Hoàng Thu Hương, lớp 10I) |
 
-Hai chức năng để sau là thật sự chưa làm. **Không được viết trong mô tả store rằng đã có.** Phần ghi chú
-cho người duyệt trong `listing.md` nói thẳng là chúng chưa có trong bản này, để người duyệt không đi tìm.
+Hai chức năng để sau là thật sự chưa làm. **Không được viết trong mô tả store rằng đã có.** Ghi chú cho
+người duyệt trong `listing.md` chỉ liệt kê những gì đang có, kèm đường bấm cụ thể, nên người duyệt không
+phải đi tìm chức năng nào.
 
 ### 5.1.1 Data Collection and Storage, phần liên quan trẻ em
 
@@ -334,7 +441,10 @@ Tích hết bảng này rồi hãy bấm **Add for Review**.
 | ☐ | Workflow **iOS - App Store** chạy xanh, bản build đã hiện ở TestFlight |
 | ☐ | Đã cài bản TestFlight và mở thử trên iPhone thật |
 | ☐ | Đã nhận được một thông báo nhắc nhở thật |
-| ☐ | Nếu đã làm widget trên Mac: App Group, App ID widget và profile widget đều đã cấu hình; widget hiện đúng lịch |
+| ☐ | Mở app lần đầu không hiện hộp xin quyền thông báo; hộp chỉ hiện sau khi tạo hồ sơ đầu tiên |
+| ☐ | Đặt ảnh đại diện (Khác > thẻ hồ sơ > nút Sửa > Ảnh đại diện): bộ chọn ảnh của hệ thống mở ra, app không hỏi quyền Thư viện ảnh |
+| ☐ | `Info.plist` chỉ có khóa quyền `NSPhotoLibraryAddUsageDescription` (không có khóa Ảnh đọc, không có Camera) |
+| ☐ | **Khác > Chia sẻ thời khóa biểu** chỉ có **Chuỗi mã** và **File**, không có mã QR |
 | ☐ | Đã mở thử trên iPad và giao diện không bị kéo giãn |
 | ☐ | Đã thử xuất và khôi phục file sao lưu |
 | ☐ | Mở `https://vanphenguyen.github.io/iHuou/privacy.html` bằng trình duyệt, trang hiện ra bình thường |
@@ -352,7 +462,7 @@ Tích hết bảng này rồi hãy bấm **Add for Review**.
 | ☐ | App Review Notes: đã dán phần tiếng Anh từ `listing.md` |
 | ☐ | Copyright: đã điền tên thật của bạn |
 | ☐ | Contact Information: đã điền tên, số điện thoại, email của bạn |
-| ☐ | Trong app không còn chỗ nào nhắc đến OCR hay website Smart Share |
+| ☐ | Trong app và trên trang store không có chỗ nào nhắc đến mã QR, widget, OCR hay website Smart Share |
 
 ---
 
@@ -377,12 +487,14 @@ Tài liệu này để trống đúng những chỗ chỉ bạn biết. Điền 
 | `<điền tên của bạn>` | Ô **Copyright** trên App Store Connect | Tên thật hoặc tên công ty, ghi cùng năm: ví dụ `2026 Nguyễn Văn A`. Apple đối chiếu với tên trên tài khoản Developer, nên phải khớp. |
 | `<điền Apple Team ID của bạn>` | Chỉ cần khi người làm code hỏi, hoặc khi phải sửa tay trong Xcode | Lấy ở developer.apple.com > Account > **Membership details**, dòng **Team ID** (10 ký tự chữ và số) |
 | `<điền họ tên, điện thoại, email của bạn>` | **App Review Information > Contact Information** | Apple dùng để gọi/gửi mail nếu cần hỏi khi duyệt. Phải là số và email bạn đọc được thật. |
-| Tên App Group của widget | Chỉ khi làm widget trên Mac | Ghi đúng `group.com.phenv.ihuou` theo `IOS_WIDGET.md` |
 
 Việc còn bắt buộc trước khi gửi duyệt:
 
 - **Chưa thử app trên máy thật.** Phải làm mục 8 trên iPhone và iPad thật trước khi Submit.
 - **Ảnh đã tạo xong:** có 6 ảnh iPhone và 6 ảnh iPad cho từng ngôn ngữ trong
   `docs/app-store/screenshots/`. Chỉ còn việc chọn một bộ ngôn ngữ và tải lên App Store Connect.
-- **Widget không thuộc IPA đầu.** Không ghi widget trong phần mô tả store, cho tới khi làm xong
-  `IOS_WIDGET.md` và đã thử thật trên iPhone.
+- **Bản 1 không có widget và không có mã QR.** Không ghi hai thứ đó trên trang store.
+
+Thứ tự 6 ảnh (giống nhau ở cả 3 cỡ và 2 ngôn ngữ): 1 Trang chủ, 2 Lịch học theo ngày (tiết đang học),
+3 Lịch tuần, 4 Việc cần làm, 5 Chia sẻ thời khóa biểu (chuỗi mã, file), 6 Chọn giao diện (3 giao diện).
+Chi tiết ở [listing.md](app-store/listing.md), mục "Ảnh chụp màn hình".

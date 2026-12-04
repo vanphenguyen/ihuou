@@ -24,9 +24,13 @@ import 'package:ihuou/app.dart';
 import 'package:ihuou/app_controller.dart';
 import 'package:ihuou/data/sample_data.dart';
 import 'package:ihuou/l10n/app_localizations.dart';
+import 'package:ihuou/logic/avatar_crop.dart';
+import 'package:ihuou/logic/avatar_render.dart';
+import 'package:ihuou/models/avatar.dart';
 import 'package:ihuou/models/date_key.dart';
 import 'package:ihuou/screens/share_screen.dart';
 import 'package:ihuou/screens/theme_picker_screen.dart';
+import 'package:ihuou/services/avatar_store.dart';
 import 'package:ihuou/services/notifications.dart';
 import 'package:ihuou/services/store.dart';
 import 'package:ihuou/services/widget_bridge.dart';
@@ -46,8 +50,11 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// trong cùng một bộ khớp nhau (BRD mục 2.3).
 const _today = DateKey(2026, 11, 23);
 
-/// Giờ dùng cho mọi ảnh: 9:50, giữa tiết 4 (9:45-10:30), để thấy "Đang học".
-final _now = DateTime(2026, 11, 23, 9, 50);
+/// Giờ dùng cho mọi ảnh: 9:41, ĐÚNG giờ in trên thanh trạng thái của ảnh
+/// (tool/make_store_shots.py vẽ "9:41"), để đồng hồ và thẻ "Đang học" khớp
+/// nhau (F25-15). Lúc 9:41 là tiết 3 Hóa học (9:05-9:50) của khung giờ mặc
+/// định (BR-25, mục 25.11). Đổi giờ ở đây thì phải đổi chữ trong file Python.
+final _now = DateTime(2026, 11, 23, 9, 41);
 
 /// Chạy [body] với đồng hồ đứng yên ở [_now].
 ///
@@ -64,6 +71,24 @@ void _shot(String name, Future<void> Function(WidgetTester) body) =>
 const _device = String.fromEnvironment('DEVICE', defaultValue: 'phone');
 
 final _isIpad = _device == 'ipad';
+
+/// Ảnh nguồn để làm avatar cho hồ sơ mẫu. Để trống (mặc định) thì ảnh chụp dùng
+/// hình linh vật mặc định, đúng như bộ ảnh đang nằm trong repo.
+///
+/// Ảnh khuôn mặt thật KHÔNG được ghi vào repo (GitHub công khai). Khi dùng, đặt
+/// RAW_DIR trỏ ra ngoài thư mục dự án, ví dụ:
+///   --dart-define=AVATAR_SRC=D:\WORK\AI\tools\tmp\avatar\src.png
+///   --dart-define=RAW_DIR=../../../../tools/tmp/store-avatar/raw
+const _avatarSrc = String.fromEnvironment('AVATAR_SRC');
+
+/// Thư mục ảnh thô, tính từ thư mục tool/. Mặc định là thư mục đã bị .gitignore.
+const _rawDir = String.fromEnvironment(
+  'RAW_DIR',
+  defaultValue: 'screenshots/raw',
+);
+
+/// Vùng cắt đã căn vào mặt cho ảnh 2048x2048 (cùng giá trị với avatar_try_test).
+const _faceCrop = AvatarCrop(center: Offset(1000, 600), zoom: 2.0);
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('Nunito');
@@ -100,9 +125,22 @@ Future<AppController> _controller(String lang) async {
     // plugin và báo lỗi.
     notifications: NotificationService(enabled: false),
     widgets: const WidgetBridge(enabled: false),
+    // Không ghi file ảnh thật khi chụp ảnh store.
+    avatarStorage: MemoryAvatarStorage(),
   );
   await controller.restore(SampleData.appData(today: _today));
   await controller.setLanguage(lang);
+  if (_avatarSrc.isNotEmpty) {
+    // Đúng đường của app: giải mã, cắt, mã hóa PNG rồi lưu vào hồ sơ.
+    final image = await decodeAvatarSource(File(_avatarSrc).readAsBytesSync());
+    final png = await renderAvatarPng(image, _faceCrop, AvatarShape.circle);
+    image.dispose();
+    await controller.setAvatar(
+      controller.activeProfile!.id,
+      png,
+      AvatarShape.circle,
+    );
+  }
   return controller;
 }
 
@@ -167,7 +205,7 @@ void main() {
     final prefix = _isIpad ? 'ipad' : 'iphone';
     await expectLater(
       find.byType(IHuouApp),
-      matchesGoldenFile('screenshots/raw/$prefix-$lang-$name.png'),
+      matchesGoldenFile('$_rawDir/$prefix-$lang-$name.png'),
     );
   }
 

@@ -21,6 +21,14 @@ migrate_working_dir/
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id
+# Các file này do `flutter pub get` / `flutter build` tự sinh lại (Codemagic luôn chạy
+# `flutter pub get` trước khi build), nên không cần đưa vào git.
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+/ios/Flutter/ephemeral/
+/ios/Flutter/Flutter.podspec
+# Đường dẫn Flutter SDK của riêng từng máy; Flutter tự ghi lại khi chạy `flutter pub get`.
+/android/local.properties
 .dart_tool/
 .flutter-plugins-dependencies
 .pub-cache/
@@ -46,4 +54,7 @@ app.*.map.json
 /tool/screenshots/sheet_*.png
 /tool/screenshots/check.txt
 /tool/redesign_out/
+# Ảnh duyệt tạm do tool/mockup và tool/mascot sinh ra, chạy lại lệnh là có.
+/tool/mockup/out/
+/tool/mascot/out/
 !/docs/app-store/screenshots/**

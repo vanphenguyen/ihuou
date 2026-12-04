@@ -23,8 +23,6 @@ Finder fields() => find.descendant(
   matching: find.byType(TextField),
 );
 
-bool get _schoolDay => DateKey.today().weekday <= DateTime.friday;
-
 void main() {
   group('Môn học', () {
     testWidgets('F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi '
@@ -78,8 +76,10 @@ void main() {
       expect(c.activeProfile!.exceptions.length, before);
     });
 
-    testWidgets('F-07: học bù vào tiết đã có môn báo lỗi dưới hàng tiết, '
-        'không lưu', (tester) async {
+    // Cố định "hôm nay" là thứ Hai 23/11/2026 (ngày có tiết) bằng withClock,
+    // nên test chạy được mọi ngày, kể cả cuối tuần.
+    testWidgetsOnSchoolDay('F-07: học bù vào tiết đã có môn báo lỗi dưới hàng '
+        'tiết, không lưu', (tester) async {
       final c = await pumpScreen(tester, (c) => ExceptionsScreen(controller: c),
           size: const Size(375, 1400));
       final l = l10nOf(tester);
@@ -93,20 +93,24 @@ void main() {
       await tester.pumpAndSettle();
       await tapInSheet(
           tester, l.exceptionKind(ScheduleExceptionKind.makeupLesson));
-      await tapInSheet(tester, 'Tin học');
+      await tapInSheet(tester, 'Hóa học');
       await tapSheetSave(tester);
       expect(sheetOpen(), isTrue);
       expectSheetError(l.exceptionsMakeupSlotTaken(taken.subject!.name));
       expect(c.activeProfile!.exceptions.length, before);
       expect(c.activeProfile!.lessons.length, lessonsBefore,
           reason: 'không được sửa lịch gốc');
-    }, skip: !_schoolDay);
+    });
 
     testWidgets('F-12: nghỉ một tiết vốn trống báo lỗi, không lưu', (
       tester,
     ) async {
       final c = await pumpScreen(tester, (c) => ExceptionsScreen(controller: c),
           size: const Size(375, 1400));
+      // Hồ sơ mẫu dùng khung giờ theo trường (BR-25) với buổi chiều 3 tiết, nên
+      // không có "Tiết 4 buổi chiều". Test này cần một ô vốn trống ở tiết 4, nên
+      // đưa hồ sơ về khung giờ mặc định (buổi chiều 4 tiết) trước.
+      await useLegacyPeriodsIn(tester, c);
       final l = l10nOf(tester);
       final before = c.activeProfile!.exceptions.length;
       final today = DateKey.today();
@@ -126,7 +130,7 @@ void main() {
       expect(c.activeProfile!.exceptions.length, before);
     });
 
-    testWidgets('F-12: nghỉ một tiết có môn vẫn lưu bình thường', (
+    testWidgetsOnSchoolDay('F-12: nghỉ một tiết có môn vẫn lưu bình thường', (
       tester,
     ) async {
       final c = await pumpScreen(tester, (c) => ExceptionsScreen(controller: c),
@@ -139,7 +143,7 @@ void main() {
       await tapSheetSave(tester);
       expect(sheetOpen(), isFalse);
       expect(c.activeProfile!.exceptions.length, before + 1);
-    }, skip: !_schoolDay);
+    });
   });
 
   group('Năm học / học kỳ', () {

@@ -51,8 +51,12 @@ class DateKey implements Comparable<DateKey> {
   /// Thứ trong tuần theo quy ước của Dart: 1 = thứ Hai ... 7 = Chủ nhật.
   int get weekday => toDateTime().weekday;
 
-  DateKey addDays(int days) =>
-      DateKey.fromDateTime(toDateTime().add(Duration(days: days)));
+  /// Cộng [days] ngày (âm cũng được). Tính trên lịch UTC: cộng `Duration` vào
+  /// giờ máy sẽ sai một ngày ở múi giờ có giờ mùa hè (ngày dài 23 hoặc 25 giờ).
+  DateKey addDays(int days) {
+    final d = DateTime.utc(year, month, day + days);
+    return DateKey(d.year, d.month, d.day);
+  }
 
   /// Số ngày từ [other] tới ngày này. Tính trên giờ UTC để không bị ảnh hưởng
   /// bởi giờ mùa hè.
@@ -110,7 +114,8 @@ class MinuteOfDay implements Comparable<MinuteOfDay> {
   factory MinuteOfDay.of(int hour, int minute) =>
       MinuteOfDay(hour * 60 + minute);
 
-  /// Đọc số phút từ JSON, kẹp về khoảng hợp lệ 0..1439.
+  /// Đọc số phút từ JSON. Ngoài khoảng 0..1439 hoặc không phải số nguyên thì
+  /// trả null (không kẹp), để chỗ gọi bỏ bản ghi.
   static MinuteOfDay? tryParse(Object? value) {
     if (value is! int) return null;
     if (value < 0 || value > 24 * 60 - 1) return null;

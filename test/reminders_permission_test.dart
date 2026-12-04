@@ -7,16 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import 'support/harness.dart';
 
 Future<void> turnAllOff(WidgetTester tester, dynamic c) async {
-  await tester.runAsync(() => c.setReminders(
-        const ReminderSettings().copyWith(
-          nextLesson: false,
-          tomorrowSchedule: false,
-          homeworkDue: false,
-          exams: false,
-          scheduleChanges: false,
-        ),
-      ));
+  // Controller do harness dựng trong vùng của test, nên gọi thẳng, không qua
+  // `tester.runAsync` (xem ghi chú ở `pumpScreen`).
+  final done = c.setReminders(
+    const ReminderSettings().copyWith(
+      nextLesson: false,
+      tomorrowSchedule: false,
+      homeworkDue: false,
+      exams: false,
+      scheduleChanges: false,
+    ),
+  );
   await tester.pumpAndSettle();
+  await done;
 }
 
 void main() {

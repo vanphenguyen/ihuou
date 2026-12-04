@@ -1,3 +1,7 @@
+> **Danh sách giao việc dịch cũ, không còn dùng.** Các khóa này đã được xử lý hoặc dọn
+> khỏi `lib/l10n/*.arb`. Nguồn đúng hiện nay là `app_vi.arb` và `app_en.arb`. Giữ file
+> để tra lịch sử, đừng làm theo.
+
 # Khóa l10n còn thiếu — 4 màn hình Bài tập / Kiểm tra / Lịch riêng / Sách vở
 
 Agent viết `homework_screen.dart`, `exams_screen.dart`, `events_screen.dart`,

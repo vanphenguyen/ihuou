@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../models/date_key.dart';
 import '../models/enums.dart';
+import '../models/period_slot.dart';
 import '../style/themes.dart';
 import 'app_localizations.dart';
 
@@ -117,9 +118,21 @@ extension Labels on AppLocalizations {
     'it' => subjectIt,
     'technology' => subjectTechnology,
     'defence' => subjectDefence,
+    'local_edu' => subjectLocalEdu,
+    'flag_ceremony' => subjectFlagCeremony,
+    'homeroom' => subjectHomeroom,
     'experience' => subjectExperience,
     'career' => subjectCareer,
     _ => key,
+  };
+
+  /// Tên mẫu giờ học (BR-24).
+  String periodTemplate(PeriodTemplate v) => switch (v) {
+    PeriodTemplate.standard => periodTemplateStandard,
+    PeriodTemplate.recess15After2 => periodTemplate15After2,
+    PeriodTemplate.recess30After2 => periodTemplate30After2,
+    PeriodTemplate.recess15After3 => periodTemplate15After3,
+    PeriodTemplate.noLongRecess => periodTemplateNone,
   };
 
   String importMode(ImportMode v) => switch (v) {

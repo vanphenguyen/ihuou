@@ -1,5 +1,8 @@
 # Widget màn hình chính trên iPhone — các bước phải làm bằng tay
 
+> **Widget KHÔNG có trong bản 1 (1.0.0).** File này là kế hoạch cho bản sau. Trang App Store, ảnh
+> chụp và ghi chú cho người duyệt của bản 1 không được nhắc tới widget.
+
 Phần Dart và Swift đã viết xong. Nhưng **widget chỉ chạy sau khi thêm một
 "target" mới trong Xcode**, và việc đó không thể làm bằng code từ máy Windows.
 File này ghi từng bước bấm.
@@ -87,8 +90,18 @@ App chính cũng phải vào được ngăn chung đó.
 
 ### 2.1 Mở project
 
+> **Làm trước:** gói `home_widget` đã bị **gỡ khỏi `pubspec.yaml`** ở bản 1 (để tránh
+> thiếu `PrivacyInfo.xcprivacy`). Phải thêm lại gói này vào mục `dependencies` của
+> `pubspec.yaml` trước (dùng bản mới nhất tương thích), rồi mới chạy `flutter pub get`.
+> Không thêm lại thì `flutter pub get` không kéo plugin về và bước dưới không có tác dụng.
+>
+> Trong `lib/services/widget_bridge.dart`, phần tính dữ liệu (`buildPayload`) vẫn còn, nhưng
+> `push()` chỉ tính rồi bỏ, `init()` để trống (không khai báo App Group). Sau khi thêm lại gói,
+> phải viết lại phần ghi dữ liệu và khai báo App Group `group.com.phenv.ihuou` trong hai hàm đó.
+
 ```bash
 cd ihuou
+# (đã thêm home_widget vào pubspec.yaml như ghi chú ở trên)
 flutter pub get          # bắt buộc, để có plugin home_widget
 open ios/Runner.xcworkspace
 ```

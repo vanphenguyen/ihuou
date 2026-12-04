@@ -345,10 +345,9 @@ class _ExceptionFormState extends State<_ExceptionForm> {
     final profile = widget.controller.activeProfile;
     if (profile == null) return const SizedBox.shrink();
 
-    final slots = profile.periodsOf(_part);
-    final indices = slots.isEmpty
-        ? const [1, 2, 3, 4, 5]
-        : [for (final s in slots) s.index];
+    // Như biểu mẫu tiết học: số tiết của mọi khung giờ của hồ sơ (F25-04).
+    final known = profile.periodIndicesAnyDay(_part);
+    final indices = known.isEmpty ? const [1, 2, 3, 4, 5] : known;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

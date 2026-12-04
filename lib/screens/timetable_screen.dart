@@ -5,6 +5,7 @@ import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../logic/day_schedule.dart';
+import '../logic/timetable_editions.dart';
 import '../models/date_key.dart';
 import '../models/enums.dart';
 import '../models/lesson.dart';
@@ -14,6 +15,7 @@ import '../models/settings.dart' show isoWeekNumber;
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/scroll_edge_hint.dart';
 import '../widgets/ui_kit.dart';
 import 'subjects_screen.dart';
 
@@ -51,8 +53,18 @@ class _TimetableScreenState extends State<TimetableScreen> {
   /// Thứ đang chọn ở chế độ xem ngày.
   int _weekday = DateKey.today().weekday;
 
+  /// "Hôm nay" lần trước màn hình này thấy. Đổi nghĩa là đã qua ngày: nhảy về
+  /// tuần và thứ của hôm nay thay vì giữ tuần hôm qua.
+  late DateKey _seenToday = widget.controller.today;
+
   @override
   Widget build(BuildContext context) {
+    final today = widget.controller.today;
+    if (today != _seenToday) {
+      _seenToday = today;
+      _anchor = today;
+      _weekday = today.weekday;
+    }
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) => _buildScreen(context),
@@ -103,6 +115,8 @@ class _TimetableScreenState extends State<TimetableScreen> {
             child: RoundButton(
               icon: Icons.copy_all_outlined,
               tooltip: l10n.timetableCopyDay,
+              // Chữ ngắn cạnh icon: hai tờ giấy một mình khó đoán (B5).
+              label: l10n.timetableCopyDayShort,
               onPressed: _openCopyDayForm,
             ),
           ),
@@ -309,14 +323,23 @@ class _TimetableScreenState extends State<TimetableScreen> {
       }
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: Insets.xl),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
-        child: SizedBox(
-          width: timeWidth + cellWidth * days.length,
-          child: Column(children: rows),
+    final t = context.glass;
+    // Bảng rộng hơn màn hình thì các cột cuối bị cắt (iPhone: sau thứ Năm).
+    // Mép mờ và mũi tên cho người dùng biết còn ngày để vuốt (B3).
+    return HorizontalScrollHint(
+      fadeColor: t.background,
+      iconColor: t.secondaryLabel,
+      semanticsLabel: l10n.timetableWeekScrollHint,
+      builder: (context, controller) => SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: Insets.xl),
+        child: SingleChildScrollView(
+          controller: controller,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+          child: SizedBox(
+            width: timeWidth + cellWidth * days.length,
+            child: Column(children: rows),
+          ),
         ),
       ),
     );
@@ -418,7 +441,20 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final fmt = Fmt.of(context);
     final t = context.glass;
     final text = Theme.of(context).textTheme;
-    final slot = profile.periodFor(part, index);
+    // Giờ của tiết này theo TỪNG ngày (BR-25: khung giờ theo thứ, theo mùa).
+    // Mọi ngày cùng giờ thì ghi ở cột trái như trước; khác nhau thì cột trái
+    // chỉ ghi số tiết và mỗi ô tự ghi giờ của ngày đó (F25-03).
+    final engine = widget.controller.engine;
+    final times = <String?>[
+      for (final d in days)
+        () {
+          final s = engine?.slotFor(d.date, part, index);
+          return s == null ? null : fmt.time(s.start);
+        }(),
+    ];
+    final known = {for (final x in times) ?x};
+    final uniform = known.length <= 1;
+    final slotText = uniform && known.isNotEmpty ? known.first : null;
 
     return IntrinsicHeight(
       child: Row(
@@ -441,14 +477,14 @@ class _TimetableScreenState extends State<TimetableScreen> {
                     l10n.periodLabel(index),
                     style: text.labelMedium?.copyWith(color: t.label),
                   ),
-                  if (slot != null)
+                  if (slotText != null)
                     // "10:35 AM" (tiếng Anh) dài hơn cột; thu nhỏ vừa cột
                     // thay vì xuống dòng thành "10:35 A / M".
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        fmt.time(slot.start),
+                        slotText,
                         maxLines: 1,
                         softWrap: false,
                         style: text.labelSmall?.copyWith(
@@ -460,25 +496,42 @@ class _TimetableScreenState extends State<TimetableScreen> {
               ),
             ),
           ),
-          for (final d in days)
+          for (var i = 0; i < days.length; i++)
             SizedBox(
               width: cellWidth,
-              child: _cell(context, d, part, index),
+              child: _cell(
+                context,
+                days[i],
+                part,
+                index,
+                roomy: cellWidth >= roomyCellWidth,
+                time: uniform ? null : times[i],
+              ),
             ),
         ],
       ),
     );
   }
 
+  /// Cột từ bề ngang này (điểm) trở lên được coi là "rộng rãi" (iPad): chữ trong
+  /// ô to hơn một cấp để tận dụng chỗ trống (B9). iPhone luôn dưới ngưỡng này.
+  static const double roomyCellWidth = 128;
+
   Widget _cell(
     BuildContext context,
     ResolvedDay day,
     DayPart part,
-    int index,
-  ) {
+    int index, {
+    bool roomy = false,
+    String? time,
+  }) {
     final l10n = AppLocalizations.of(context);
     final t = context.glass;
     final text = Theme.of(context).textTheme;
+    // Ô rộng (iPad): tên môn và dòng phụ to hơn một cấp. Ô hẹp giữ cỡ cũ để
+    // không tràn ở iPhone SE với chữ cỡ x2,0.
+    final subjectStyle = roomy ? text.bodyMedium : text.labelMedium;
+    final detailStyle = roomy ? text.labelMedium : text.labelSmall;
 
     ResolvedLesson? found;
     for (final l in day.lessons) {
@@ -490,16 +543,22 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
     final subject = found?.subject ?? found?.originalSubject;
     final color = subject == null ? t.tertiaryLabel : Color(subject.colorValue);
+    // Ô không có tiết: nền trong, chỉ một viền nhạt, KHÔNG có chữ. Chữ "Tiết
+    // trống" lặp ở mọi ô làm bảng rối mắt và che mất các tiết thật (B9). Ô vẫn
+    // bấm được để thêm tiết, và VoiceOver vẫn đọc "Tiết trống" (xem bên dưới).
     final fill = found == null
-        ? t.card
+        ? Colors.transparent
         : Color.alphaBlend(color.withValues(alpha: 0.16), t.card);
 
-    return Padding(
+    final cell = Padding(
       padding: const EdgeInsets.all(2),
       child: Material(
         color: fill,
         shape: RoundedSuperellipseBorder(
           borderRadius: BorderRadius.circular(Radii.chip),
+          side: found == null
+              ? BorderSide(color: t.separator)
+              : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -519,14 +578,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: found == null
-                    ? [
-                        Text(
-                          l10n.timetableFreePeriod,
-                          style: text.labelSmall?.copyWith(
-                            color: t.tertiaryLabel,
-                          ),
-                        ),
-                      ]
+                    ? const <Widget>[]
                     : [
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,7 +596,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                                     l10n.timetableFreePeriod,
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: text.labelMedium?.copyWith(
+                                style: subjectStyle?.copyWith(
                                   color: t.label,
                                 ),
                               ),
@@ -558,14 +610,29 @@ class _TimetableScreenState extends State<TimetableScreen> {
                             padding: const EdgeInsets.only(top: Insets.xs),
                             child: _statusPill(context, found.status),
                           ),
-                        if (found.room != null && found.room!.isNotEmpty)
+                        // Giờ riêng của ngày này, khi các ngày khác giờ nhau.
+                        if (time != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
-                              found.room!,
+                              time,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: text.labelSmall?.copyWith(
+                              style: detailStyle?.copyWith(
+                                color: t.secondaryLabel,
+                              ),
+                            ),
+                          ),
+                        // Giáo viên (viết tắt như trên bảng của trường) và phòng
+                        // dưới tên môn, chung một dòng để ô không bị cao thêm.
+                        if (_cellDetail(found).isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              _cellDetail(found),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: detailStyle?.copyWith(
                                 color: t.secondaryLabel,
                               ),
                             ),
@@ -577,7 +644,26 @@ class _TimetableScreenState extends State<TimetableScreen> {
         ),
       ),
     );
+
+    // Ô trống không còn chữ nhìn thấy được, nên VoiceOver phải tự đọc "Tiết
+    // trống" để người dùng biết đó là ô nào (BRD 8.7: không dựa vào màu hay
+    // hình mà bỏ chữ).
+    if (found != null) return cell;
+    return Semantics(
+      button: true,
+      label: l10n.timetableFreePeriod,
+      excludeSemantics: true,
+      onTap: () => _tapCell(day, part, index, null),
+      child: cell,
+    );
   }
+
+  /// Dòng phụ của một ô lưới tuần: giáo viên rồi phòng, cách nhau bằng dấu chấm
+  /// giữa. Trống nếu tiết không ghi cả hai.
+  String _cellDetail(ResolvedLesson l) => [
+    if (l.teacher != null && l.teacher!.isNotEmpty) l.teacher!,
+    if (l.room != null && l.room!.isNotEmpty) l.room!,
+  ].join(' · ');
 
   void _tapCell(
     ResolvedDay day,
@@ -691,7 +777,12 @@ class _TimetableScreenState extends State<TimetableScreen> {
           for (final l in ofPart) {
             if (l.periodIndex == index) found = l;
           }
-          final slot = found?.slot ?? profile.periodFor(part, index);
+          // Giờ theo khung giờ có hiệu lực vào đúng ngày đang xem (BR-25): có thể
+          // khác nhau theo mùa hoặc theo thứ.
+          final slot = found?.slot ?? engine.slotFor(date, part, index);
+          // Số tiết lấy từ mọi khung giờ của hồ sơ (F25-04). Ngày này không có
+          // tiết đó (không có giờ, không có tiết học) thì không vẽ dòng trống.
+          if (found == null && slot == null) continue;
           // Ra chơi: khoảng nghỉ từ 10 phút giữa hai tiết liền nhau.
           final prevEnd = prev?.slot?.end;
           if (prevEnd != null && slot != null) {
@@ -928,6 +1019,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
     int? period,
   }) async {
     final l10n = AppLocalizations.of(context);
+    final wd = weekday ?? _weekday;
     await showFormSheet<void>(
       context,
       title: lesson == null
@@ -936,9 +1028,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
       builder: (_) => _LessonForm(
         controller: widget.controller,
         lesson: lesson,
-        weekday: weekday ?? _weekday,
+        weekday: wd,
         part: part ?? DayPart.morning,
         period: period ?? 1,
+        edition: _editionForWeekday(wd),
       ),
     );
   }
@@ -948,8 +1041,22 @@ class _TimetableScreenState extends State<TimetableScreen> {
     await showFormSheet<void>(
       context,
       title: l10n.timetableCopyDay,
-      builder: (_) => _CopyDayForm(controller: widget.controller),
+      builder: (_) => _CopyDayForm(
+        controller: widget.controller,
+        edition: _editionForWeekday(_weekday),
+      ),
     );
+  }
+
+  /// Đợt thời khóa biểu có hiệu lực vào ngày có thứ [weekday] trong tuần đang
+  /// xem (BR-22). Sửa tiết ở tuần nào thì sửa đúng đợt của tuần đó.
+  DateKey? _editionForWeekday(int weekday) {
+    final profile = widget.controller.activeProfile;
+    if (profile == null) return null;
+    final first = profile.settings.firstWeekday;
+    final start = _anchor.startOfWeek(firstWeekday: first);
+    final date = start.addDays((weekday - first + 7) % 7);
+    return TimetableEditions.activeOn(profile, date);
   }
 
   // --- Phụ trợ ---
@@ -986,7 +1093,8 @@ class _TimetableScreenState extends State<TimetableScreen> {
     List<ResolvedDay> days,
   ) {
     final set = <int>{
-      for (final slot in profile.periodsOf(part)) slot.index,
+      // Mọi khung giờ của hồ sơ, không chỉ khung đang dùng (F25-03, F25-04).
+      ...profile.periodIndicesAnyDay(part),
       for (final d in days)
         for (final l in d.lessons)
           if (l.dayPart == part) l.periodIndex,

@@ -1,5 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/bell_defaults.dart';
+import 'avatar.dart';
+import 'bell_config.dart';
+import 'date_key.dart';
 import 'enums.dart';
 import 'ids.dart';
 import 'lesson.dart';
@@ -33,9 +37,13 @@ class StudentProfile {
     this.years = const [],
     this.activeYearId,
     this.settings = const ProfileSettings(),
+    this.avatarShape,
+    this.editions = const [],
+    this.bell = BellConfig.empty,
   });
 
-  /// Hồ sơ mới với khung tiết mặc định theo cấp học.
+  /// Hồ sơ mới với khung giờ mặc định theo cấp học: THCS và THPT dùng khung
+  /// giờ mặc định có truy bài ([BellDefaults]); tiểu học dùng khung cũ.
   factory StudentProfile.create({
     required String displayName,
     required EducationLevel level,
@@ -49,7 +57,8 @@ class StudentProfile {
     grade: grade,
     className: className,
     schoolName: schoolName,
-    periods: PeriodSlot.defaultsFor(level),
+    periods: BellDefaults.periodsFor(level),
+    bell: BellDefaults.configFor(level),
   );
 
   final String id;
@@ -83,6 +92,26 @@ class StudentProfile {
 
   final ProfileSettings settings;
 
+  /// Ngày bắt đầu của các đợt thời khóa biểu (BR-22), kể cả đợt chưa có tiết.
+  ///
+  /// Đợt đầu tiên (áp dụng từ đầu) không có ngày nên không nằm ở đây. Tập mọi
+  /// đợt là hợp của danh sách này và `Lesson.effectiveFrom` của các tiết; xem
+  /// `TimetableEditions`.
+  final List<DateKey> editions;
+
+  /// Cấu hình khung giờ học của trường (BR-25): các khung giờ, khung giờ đang
+  /// dùng, quy tắc đổi mùa và khung giờ gán theo thứ.
+  ///
+  /// Rỗng thì hồ sơ vẫn dùng [periods] đúng như trước (tương thích ngược).
+  final BellConfig bell;
+
+  /// Khung của ảnh đại diện tự chọn (BR-21). Null: dùng hình linh vật mặc định.
+  ///
+  /// Chỉ ghi nhớ khung. Chính ảnh là một file riêng trên máy, do
+  /// `AvatarStore` giữ, nên hồ sơ không mang dữ liệu ảnh và ảnh không bao giờ
+  /// đi vào mã chia sẻ.
+  final AvatarShape? avatarShape;
+
   /// Nhãn lớp để hiện trên giao diện: ưu tiên tên lớp người dùng nhập.
   String get classLabel {
     final name = className;
@@ -110,6 +139,25 @@ class StudentProfile {
     final out = periods.where((p) => p.dayPart == part).toList()
       ..sort((a, b) => a.index.compareTo(b.index));
     return out;
+  }
+
+  /// Mọi số tiết của buổi [part] có giờ ở ít nhất một khung giờ của hồ sơ
+  /// (BR-25). Thứ có khung giờ riêng nhiều tiết hơn khung đang dùng vẫn có số
+  /// tiết của nó ở đây (F25-04). Dùng cho biểu mẫu chọn tiết, bảng tuần, xuất
+  /// file. Giờ của từng ngày thì lấy qua `ScheduleEngine.slotFor`.
+  List<int> periodIndicesAnyDay(DayPart part) {
+    final set = <int>{
+      for (final p in periods)
+        if (p.dayPart == part) p.index,
+    };
+    for (final s in bell.schedules) {
+      final session = s.session(part);
+      if (session == null) continue;
+      for (var i = 1; i <= session.periods.length; i++) {
+        set.add(i);
+      }
+    }
+    return set.toList()..sort();
   }
 
   PeriodSlot? periodFor(DayPart part, int index) {
@@ -145,9 +193,13 @@ class StudentProfile {
     List<SchoolYear>? years,
     String? activeYearId,
     ProfileSettings? settings,
+    AvatarShape? avatarShape,
+    List<DateKey>? editions,
+    BellConfig? bell,
     bool clearClassName = false,
     bool clearSchoolName = false,
     bool clearActiveYear = false,
+    bool clearAvatar = false,
   }) => StudentProfile(
     id: id,
     displayName: displayName ?? this.displayName,
@@ -166,6 +218,9 @@ class StudentProfile {
     years: years ?? this.years,
     activeYearId: clearActiveYear ? null : (activeYearId ?? this.activeYearId),
     settings: settings ?? this.settings,
+    avatarShape: clearAvatar ? null : (avatarShape ?? this.avatarShape),
+    editions: editions ?? this.editions,
+    bell: bell ?? this.bell,
   );
 
   Map<String, Object?> toJson() => {
@@ -186,6 +241,10 @@ class StudentProfile {
     'years': years.map((e) => e.toJson()).toList(),
     if (activeYearId != null) 'activeYear': activeYearId,
     'settings': settings.toJson(),
+    if (avatarShape != null) 'avatar': avatarShape!.name,
+    if (editions.isNotEmpty) 'editions': editions.map((d) => d.iso).toList(),
+    // Chỉ ghi khi đã dùng tính năng khung giờ: hồ sơ cũ giữ nguyên file như trước.
+    if (!bell.isEmpty) 'bell': bell.toJson(),
   };
 
   /// Đọc hồ sơ từ JSON.
@@ -213,14 +272,21 @@ class StudentProfile {
       grade: grade,
       className: asStringOrNull(json['class']),
       schoolName: asStringOrNull(json['school']),
-      subjects: asMapList(json['subjects'])
-          .map(Subject.fromJson)
-          .whereType<Subject>()
-          .toList(),
-      lessons: asMapList(json['lessons'])
-          .map(Lesson.fromJson)
-          .whereType<Lesson>()
-          .toList(),
+      // Hai môn trùng mã: giữ môn đầu, bỏ môn sau (F-16). Các tiết trỏ tới mã
+      // đó vẫn trỏ về môn được giữ, nên không tiết nào bị mồ côi.
+      subjects: _firstOfEachId(
+        asMapList(json['subjects'])
+            .map(Subject.fromJson)
+            .whereType<Subject>()
+            .toList(),
+        (s) => s.id,
+      ),
+      lessons: _withUniqueIds(
+        asMapList(json['lessons'])
+            .map(Lesson.fromJson)
+            .whereType<Lesson>()
+            .toList(),
+      ),
       exceptions: asMapList(json['exceptions'])
           .map(ScheduleException.fromJson)
           .whereType<ScheduleException>()
@@ -251,7 +317,46 @@ class StudentProfile {
       settings: settingsRaw is Map
           ? ProfileSettings.fromJson(settingsRaw.cast<String, Object?>())
           : const ProfileSettings(),
+      avatarShape: avatarShapeFromName(json['avatar']),
+      editions: _readEditions(json['editions']),
+      bell: BellConfig.fromJson(json['bell']),
     );
+  }
+
+  /// Giữ bản ghi đầu tiên của mỗi mã, bỏ các bản trùng mã sau nó (F-16).
+  ///
+  /// Dùng cho hồ sơ và môn: hai hồ sơ trùng mã sẽ bị ghi đè hoặc xóa cùng lúc và
+  /// dùng chung một ảnh đại diện; hai môn trùng mã làm tiết trỏ nhầm môn. File
+  /// sao lưu chỉ có thể trùng mã khi bị sửa tay.
+  static List<T> _firstOfEachId<T>(List<T> input, String Function(T) idOf) {
+    final seen = <String>{};
+    return [
+      for (final item in input)
+        if (seen.add(idOf(item))) item,
+    ];
+  }
+
+  /// Sửa dữ liệu cũ có hai tiết trùng mã: tiết đầu giữ mã, các tiết sau nhận mã
+  /// mới. Không bỏ tiết nào. Mã trùng làm xóa hay sửa một tiết kéo theo cả tiết
+  /// kia, và là lỗi của các bản trước (chép ngày sinh ra mã ghép).
+  static List<Lesson> _withUniqueIds(List<Lesson> input) {
+    final seen = <String>{};
+    return [
+      for (final l in input)
+        if (seen.add(l.id)) l else l.copyWith(id: IdGen.next()),
+    ];
+  }
+
+  /// Đọc danh sách ngày bắt đầu đợt. Ngày hỏng thì bỏ riêng ngày đó (đợt vẫn
+  /// còn nếu có tiết mang ngày ấy); ngày trùng chỉ giữ một; sắp từ cũ tới mới.
+  static List<DateKey> _readEditions(Object? raw) {
+    if (raw is! List) return const [];
+    final out = <DateKey>{};
+    for (final item in raw) {
+      final d = DateKey.tryParse(item);
+      if (d != null) out.add(d);
+    }
+    return out.toList()..sort((a, b) => a.compareTo(b));
   }
 }
 
@@ -309,10 +414,13 @@ class AppData {
 
   static AppData fromJson(Map<String, Object?> json) {
     final settingsRaw = json['settings'];
+    // Hai hồ sơ trùng mã: giữ hồ sơ đầu, bỏ hồ sơ sau (F-16).
+    final seenProfiles = <String>{};
     return AppData(
       profiles: asMapList(json['profiles'])
           .map(StudentProfile.fromJson)
           .whereType<StudentProfile>()
+          .where((p) => seenProfiles.add(p.id))
           .toList(),
       settings: settingsRaw is Map
           ? AppSettings.fromJson(settingsRaw.cast<String, Object?>())

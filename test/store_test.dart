@@ -1,6 +1,10 @@
+// ignore_for_file: depend_on_referenced_packages
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:ihuou/data/sample_data.dart';
 import 'package:ihuou/models/date_key.dart';
 import 'package:ihuou/models/enums.dart';
@@ -183,7 +187,11 @@ void main() {
       expect(out.profiles.first.displayName, 'Co id');
     });
 
-    test('giá trị enum lạ thì dùng giá trị mặc định', () {
+    test('enum lạ ở cấp học và mẫu tuần vẫn dùng giá trị mặc định', () {
+      // Đã đổi hai lần theo luật "dữ liệu sai không biến thành dữ liệu khác":
+      // `part` lạ và `pattern` lạ nay bỏ bản ghi (xem các test bên dưới). Test
+      // này chỉ còn giữ hai điều vẫn đúng: cấp học lạ suy được từ khối lớp, và
+      // mẫu tuần THIẾU khóa (dữ liệu cũ) là "mọi tuần".
       final raw = jsonEncode({
         'profiles': [
           {
@@ -199,9 +207,8 @@ void main() {
                 'id': 'l1',
                 'subject': 's1',
                 'weekday': 1,
-                'part': 'khong-ton-tai',
+                'part': 'morning',
                 'period': 1,
-                'pattern': 'khong-ton-tai',
               },
             ],
           },
@@ -212,6 +219,239 @@ void main() {
       expect(p.level, EducationLevel.highSchool);
       expect(p.lessons.first.dayPart, DayPart.morning);
       expect(p.lessons.first.weekPattern, WeekPattern.every);
+    });
+
+    test('tiết có `pattern` lạ bị bỏ, không đổi thành "mọi tuần"', () {
+      Map<String, Object?> lesson(String id, Object? pattern) => {
+        'id': id,
+        'subject': 's1',
+        'weekday': 1,
+        'part': 'morning',
+        'period': 1,
+        'pattern': ?pattern,
+      };
+      final raw = jsonEncode({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'lessons': [
+              lesson('lạ', 'khong-ton-tai'),
+              lesson('sai-kiểu', 7),
+              lesson('thiếu', null), // dữ liệu cũ không có khóa: mọi tuần
+              lesson('tuan-a', 'weekA'),
+            ],
+          },
+        ],
+      });
+      final lessons = AppStore.decode(raw).profiles.first.lessons;
+      expect(lessons.map((l) => l.id), ['thiếu', 'tuan-a']);
+      expect(lessons.first.weekPattern, WeekPattern.every);
+      expect(lessons.last.weekPattern, WeekPattern.weekA);
+    });
+
+    test('tiết có `part` lạ bị bỏ, tiết tốt khác còn nguyên', () {
+      final raw = jsonEncode({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'subjects': [
+              {'id': 's1', 'name': 'Toán', 'color': 1},
+            ],
+            'lessons': [
+              {'id': 'bad', 'subject': 's1', 'weekday': 1, 'part': 'khong-ton-tai', 'period': 1},
+              {'id': 'bad2', 'subject': 's1', 'weekday': 1, 'part': 5, 'period': 2},
+              {'id': 'ok', 'subject': 's1', 'weekday': 1, 'part': 'afternoon', 'period': 1},
+              // Thiếu hẳn khóa `part`: file cũ, giữ hành vi mặc định buổi sáng.
+              {'id': 'old', 'subject': 's1', 'weekday': 2, 'period': 1},
+            ],
+          },
+        ],
+      });
+      final p = AppStore.decode(raw).profiles.first;
+      expect(p.lessons.map((l) => l.id).toList(), ['ok', 'old']);
+      expect(p.lessons.first.dayPart, DayPart.afternoon);
+      expect(p.lessons.last.dayPart, DayPart.morning);
+    });
+
+    test('khung giờ có `part` lạ bị bỏ, khung tốt khác còn nguyên', () {
+      final raw = jsonEncode({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'periods': [
+              {'index': 1, 'part': 'khong-ton-tai', 'start': 420, 'end': 465},
+              {'index': 2, 'part': 'morning', 'start': 470, 'end': 515},
+              {'index': 3, 'start': 520, 'end': 565}, // thiếu `part`: mặc định sáng
+            ],
+          },
+        ],
+      });
+      final p = AppStore.decode(raw).profiles.first;
+      expect(p.periods.map((s) => s.index).toList(), [2, 3]);
+      expect(p.periods.every((s) => s.dayPart == DayPart.morning), isTrue);
+    });
+
+    test('ngoại lệ có `kind` lạ bị bỏ, không thành nghỉ cả ngày', () {
+      final raw = jsonEncode({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'exceptions': [
+              {'id': 'bad', 'kind': 'khong-ton-tai', 'date': '2026-11-25'},
+              {'id': 'bad2', 'date': '2026-11-25'}, // thiếu hẳn `kind`
+              {'id': 'bad3', 'kind': 3, 'date': '2026-11-25'},
+              {'id': 'ok', 'kind': 'dayOff', 'date': '2026-11-26'},
+            ],
+          },
+        ],
+      });
+      final ex = AppStore.decode(raw).profiles.first.exceptions;
+      expect(ex.map((e) => e.id).toList(), ['ok']);
+      expect(ex.single.kind, ScheduleExceptionKind.dayOff);
+    });
+
+    test('học bù có `period` ngoài 1..30 hoặc thiếu thì bị bỏ', () {
+      Map<String, Object?> makeup(String id, Object? period) => {
+        'id': id,
+        'kind': 'makeupLesson',
+        'date': '2026-11-25',
+        'part': 'afternoon',
+        'subject': 's1',
+        'period': ?period,
+      };
+      final raw = jsonEncode({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'exceptions': [
+              makeup('zero', 0),
+              makeup('big', 31),
+              makeup('neg', -2),
+              makeup('missing', null),
+              makeup('str', 'abc'),
+              makeup('ok1', 1),
+              makeup('ok30', 30),
+              // Loại khác không cần số tiết: nghỉ cả ngày và nghỉ buổi giữ nguyên.
+              {'id': 'off', 'kind': 'dayOff', 'date': '2026-11-26'},
+              {
+                'id': 'part',
+                'kind': 'partOff',
+                'date': '2026-11-27',
+                'part': 'morning',
+              },
+              // Nghỉ một tiết có số tiết sai: vẫn là bản ghi hợp lệ nhưng không
+              // trỏ tới tiết nào (giữ hành vi cũ, không phải học bù).
+              {
+                'id': 'off-bad-period',
+                'kind': 'lessonOff',
+                'date': '2026-11-28',
+                'lesson': 'l1',
+                'period': 99,
+              },
+            ],
+          },
+        ],
+      });
+      final ex = AppStore.decode(raw).profiles.first.exceptions;
+      expect(
+        ex.map((e) => e.id).toList(),
+        ['ok1', 'ok30', 'off', 'part', 'off-bad-period'],
+      );
+      expect(ex.firstWhere((e) => e.id == 'ok1').periodIndex, 1);
+      expect(ex.firstWhere((e) => e.id == 'ok30').periodIndex, 30);
+      expect(ex.firstWhere((e) => e.id == 'off').periodIndex, isNull);
+      expect(ex.firstWhere((e) => e.id == 'off-bad-period').periodIndex, isNull);
+    });
+
+    test('ngoại lệ có `part` lạ bị bỏ, thiếu `part` thì giữ', () {
+      final raw = jsonEncode({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'exceptions': [
+              {'id': 'bad', 'kind': 'partOff', 'date': '2026-11-25', 'part': 'khong-ton-tai'},
+              {'id': 'bad2', 'kind': 'lessonOff', 'date': '2026-11-25', 'lesson': 'l1', 'part': 7},
+              {'id': 'ok', 'kind': 'partOff', 'date': '2026-11-26', 'part': 'evening'},
+              {'id': 'nopart', 'kind': 'lessonOff', 'date': '2026-11-27', 'lesson': 'l1'},
+            ],
+          },
+        ],
+      });
+      final ex = AppStore.decode(raw).profiles.first.exceptions;
+      expect(ex.map((e) => e.id).toList(), ['ok', 'nopart']);
+      expect(ex.first.dayPart, DayPart.evening);
+      expect(ex.last.dayPart, isNull);
+    });
+
+    test('`firstWeekday` ngoài 1..7 dùng thứ Hai, không kẹp', () {
+      ProfileSettings read(Object? value) {
+        final raw = jsonEncode({
+          'profiles': [
+            {
+              'id': 'p1',
+              'name': 'X',
+              'grade': 10,
+              'settings': {'firstWeekday': ?value},
+            },
+          ],
+        });
+        return AppStore.decode(raw).profiles.first.settings;
+      }
+
+      // 99 trước đây bị kẹp thành 7 (Chủ nhật); -3 bị kẹp thành 1.
+      expect(read(99).firstWeekday, DateTime.monday);
+      expect(read(8).firstWeekday, DateTime.monday);
+      expect(read(0).firstWeekday, DateTime.monday);
+      expect(read(-3).firstWeekday, DateTime.monday);
+      expect(read('abc').firstWeekday, DateTime.monday);
+      expect(read(null).firstWeekday, DateTime.monday);
+      // Giá trị hợp lệ giữ nguyên.
+      expect(read(1).firstWeekday, DateTime.monday);
+      expect(read(6).firstWeekday, DateTime.saturday);
+      expect(read(7).firstWeekday, DateTime.sunday);
+    });
+
+    test('AppData.fromJson bỏ bản ghi hỏng mà giữ phần còn lại của hồ sơ', () {
+      final data = AppData.fromJson({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'subjects': [
+              {'id': 's1', 'name': 'Toán', 'color': 1},
+            ],
+            'lessons': [
+              {'id': 'l1', 'subject': 's1', 'weekday': 1, 'part': 'khong-ton-tai', 'period': 1},
+              {'id': 'l2', 'subject': 's1', 'weekday': 1, 'part': 'morning', 'period': 2},
+            ],
+            'exceptions': [
+              {'id': 'e1', 'kind': 'khong-ton-tai', 'date': '2026-11-25'},
+              {'id': 'e2', 'kind': 'dayOff', 'date': '2026-11-25'},
+            ],
+            'homework': [
+              {'id': 'h1', 'subject': 's1', 'title': 'Bài 1', 'due': '2026-12-01'},
+            ],
+          },
+        ],
+      });
+      final p = data.profiles.single;
+      expect(p.lessons.map((l) => l.id).toList(), ['l2']);
+      expect(p.exceptions.map((e) => e.id).toList(), ['e2']);
+      expect(p.homework.length, 1);
+      expect(p.subjects.length, 1);
     });
 
     test('khối lớp ngoài khoảng bị kẹp về 1..12', () {
@@ -245,7 +485,13 @@ void main() {
       expect(AppStore.decode(raw).settings.languageCode, isNull);
     });
 
-    test('khoảng ngày ngược của ngoại lệ bị bỏ ngày cuối', () {
+    test('ngoại lệ có ngày cuối hỏng hoặc ngược thì bị bỏ, không co thành một ngày', () {
+      Map<String, Object?> exc(String id, Object? dateTo) => {
+        'id': id,
+        'kind': 'dayOff',
+        'date': '2026-11-25',
+        'dateTo': ?dateTo,
+      };
       final raw = jsonEncode({
         'profiles': [
           {
@@ -253,19 +499,222 @@ void main() {
             'name': 'X',
             'grade': 10,
             'exceptions': [
+              exc('nguoc', '2026-11-20'), // trước ngày đầu
+              exc('hong', 'khong-phai-ngay'),
+              exc('sai-kieu', 12345),
+              exc('mot-ngay', null), // thiếu khóa: ngoại lệ một ngày
+              exc('khoang', '2026-11-28'),
+            ],
+          },
+        ],
+      });
+      final list = AppStore.decode(raw).profiles.first.exceptions;
+      expect(list.map((e) => e.id), ['mot-ngay', 'khoang']);
+      expect(list.first.dateTo, isNull);
+      expect(list.last.dateTo, const DateKey(2026, 11, 28));
+    });
+
+    test('bài tập, kiểm tra, hoạt động có enum lạ thì bị bỏ; thiếu khóa thì mặc định', () {
+      final raw = jsonEncode({
+        'profiles': [
+          {
+            'id': 'p1',
+            'name': 'X',
+            'grade': 10,
+            'homework': [
+              {'id': 'h1', 'title': 'A', 'due': '2026-11-25', 'state': 'xong-roi'},
+              {'id': 'h2', 'title': 'B', 'due': '2026-11-25'},
+              {'id': 'h3', 'title': 'C', 'due': '2026-11-25', 'state': 'done'},
+            ],
+            'exams': [
+              {'id': 'x1', 'subject': 's', 'date': '2026-11-25', 'kind': 'la-hoac'},
+              {'id': 'x2', 'subject': 's', 'date': '2026-11-25'},
+              {'id': 'x3', 'subject': 's', 'date': '2026-11-25', 'kind': 'midterm'},
+            ],
+            'events': [
               {
-                'id': 'e1',
-                'kind': 'dayOff',
-                'date': '2026-11-25',
-                'dateTo': '2026-11-20', // trước ngày đầu: không hợp lệ
+                'id': 'e1', 'title': 'A', 'start': 600, 'end': 660,
+                'mode': 'moi-thang', 'weekday': 2,
+              },
+              {
+                'id': 'e2', 'title': 'B', 'start': 600, 'end': 660,
+                'mode': 'weekly', 'weekday': 2,
               },
             ],
           },
         ],
       });
-      final e = AppStore.decode(raw).profiles.first.exceptions.first;
-      expect(e.date, const DateKey(2026, 11, 25));
-      expect(e.dateTo, isNull);
+      final p = AppStore.decode(raw).profiles.first;
+      expect(p.homework.map((h) => h.id), ['h2', 'h3']);
+      expect(p.homework.first.isDone, isFalse, reason: 'thiếu khóa: chưa làm');
+      expect(p.homework.last.isDone, isTrue);
+      expect(p.exams.map((e) => e.id), ['x2', 'x3']);
+      expect(p.exams.first.kind, ExamKind.other, reason: 'thiếu khóa: khác');
+      expect(p.personalEvents.map((e) => e.id), ['e2']);
+    });
+  });
+
+  group('AppStore.load không làm mất dữ liệu hỏng', () {
+    late SharedPreferencesAsync prefs;
+    late AppStore store;
+
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      prefs = SharedPreferencesAsync();
+      store = AppStore(prefs: prefs);
+    });
+
+    test('chưa có dữ liệu: trả rỗng, không tạo bản dự phòng', () async {
+      final data = await store.load();
+      expect(data.profiles, isEmpty);
+      expect(store.lastLoadRecovered, isFalse);
+      expect(await prefs.getString(AppStore.backupKey), isNull);
+    });
+
+    test('dữ liệu tốt: đọc bình thường, không tạo bản dự phòng', () async {
+      await store.save(SampleData.appData(today: const DateKey(2026, 11, 29)));
+      final data = await store.load();
+      expect(data.profiles, isNotEmpty);
+      expect(store.lastLoadRecovered, isFalse);
+      expect(await prefs.getString(AppStore.backupKey), isNull);
+    });
+
+    test('chuỗi không phải JSON: chép sang khóa dự phòng rồi trả rỗng', () async {
+      await prefs.setString(AppStore.dataKey, 'khong phai json {');
+      final data = await store.load();
+      expect(data.profiles, isEmpty);
+      expect(store.lastLoadRecovered, isTrue);
+      expect(await prefs.getString(AppStore.backupKey), 'khong phai json {');
+      // Không xóa khóa chính: còn cơ hội cứu ở bản sau.
+      expect(await prefs.getString(AppStore.dataKey), 'khong phai json {');
+    });
+
+    test('JSON nhưng không phải đối tượng: cũng chép dự phòng', () async {
+      await prefs.setString(AppStore.dataKey, '[1,2,3]');
+      final data = await store.load();
+      expect(data.profiles, isEmpty);
+      expect(store.lastLoadRecovered, isTrue);
+      expect(await prefs.getString(AppStore.backupKey), '[1,2,3]');
+    });
+
+    test('format lớn hơn bản app biết: chép dự phòng, không đoán nội dung',
+        () async {
+      final raw = jsonEncode({
+        'format': AppStore.formatVersion + 1,
+        'profiles': [
+          {'id': 'p1', 'name': 'Từ bản mới', 'grade': 10},
+        ],
+      });
+      await prefs.setString(AppStore.dataKey, raw);
+      final data = await store.load();
+      expect(data.profiles, isEmpty);
+      expect(store.lastLoadRecovered, isTrue);
+      expect(await prefs.getString(AppStore.backupKey), raw);
+    });
+
+    test('lưu sau khi phục hồi ghi đè khóa chính nhưng bản dự phòng còn', () async {
+      await prefs.setString(AppStore.dataKey, 'hong');
+      await store.load();
+      await store.save(const AppData());
+      expect(await prefs.getString(AppStore.dataKey), isNot('hong'));
+      expect(await prefs.getString(AppStore.backupKey), 'hong');
+    });
+
+    test('đã có bản dự phòng cũ thì bị ghi đè bằng bản hỏng mới hơn', () async {
+      await prefs.setString(AppStore.backupKey, 'ban-cu');
+      await prefs.setString(AppStore.dataKey, 'ban-hong-moi');
+      await store.load();
+      expect(await prefs.getString(AppStore.backupKey), 'ban-hong-moi');
+    });
+
+    test('lần đọc tốt sau đó đặt lại cờ và không đụng bản dự phòng', () async {
+      await prefs.setString(AppStore.dataKey, 'hong');
+      await store.load();
+      expect(store.lastLoadRecovered, isTrue);
+      await store.save(const AppData());
+      await store.load();
+      expect(store.lastLoadRecovered, isFalse);
+      expect(await prefs.getString(AppStore.backupKey), 'hong');
+    });
+
+    test('decode: format lớn hơn trả rỗng, thiếu format coi là bản 1', () {
+      final tooNew = jsonEncode({
+        'format': AppStore.formatVersion + 1,
+        'profiles': [
+          {'id': 'p1', 'name': 'X', 'grade': 10},
+        ],
+      });
+      expect(AppStore.decode(tooNew).profiles, isEmpty);
+
+      Map<String, Object?> body(Object? format, {required bool withKey}) => {
+        if (withKey) 'format': format,
+        'profiles': [
+          {'id': 'p1', 'name': 'X', 'grade': 10},
+        ],
+      };
+
+      // Thiếu hẳn khóa: file của bản app đầu tiên, coi là bản 1.
+      expect(
+        AppStore.decode(jsonEncode(body(null, withKey: false))).profiles.length,
+        1,
+      );
+      expect(
+        AppStore.decode(jsonEncode(body(1, withKey: true))).profiles.length,
+        1,
+      );
+
+      // Có khóa mà không phải số nguyên dương: dữ liệu sai thì bỏ, không đoán
+      // thành bản 1 (F-13, CLAUDE.md "dữ liệu sai không biến thành dữ liệu khác").
+      for (final bad in <Object?>['abc', '99', 0, -1, 2.5, null, true]) {
+        expect(
+          AppStore.decode(jsonEncode(body(bad, withKey: true))).profiles,
+          isEmpty,
+          reason: 'format=$bad',
+        );
+      }
+    });
+
+    test('inspectImport: format sai kiểu báo không đọc được, không đoán bản 1', () {
+      Map<String, Object?> body(Object? format, {required bool withKey}) => {
+        if (withKey) 'format': format,
+        'profiles': [
+          {'id': 'p1', 'name': 'X', 'grade': 10},
+        ],
+      };
+
+      expect(inspectImport(jsonEncode(body(null, withKey: false))).ok, isTrue);
+      expect(inspectImport(jsonEncode(body(1, withKey: true))).ok, isTrue);
+      for (final bad in <Object?>['abc', '99', 0, -1, 2.5, null, true]) {
+        final preview = inspectImport(jsonEncode(body(bad, withKey: true)));
+        expect(preview.ok, isFalse, reason: 'format=$bad');
+        expect(preview.error, ImportError.notReadable, reason: 'format=$bad');
+      }
+      // Số nguyên lớn hơn bản app biết vẫn là "cần cập nhật app", không phải lỗi.
+      expect(
+        inspectImport(jsonEncode(body(AppStore.formatVersion + 1, withKey: true)))
+            .error,
+        ImportError.tooNew,
+      );
+    });
+
+    test('load: format sai kiểu được chép dự phòng như dữ liệu hỏng', () async {
+      final raw = jsonEncode({
+        'format': 'abc',
+        'profiles': [
+          {'id': 'p1', 'name': 'X', 'grade': 10},
+        ],
+      });
+      await prefs.setString(AppStore.dataKey, raw);
+      final data = await store.load();
+      expect(data.profiles, isEmpty);
+      expect(store.lastLoadRecovered, isTrue);
+      expect(await prefs.getString(AppStore.backupKey), raw);
+    });
+
+    test('khóa dự phòng khác khóa dữ liệu chính', () {
+      expect(AppStore.backupKey, 'ihuou.data.v1.bak');
+      expect(AppStore.backupKey, isNot(AppStore.dataKey));
     });
   });
 

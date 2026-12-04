@@ -271,10 +271,14 @@ class _Chip extends StatelessWidget {
                     padding: const EdgeInsets.only(right: Insets.sm),
                     child: ColorDot(dot),
                   ),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: selected ? t.onAccent : t.label,
+                // Flexible: tên môn dài ("Giáo dục quốc phòng và an ninh") phải
+                // xuống dòng trong chip, không được tràn ra ngoài bảng nhập.
+                Flexible(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: selected ? t.onAccent : t.label,
+                    ),
                   ),
                 ),
               ],

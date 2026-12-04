@@ -75,6 +75,16 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                       style: uiText(15, FontWeight.w600, t.secondaryLabel),
                     ),
                   ),
+                  const SizedBox(height: Insets.sm),
+                  // Hai ô Sáng/Tối chỉ là ảnh xem trước, không chọn được. Nói rõ
+                  // để người dùng khỏi tưởng chọn được chế độ tối (B7).
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      l10n.themeFollowsSystem,
+                      style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -124,14 +134,21 @@ class _ThemeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                // Wrap thay cho Row: chữ to (2,0) thì nhãn xuống dòng, không tràn.
+                Wrap(
+                  spacing: Insets.sm,
+                  runSpacing: Insets.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: uiText(19, FontWeight.w800, t.label),
+                    Text(name, style: uiText(19, FontWeight.w800, t.label)),
+                    // Theme mặc định (BR-20.1): người dùng biết đâu là bản gốc
+                    // để quay về.
+                    if (spec.id == ThemeCatalog.defaultId)
+                      TagChip(
+                        l10n.themeDefaultTag,
+                        bg: t.separator,
+                        fg: t.label,
                       ),
-                    ),
                     if (selected)
                       TagChip(l10n.themeInUse, bg: t.accent, fg: t.onAccent),
                   ],

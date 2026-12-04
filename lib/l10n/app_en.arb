@@ -99,7 +99,7 @@
   "subjectsEdit": "Edit subject",
   "subjectsName": "Subject name",
   "subjectsShortName": "Short name",
-  "subjectsShortNameHelp": "Used in narrow timetable cells. Leave empty and the app shortens it for you.",
+  "subjectsShortNameHelp": "Used in narrow timetable cells, for example Phys, Lit, PE. Leave empty to show the full name.",
   "subjectsColor": "Colour",
   "subjectsSuggested": "Common subjects in {level}",
   "subjectsEmpty": "No subjects yet.",
@@ -228,7 +228,7 @@
   "settingsPrivacy": "Privacy",
   "settingsPrivacyBody": "iHuou collects nothing, has no account and sends nothing anywhere. What you type stays on this device.",
   "settingsResetTitle": "Reset settings?",
-  "settingsResetBody": "Only display options, reminders and period times go back to their defaults. Your timetable, homework and exams stay.",
+  "settingsResetBody": "Display options, reminders and period times go back to their defaults. Every schedule you created or edited in \"School bell schedule\" is deleted, including season dates and weekday schedules. Your timetable, homework and exams stay.",
   "settingsReset": "Reset to defaults",
   "themeGroupCalm": "Calm",
   "themeGroupPlayful": "Playful",
@@ -280,14 +280,14 @@
   "remindersPermissionDenied": "Notifications for iHuou are turned off. Open your device settings to turn them back on.",
   "remindersOpenSettings": "Open Settings",
   "shareTitle": "Share your timetable",
-  "shareIntro": "Send your timetable to a classmate or to another device. What you share holds only subjects and times, no name and no school.",
+  "shareIntro": "Send your timetable to a classmate or to another device.",
   "shareByCode": "Text code",
   "shareByFile": "File",
   "shareQrHelp": "The other person opens iHuou, goes to More > Receive a timetable and pastes the share code.",
   "shareCodeHelp": "Copy this and send it in a message. They paste it in More > Receive a timetable.",
   "shareFileHelp": "Send the file by AirDrop, chat, email, whatever suits you.",
   "shareNothingToShare": "Your timetable is still empty, so there's nothing to share.",
-  "sharePrivacyNote": "What you share carries no student name, no school and none of your private notes.",
+  "sharePrivacyNote": "A shared timetable never includes the student's name, school, private notes or profile picture. Teacher names are sent only if you turn on the switch below.",
   "receiveTitle": "Receive a timetable",
   "receiveIntro": "Paste the code or choose the file someone sent you. You'll see what's inside before anything is saved.",
   "receivePasteCode": "Paste the code",
@@ -556,5 +556,436 @@
   "yearTermOutsideYear": "The term must be inside the school year ({start} – {end}).",
   "exceptionsMakeupSlotTaken": "This period already has {subject}. Use Change lesson or pick a free period.",
   "exceptionsLessonOffEmpty": "There is no lesson in this period on the chosen days.",
-  "subjectsDuplicateName": "You already have a subject called {name}. Please use another name."
+  "subjectsDuplicateName": "You already have a subject called {name}. Please use another name.",
+  "avatarTitle": "Profile photo",
+  "avatarChoose": "Choose photo",
+  "avatarChange": "Change photo",
+  "avatarRemove": "Remove photo",
+  "avatarRemoveTitle": "Remove the profile photo?",
+  "avatarRemoveBody": "This profile will go back to the default mascot picture. The photo on this device will be deleted.",
+  "avatarHelp": "The photo stays on this device. iHuou never asks to see your photo library: it only receives the one photo you pick.",
+  "avatarCropTitle": "Crop photo",
+  "avatarCropHint": "Drag to move the photo, pinch to zoom.",
+  "avatarShapeCircle": "Circle",
+  "avatarShapeSquare": "Square",
+  "avatarZoom": "Zoom",
+  "avatarPickFailed": "Couldn't open this photo. Please pick another one.",
+  "avatarSaveFailed": "Couldn't save the profile photo.",
+  "backupIncludeAvatars": "Include profile photos",
+  "backupIncludeAvatarsHelp": "Photos are stored inside the backup file. Don't send this file to other people.",
+  "subjectLocalEdu": "Local education",
+  "subjectFlagCeremony": "Flag ceremony",
+  "subjectHomeroom": "Homeroom",
+  "editionsTitle": "Timetable versions",
+  "editionsIntro": "Schools often change the timetable a few times a year. Each version starts on a date, and earlier weeks keep the old schedule.",
+  "editionFromDate": "Starts {date}",
+  "@editionFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editionFromStart": "From the beginning",
+  "editionLessonCount": "{count, plural, =0{No lessons yet} =1{1 lesson} other{{count} lessons}}",
+  "@editionLessonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editionInUse": "In use",
+  "editionUpcoming": "Upcoming",
+  "editionPast": "Past",
+  "editionAdd": "Add a version",
+  "editionStartDate": "Start date",
+  "editionCopyCurrent": "Copy the timetable in use",
+  "editionStartEmpty": "Start with an empty timetable",
+  "editionChangeDate": "Change start date",
+  "editionDelete": "Delete this version",
+  "editionDeleteTitle": "Delete this timetable version?",
+  "editionDeleteBody": "This version has {count} lessons and will be deleted. Its days will use the version before it.",
+  "@editionDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editionDateTaken": "A version already starts on this date. Please pick another date.",
+  "timetableStartsOn": "Your timetable starts on {date}.",
+  "@timetableStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonTeacherSuggest": "Teachers who usually teach this subject",
+  "lessonTeacherHint": "For example: Ms. Anh",
+  "shareIncludeTeachers": "Include teacher names",
+  "shareIncludeTeachersHelp": "Classmates usually share teachers, so this is handy. Teacher names are other people's details, so it is off by default.",
+  "periodTemplatesTitle": "Break patterns",
+  "periodTemplatesHelp": "Move and resize the breaks in a common style, keeping the start time and number of periods. These are suggestions from a small survey, not a rule. You can still edit each period.",
+  "periodTemplateStandard": "Default: 20 minute break in the morning, 15 in the afternoon, after period 2",
+  "periodTemplate15After2": "15 minute break after period 2",
+  "periodTemplate30After2": "30 minute break after period 2",
+  "periodTemplate15After3": "15 minute break after period 3",
+  "periodTemplateNone": "No long break, only 5 minutes between periods",
+  "periodTemplateConfirmTitle": "Apply this break pattern?",
+  "periodTemplateConfirmBody": "The morning and afternoon period times will be recalculated using \"{name}\". Lessons you already placed are not affected.",
+  "@periodTemplateConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "periodTemplateApplied": "Break pattern applied",
+  "receivePreviewTeachers": "Includes teacher names",
+  "noticeSaveFailed": "Couldn't save your last change. Your device may be out of space. Please try again.",
+  "noticeDataRecovered": "Your saved data couldn't be read, so the app opened empty. The original is still kept on this device. Please don't delete the app before asking for help.",
+  "noticeBellDropped": "A bell schedule was damaged, so it was removed. Please check School bell schedule.",
+  "noticeImportTooBig": "This file is far larger than an iHuou backup or timetable, so it was not read. You may have picked the wrong file.",
+  "notifTitleForProfile": "{name}: {title}",
+  "@notifTitleForProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTestTitle": "iHuou test notification",
+  "notifTestNow": "This one appears right away. If you can see it, the app can send notifications.",
+  "notifTestLater": "A timed notification, sent one minute later. If you can see it, timed reminders work too.",
+  "remindersTestButton": "Send a test notification",
+  "remindersTestHelp": "Sends one notification right away and one a minute later. Go back to the Home Screen to see the second one.",
+  "remindersTestSent": "Sent. The second one arrives in a minute.",
+  "remindersTestDenied": "Notifications are not allowed. Turn them on in Settings and try again.",
+  "remindersTestUnavailable": "This device can't send notifications (for example in a web browser).",
+  "remindersAllProfilesNote": "Reminders go out for all {count} profiles on this device. Each profile uses its own reminder settings, and notifications show the profile name. You are editing the settings of {name}.",
+  "@remindersAllProfilesNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersIssueSome": "The last reminder setup failed: {failed} of {total} reminders could not be set. Error: {message}",
+  "@remindersIssueSome": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersIssueSetup": "Reminders could not be set. Error: {message}",
+  "@remindersIssueSetup": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNowUntil": "Now: {subject}, until {time}",
+  "@homeNowUntil": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableWeekScrollHint": "Swipe sideways to see the other days",
+  "timetableCopyDayShort": "Copy day",
+  "examsAddShort": "Add exam",
+  "shareCopyCode": "Copy code",
+  "shareShowFullCode": "Show the whole code",
+  "shareHideFullCode": "Show less",
+  "themeFollowsSystem": "The Light and Dark boxes are previews only. The app switches between light and dark with your iPhone settings.",
+  "themeDefaultTag": "Default",
+  "a11yItemState": "{name}, {state}",
+  "@a11yItemState": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "bellTitle": "School bell schedule",
+  "bellMenuHelp": "Templates by level, region and season, switching by date",
+  "bellIntro": "Pick a schedule close to your school, then adjust it. The times in the templates are only a reference, not a rule.",
+  "bellNone": "No school schedule yet. The app is using the times from Period times.",
+  "bellPickTemplate": "Pick by level, region, season",
+  "bellTemplateNote": "The times are a reference only. You can change everything.",
+  "bellLevel": "Level",
+  "bellRegion": "Region",
+  "bellSeason": "Season",
+  "bellAny": "Any",
+  "bellRegionNorth": "North",
+  "bellRegionCentral": "Central",
+  "bellRegionSouth": "South",
+  "bellSeasonSummer": "Summer",
+  "bellSeasonWinter": "Winter",
+  "bellSeasonNone": "No seasons",
+  "bellNoTemplate": "No template matches. Try removing a filter.",
+  "bellUseTemplate": "Use this template",
+  "bellCustomize": "Customize",
+  "bellPreview": "Preview",
+  "bellApplied": "Schedule applied.",
+  "bellLessonsLoseTime": "This schedule has no time for {count} lessons already in your timetable. They are kept, but have no time until you add periods.",
+  "@bellLessonsLoseTime": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bellYourSchedules": "Your schedules",
+  "bellActive": "In use",
+  "bellSetActive": "Use this schedule",
+  "bellEdit": "Edit",
+  "bellDuplicate": "Duplicate",
+  "bellCopyName": "{name} (copy)",
+  "@bellCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDelete": "Delete",
+  "bellDeleteTitle": "Delete \"{name}\"?",
+  "@bellDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDeleteBody": "This schedule is used in {count} places (season dates or weekdays). They will be removed. Your lessons are not affected.",
+  "@bellDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bellDeleteSimple": "Your lessons are not affected.",
+  "bellMinutes": "{n} min",
+  "@bellMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellTransition": "Change {n} min",
+  "@bellTransition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellRecessMinutes": "Break {n} min",
+  "@bellRecessMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellLunch": "Lunch {start} to {end}",
+  "@bellLunch": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDayEnd": "School ends at {time}",
+  "@bellDayEnd": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bellName": "Schedule name",
+  "bellStart": "Start time",
+  "bellPeriodLength": "Period length",
+  "bellGapAfter": "Gap after",
+  "bellGapKindRecess": "Break",
+  "bellGapKindTransition": "Change",
+  "bellAddPeriod": "Add period",
+  "bellMaxPeriods": "Each part of the day can have at most {max} periods.",
+  "@bellMaxPeriods": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bellRemovePeriod": "Remove period",
+  "bellAddSession": "Add {part}",
+  "@bellAddSession": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "bellRemoveSession": "Remove this part",
+  "bellSetFirstStart": "Choose the start time",
+  "bellIssuesTitle": "Fix before saving",
+  "bellIssueOverlap": "{part}, period {n} overlaps the one before.",
+  "@bellIssueOverlap": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellIssueOutOfDay": "{part}, period {n} falls outside the day (00:00 to 23:59).",
+  "@bellIssueOutOfDay": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellIssueInvalidLength": "{part}, period {n} has an invalid length.",
+  "@bellIssueInvalidLength": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellIssueSessionOverlap": "{part} starts before the previous part ends.",
+  "@bellIssueSessionOverlap": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "bellIssueEmpty": "At least one part with periods is needed.",
+  "bellIssuePrepOutOfDay": "{part}: pre-class review starts before 00:00.",
+  "@bellIssuePrepOutOfDay": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "bellPrepTitle": "Pre-class review",
+  "bellPrepNone": "No pre-class review",
+  "bellPrepField": "Pre-class review minutes (0 for none)",
+  "bellPrepRange": "Pre-class review {start} to {end}",
+  "@bellPrepRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDefaultName": "Default schedule",
+  "bellPeriodStart": "Start time",
+  "bellPeriodStartAuto": "Follows the previous period: {time}",
+  "@bellPeriodStartAuto": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bellPeriodStartManual": "Set by hand: {time}",
+  "@bellPeriodStartManual": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bellPeriodStartReset": "Calculate automatically",
+  "bellNumberRange": "Enter a whole number from {min} to {max}.",
+  "@bellNumberRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bellChangeLoseTime": "After this change, {count} lessons in the next 7 days will have no time: they won't show on Home and won't get reminders. The lessons are not deleted; add the period back and their times return.",
+  "@bellChangeLoseTime": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bellChangeTitle": "Some lessons will lose their time",
+  "bellSeasonSection": "Seasons",
+  "bellSeasonAuto": "Switch by date",
+  "bellSeasonAutoHelp": "When on, the app uses the schedule of the latest date that has passed. The app never uses your location.",
+  "bellRuleAdd": "Add a switch date",
+  "bellRuleLine": "From {day}/{month}: {name}",
+  "@bellRuleLine": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bellRuleDelete": "Remove date",
+  "bellRuleNeedSchedule": "You need at least one schedule to set a date.",
+  "bellWeekdaySection": "By weekday",
+  "bellWeekdayHelp": "Pick a separate schedule for a weekday that has different times.",
+  "bellWeekdayFollow": "Follow the general setting",
+  "bellOpenFromPeriods": "School bell schedule: templates by region and season",
+  "bellOldPeriodsNote": "This profile uses School bell schedule, so Break patterns is hidden. The times below are view only. Edit times and breaks in the schedule editor."
 }

@@ -6,12 +6,13 @@ import '../l10n/labels.dart';
 import '../models/date_key.dart';
 import '../models/enums.dart';
 import '../style/glass.dart';
-import '../style/mascot.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/ui_kit.dart';
 import 'backup_screen.dart';
+import 'editions_screen.dart';
 import 'events_screen.dart';
 import 'exceptions_screen.dart';
 import 'export_screen.dart';
@@ -82,6 +83,8 @@ class MoreScreen extends StatelessWidget {
           _row(context, Icons.school_outlined, l10n.settingsSchoolYear,
               value: profile.activeYear?.name,
               onTap: () => go(SchoolYearScreen(controller: c))),
+          _row(context, Icons.event_note_outlined, l10n.editionsTitle,
+              onTap: () => go(EditionsScreen(controller: c))),
           _row(context, Icons.schedule_outlined, l10n.settingsPeriods,
               onTap: () => go(PeriodsScreen(controller: c))),
           _row(context, Icons.view_week_outlined, l10n.settingsWeekCycle,
@@ -190,7 +193,7 @@ class MoreScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const MascotAvatar(size: 60),
+          ProfileAvatar(controller: controller, profileId: p.id, size: 60),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

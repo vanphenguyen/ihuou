@@ -42,6 +42,42 @@ void main() {
       expect(const DateKey(2027, 1, 1).addDays(-1), const DateKey(2026, 12, 31));
     });
 
+    test('addDays đúng với mọi ngày từ 2026-01-01 tới 2027-12-31', () {
+      // Cộng Duration vào giờ máy sẽ sai ở múi giờ có giờ mùa hè (ngày dài 23
+      // hoặc 25 giờ). addDays tính trên lịch UTC nên phải đúng ở mọi múi giờ.
+      var d = const DateKey(2026, 1, 1);
+      const last = DateKey(2027, 12, 31);
+      var count = 0;
+      while (d != last) {
+        final next = d.addDays(1);
+        expect(next.daysSince(d), 1, reason: '$d + 1 ngày');
+        expect(next.addDays(-1), d, reason: '$next - 1 ngày');
+        expect(d.addDays(-1).addDays(1), d, reason: '$d trừ rồi cộng 1 ngày');
+        // Cộng 7 ngày giữ nguyên thứ trong tuần.
+        expect(d.addDays(7).weekday, d.weekday, reason: '$d + 7 ngày');
+        expect(d.addDays(7).daysSince(d), 7, reason: '$d + 7 ngày');
+        d = next;
+        count++;
+      }
+      // 365 ngày của 2026 + 365 ngày của 2027 - 1.
+      expect(count, 729);
+    });
+
+    test('addDays qua ngày chuyển giờ mùa hè của Mỹ và châu Âu', () {
+      // Các ngày chuyển giờ năm 2026: Mỹ 8/3 và 1/11, châu Âu 29/3 và 25/10.
+      for (final day in const [
+        DateKey(2026, 3, 8),
+        DateKey(2026, 3, 29),
+        DateKey(2026, 10, 25),
+        DateKey(2026, 11, 1),
+      ]) {
+        expect(day.addDays(1).daysSince(day), 1, reason: '$day + 1');
+        expect(day.addDays(-1).addDays(1), day, reason: '$day - 1 + 1');
+      }
+      expect(const DateKey(2026, 3, 8).addDays(1), const DateKey(2026, 3, 9));
+      expect(const DateKey(2026, 10, 25).addDays(1), const DateKey(2026, 10, 26));
+    });
+
     test('đếm số ngày không bị lệch vì giờ mùa hè', () {
       // Tính trên UTC nên khoảng cách luôn đúng.
       expect(

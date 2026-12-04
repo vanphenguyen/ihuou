@@ -7,12 +7,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/harness.dart';
 
+/// Hồ sơ mẫu dùng khung giờ theo trường (BR-25), nên màn "Khung giờ các tiết"
+/// chỉ để xem. Các test dưới đây kiểm đường SỬA TỪNG TIẾT của hồ sơ chưa dùng
+/// khung giờ theo trường (BR-13), nên đưa hồ sơ về khung giờ mặc định trước.
+Future<void> _toLegacyPeriods(WidgetTester tester, dynamic c) =>
+    useLegacyPeriodsIn(tester, c);
+
 void main() {
   testWidgets('A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng', (
     tester,
   ) async {
     final c = await pumpScreen(tester, (c) => PeriodsScreen(controller: c),
         size: const Size(375, 2400));
+    await _toLegacyPeriods(tester, c);
     final l = l10nOf(tester);
     final p = c.activeProfile!;
     final slot = p.periodsOf(DayPart.morning)[1];
@@ -27,6 +34,7 @@ void main() {
   testWidgets('A-15: xóa Tiết 2 rồi thêm thì được lại Tiết 2', (tester) async {
     final c = await pumpScreen(tester, (c) => PeriodsScreen(controller: c),
         size: const Size(375, 2400));
+    await _toLegacyPeriods(tester, c);
     final l = l10nOf(tester);
     final p = c.activeProfile!;
     final slot = p.periodsOf(DayPart.morning)[1];
@@ -52,6 +60,7 @@ void main() {
       (tester) async {
     final c = await pumpScreen(tester, (c) => PeriodsScreen(controller: c),
         size: const Size(375, 2400));
+    await _toLegacyPeriods(tester, c);
     final l = l10nOf(tester);
     final first = c.activeProfile!.periodsOf(DayPart.morning).first;
     await tester.tap(find.text(l.periodLabel(first.index)).first);

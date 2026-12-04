@@ -1,6 +1,6 @@
 # iHuou: việc đã làm và việc còn dở
 
-Cập nhật: 30/11/2026, 23:10. Đọc file này đầu tiên khi mở workspace `D:\WORK\AI\PROJECT\appstore\ihuou`.
+Cập nhật: 01/12/2026 (bảng kiểm ở mục 2 là của 30/11, 23:08; đợt 01/12 xem mục 9). Đọc file này đầu tiên khi mở workspace `D:\WORK\AI\PROJECT\appstore\ihuou`.
 Quy tắc làm việc của dự án nằm trong `CLAUDE.md` (cùng thư mục).
 
 ## 1. Thư mục này là gì
@@ -9,8 +9,10 @@ Quy tắc làm việc của dự án nằm trong `CLAUDE.md` (cùng thư mục).
 - Được chép từ bản làm việc cũ `D:\WORK\AI\rot-day\ihuou-repo-fix` (bản cũ vẫn còn, không xóa).
 - Không chép: `build/`, `.dart_tool/`, ảnh duyệt tạm (`tool/redesign_out/`, `tool/mockup/out/`,
   `tool/screenshots/raw/`). Các thư mục này tự sinh lại khi chạy lệnh.
-- Thư mục này **chưa phải kho git**. Repo GitHub hiện vẫn là bản cũ (commit `0754eb1`).
-  Muốn GitHub có bản mới thì phải đẩy lên (mục 4).
+- Thư mục này **chưa phải kho git**. Theo đối chiếu ngày 01/12, repo GitHub hiện ở commit `b0b85fe`
+  (không còn `0754eb1`), vẫn khác bản local: **25 file khác nhau** và **thiếu 36 ảnh store**.
+  Muốn GitHub có bản mới thì phải đẩy lên (mục 4). Sau đợt 01/12 số file khác còn nhiều hơn (thêm
+  ảnh đại diện, sửa lỗi, tài liệu), nên khi đẩy hãy đẩy cả thư mục, đừng chọn từng file.
 
 ## 2. Trạng thái lúc bàn giao
 
@@ -19,9 +21,9 @@ Kiểm tra trên chính thư mục này, lúc 30/11, 23:08 (chạy hết khoản
 | Kiểm tra | Kết quả |
 |---|---|
 | `flutter analyze` (toàn repo) | Sạch, không lỗi |
-| `flutter test` | 231/231 qua |
+| `flutter test` | 364/364 qua (01/12; trước đợt này là 231) |
 | `flutter build web --release --no-web-resources-cdn` | Build được |
-| Ảnh App Store | 36 ảnh mới (3 cỡ × vi/en × 6), `check_shots.py` 0 lỗi |
+| Ảnh App Store | 36 ảnh mới (3 cỡ × vi/en × 6). `check_shots.py` kiểm **24 ảnh thô** (`tool/screenshots/raw`) trước khi ghép khung, 0 lỗi. 36 ảnh thành phẩm do `make_store_shots.py` ghép ra, script đó không kiểm lại |
 | iPhone thật, Xcode, IPA | **Chưa thử** (máy Windows, không có Xcode) |
 
 Lệnh Flutter trên máy này luôn phải đặt biến môi trường trước (xem `CLAUDE.md`):
@@ -82,15 +84,17 @@ flutter test
    (cần token GitHub của bạn).
 2. **Codemagic** chạy workflow `ios-release` → bản build lên TestFlight.
 3. **Thử trên iPhone thật bằng TestFlight**, làm đủ các bước trong `docs/APP_STORE.md` mục 8.
-   Đặc biệt thử: bật nhắc nhở (iPhone phải hỏi quyền), Xuất ảnh → "Lưu hình ảnh",
-   chia sẻ chuỗi mã sang máy khác rồi Nhận, đổi 3 theme sáng/tối, iPad xoay ngang.
+   Đặc biệt thử: tạo hồ sơ đầu tiên (iPhone phải hiện hộp xin quyền thông báo ngay sau đó),
+   đặt ảnh đại diện (bộ chọn ảnh của hệ thống, app không hỏi quyền Thư viện ảnh),
+   Xuất ảnh → "Lưu hình ảnh", chia sẻ chuỗi mã sang máy khác rồi Nhận,
+   đổi 3 theme sáng/tối, iPad xoay ngang.
 4. **App Store Connect**: tải 36 ảnh trong `docs/app-store/screenshots/<cỡ>/<vi|en>/1..6.png`,
    dán chữ trong `docs/app-store/listing.md`, App Privacy chọn "Data Not Collected", gửi duyệt.
 5. **Bộ linh vật thứ 3 cho Khu rừng nhỏ** (hiện đang mượn bộ Nhà thám hiểm). Yêu cầu gửi AI vẽ:
    cùng chú hươu, quàng khăn xanh lá nhạt, lá non trên gạc, ba lô kem; 7 tư thế
    (1 cầm sách, 2 vẫy tay, 3 nhảy vui, 4 ngồi đọc, 5 chỉ mặt, 6 nháy mắt, 7 đeo ba lô đi),
    mỗi ảnh PNG nền trong suốt 1024×1024, không chữ.
-6. **Vẽ lại 2 bộ hiện có ở 1024×1024** (ảnh hiện chỉ ~350 điểm ảnh, ảnh to sẽ hơi mờ),
+6. **Vẽ lại 2 bộ hiện có ở 1024×1024** (đo ngày 01/12: 14 ảnh, rộng 302-424 và cao 388-624 điểm ảnh, không ảnh nào đạt 1024; ảnh to sẽ hơi mờ),
    và đổi đồng phục thủy thủ của bộ Sweet Bloom thành áo sơ mi trắng, váy xanh than.
 7. ~~App icon~~ **Xong 30/11.** Làm từ khuôn mặt hươu (tư thế 5, bộ Nhà thám hiểm), nền xanh lá
    Little Forest. Xem `assets/icon/icon.png`. Icon cũ sao lưu ở `D:\WORK\AI\tools\tmp\icon-backup\`.
@@ -140,8 +144,97 @@ Ngày giờ trong ảnh cố định (thứ Hai 23/11/2026, 9:50) nhờ gói `cl
 - Gói mới thêm đợt này: `file_selector`, `url_launcher`, `clock`. Gói đã gỡ: `file_picker`, `home_widget`.
 - File ZIP để upload GitHub: `D:\WORK\AI\PROJECT\appstore\ihuou-github-upload.zip` (đóng lại lúc 23:10,
   có đủ thay đổi tới thời điểm này). Sửa thêm gì thì phải đóng ZIP lại.
-- Test hồi quy cho mọi lỗi đã sửa: `test/forms_regression*_test.dart`, `test/layout_regression_test.dart`,
-  `test/redesign_layout_test.dart`, `test/reminders_permission_test.dart` và các file khác trong `test/`.
+- Test hồi quy: **không phải mọi lỗi đã sửa đều có test riêng.** Các lỗi có test (đọc tên test trong file):
+  - Biểu mẫu: `test/forms_regression_test.dart` (F-03, F-04, F-05, F-09, F-10, F-11: ngày giao sau hạn nộp,
+    tiết đè giờ, tắt chu kỳ tuần, chép từ ngày trống, tên môn trùng) và
+    `test/forms_regression_settings_test.dart` (môn học, thay đổi lịch, năm học, hồ sơ).
+  - Nút và chỗ báo lỗi: `test/form_ux_test.dart`, `test/periods_screen_test.dart`,
+    `test/week_cycle_screen_test.dart`, `test/exceptions_profiles_test.dart`.
+  - Bố cục: `test/layout_regression_test.dart`, `test/redesign_layout_test.dart`.
+  - Quyền thông báo: `test/reminders_permission_test.dart` (3 test: không hỏi khi mở màn hình, từ chối thì
+    hiện cảnh báo, máy không hỏi được thì không báo đã tắt). Chữ và lập lịch thông báo:
+    `test/notifications_test.dart`, `test/reminder_plan_test.dart`.
+  - **Chưa thấy test** cho việc hỏi quyền ngay sau khi tạo hồ sơ đầu tiên. Đã có test từ 01/12: `test/first_profile_permission_test.dart` (8 test: mở app không hỏi, tạo hồ sơ đầu hỏi một lần, hồ sơ sau không hỏi lại, tắt hết nhắc thì không hỏi, bị từ chối, máy không hỏi được, xem thử bằng dữ liệu mẫu).
+  - Kết quả chia sẻ/sao lưu: `test/backup_share_result_test.dart`.
+  - Lõi dữ liệu: `test/day_schedule_test.dart`, `test/share_codec_test.dart`, `test/store_test.dart`,
+    `test/enum_names_test.dart`, `test/l10n_test.dart`.
+  - **Chưa có test:** các lỗi phải thử bằng mắt trên máy thật (ví dụ nút "Lưu hình ảnh", hộp xin quyền
+    của iOS) và các lỗi chữ/giao diện không có kiểm tự động. Chi tiết từng lỗi: báo cáo ở dưới.
 - Báo cáo kiểm tra (để tham khảo, nằm ngoài workspace):
   `D:\WORK\AI\tools\tmp\audit\report-1.md`, `audit2\report-2.md`, `qa-forms\report.md`,
   `qa-layout\report.md`, `qa-copy\report.md`.
+
+## 9. Đợt 01/12
+
+Cột "Trạng thái": **Xong (tài liệu)** là phần tài liệu, cấu hình và web đã sửa xong trong đợt này.
+Phần code (thư mục `lib/`, `test/`, `tool/`, file Swift) đã làm xong ngày 01/12, kiểm bằng `flutter analyze`
+(sạch), `flutter test` (364 test qua) và `flutter build web` (chạy được). Mã Swift chưa được biên dịch.
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| Tính năng **Ảnh đại diện hồ sơ (BR-21)**: chọn ảnh bằng bộ chọn ảnh iOS, cắt vuông/tròn, lưu 384×384 PNG, thay/xóa/khôi phục mặc định, sao lưu kèm ảnh, loại khỏi chia sẻ và xuất | Code: **xong** (Dart có test; Swift `PhotoPickerChannel` chưa biên dịch, chưa thử trên máy thật). Tài liệu: **xong** | Đặc tả ở `docs/BRD.md` mục BR-21 (BRD bản 1.2). Luật cho người làm code: `CLAUDE.md`, mục "Ảnh đại diện" |
+| App xin quyền thông báo ngay sau khi tạo hồ sơ đầu tiên (báo cáo B-01) | **Xong**: `addProfile` và `loadSample` gọi `requestNotificationPermission` ở hồ sơ đầu tiên, có 8 test (`test/first_profile_permission_test.dart`). Chưa thử trên máy thật | Ghi chú người duyệt và `docs/APP_STORE.md` đã sửa theo cách này |
+| `Info.plist`: thêm `ITSAppUsesNonExemptEncryption` = false, `CFBundleLocalizations` (en, vi) | **Xong (tài liệu/cấu hình)** | Không thêm khóa quyền nào. Chưa build thử trên Xcode (máy Windows) |
+| Bỏ khai báo `assets/subjects/` khỏi `pubspec.yaml`, xóa file rỗng trong thư mục đó | **Xong** | `flutter build web --release` chạy được sau thay đổi này (01/12) |
+| `.gitignore`: bỏ qua file Flutter tự sinh (`ios/Flutter/Generated.xcconfig`, `flutter_export_environment.sh`, `ephemeral/`, `Flutter.podspec`, `android/local.properties`) và ảnh duyệt tạm `tool/mockup/out/`, `tool/mascot/out/` | **Xong** | Codemagic chạy `flutter pub get` trước mọi lệnh build nên tự sinh lại các file đó |
+| Workflow đăng trang chính sách lên GitHub Pages: `.github/workflows/pages.yml` | **Xong (chưa chạy thử)** | Chủ dự án phải bật Pages một lần: `docs/APP_STORE.md`, mục "Đăng trang chính sách lên GitHub Pages". Workflow chỉ chạy được sau khi repo GitHub có file này trên nhánh `main` |
+| `web/privacy.html` viết lại đúng bản 1 (bỏ widget và QR, thêm ảnh đại diện, quyền truy cập, cách xóa dữ liệu) | **Xong** | Vẫn cần mở thử bằng trình duyệt sau khi Pages chạy |
+| Sửa tài liệu lỗi thời: `CHANGELOG.md`, `README.md`, `CLAUDE.md`, `docs/dev/API.md`, `docs/IOS_WIDGET.md`, banner lưu trữ cho `docs/design/ios-liquid-glass.md` và `docs/dev/needed-strings-*.md` | **Xong** | Đã điền hết các chỗ chờ (API avatar, số test, chi tiết sửa lỗi) |
+| Điền các chỗ `<điền ...>` (Copyright, họ tên, số điện thoại, email) trong `docs/app-store/listing.md` và `review-fields.md` | **Chưa**, chỉ chủ dự án biết | Không tự điền. Xem mục "Những chỗ bạn phải tự điền" trong `docs/APP_STORE.md` |
+| Đẩy bản mới lên GitHub (repo ở `b0b85fe`) | Chưa | Mục 4.1 |
+| Test cho các lỗi sửa đợt 01/12 | **Xong**, mỗi lỗi có test | `date_key_test` (cộng ngày), `store_test` (dữ liệu sai bị bỏ, khóa dự phòng khi dữ liệu hỏng), `share_codec_test` (giải mã chặt, không có dữ liệu cá nhân), `day_schedule_test` (tuần chẵn/lẻ, thứ tự ưu tiên ngoại lệ), `enum_names_test` (khóa tên enum), `notifications_test`, `reminder_plan_test` (tối đa 60 theo mặc định), `first_profile_permission_test`, `harness_clock_test`, và bốn file avatar (`avatar_test`, `avatar_controller_test`, `avatar_editor_test`, `avatar_crop_test`) |
+| Số test cuối cùng | **364** (01/12) | Trước đợt này là 231. Đã ghi ở `README.md` và `CHANGELOG.md` |
+| Ảnh App Store chụp lại | **Xong**, ảnh không đổi | 36 ảnh giống hệt bản cũ (so SHA256), vì dữ liệu mẫu không có ảnh đại diện. **Cập nhật 03/12:** chủ dự án quyết định dùng ảnh khuôn mặt của mình làm avatar trong ảnh store. 6 ảnh số 1 (3 cỡ máy × 2 ngôn ngữ) đã thay, 30 ảnh còn lại giữ nguyên. Ảnh gốc khuôn mặt vẫn nằm ngoài repo. Còn **chưa đẩy lên GitHub**, nên vẫn đổi ý được; đã đẩy rồi thì lịch sử git giữ mặt bạn vĩnh viễn |
+
+## 10. Đợt 02/12: thời khóa biểu thật, đợt thời khóa biểu, giáo viên, mẫu giờ học
+
+Làm theo ảnh thời khóa biểu thật của lớp 10I ("Áp dụng từ ngày 09/11/2026") và khảo sát nhỏ về giờ
+học. Đặc tả: `docs/BRD.md` bản 1.3 (BR-22, BR-23, BR-24, Phụ lục A). Đối chiếu app với thực tế và các
+điều chưa kiểm chứng: `docs/TKB_THUC_TE_DANH_GIA.md`. Code đã làm xong, `flutter analyze` sạch, 601 test qua. Giao diện chưa chạy trên iPhone hay iPad thật.
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| BRD 1.3: thêm BR-22, BR-23, BR-24 và Phụ lục A (hai file BRD khớp nhau, bản chuẩn là `docs/BRD.md`) | **Xong (tài liệu)** | Bản cũ của file BRD ở thư mục gốc sao lưu tại `D:\WORK\AI\tools\tmp\brd-backup\` |
+| `docs/TKB_THUC_TE_DANH_GIA.md` (thời khóa biểu thật, đối chiếu, trả lời "ra chơi 20 phút") | **Xong (tài liệu)** | Đã ghi các URL nguồn chính (luật, công văn, báo). URL của từng trường nằm trong báo cáo khảo sát gốc, chưa kiểm lại từng link |
+| Dữ liệu mẫu theo thời khóa biểu thật (28 tiết, 15 môn, giáo viên viết tắt) | **Xong** (`lib/data/sample_data.dart`, đã chụp lại 36 ảnh store) | Chủ dự án đã đồng ý giữ đúng tên giáo viên như ảnh. Ô thứ Tư tiết 3 đọc là "GDĐP", cần bạn nhìn lại ảnh gốc |
+| Đợt thời khóa biểu (BR-22) | **Xong** (`test/editions_logic_test.dart`, `test/editions_controller_test.dart`) | Đợt đầu không xóa, không đổi ngày được. Lối vào: Khác > Học tập > "Đợt thời khóa biểu". Chưa gắn đợt với học kỳ, chưa đánh số bản |
+| Giáo viên theo tiết, gợi ý, dòng giáo viên ở lưới tuần, công tắc "Kèm tên giáo viên" (BR-23) | **Xong** (`test/share_teachers_test.dart`) | Công tắc mặc định tắt. `CLAUDE.md`, `web/privacy.html`, `docs/app-store/listing.md` đã sửa cho khớp |
+| Mẫu giờ học, năm mẫu (BR-24), mặc định tiểu học tiết 35 phút | **Xong** (`test/period_templates_test.dart`) | Số mẫu lấy từ khảo sát nhỏ, không phải quy định. Màn "Khung giờ các tiết" có ghi chú nói rõ điều này |
+| Ảnh App Store chụp lại sau khi dữ liệu mẫu đổi | **Chưa** | Dữ liệu mẫu đổi thì ảnh store phải chụp lại (mục 6). Sau đó kiểm `check_shots.py` |
+
+### Nhắc thông báo (02/12, sau bản đánh giá độc lập)
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| Nhắc cho mọi hồ sơ (BR-07) | **Xong** (`test/multi_profile_reminders_test.dart`) | Chủ dự án quyết định. 60 chỗ dùng chung cả máy. Từ hai hồ sơ, tiêu đề thông báo có tên hồ sơ |
+| Thêm `UNUserNotificationCenter.delegate` vào `AppDelegate.swift` | **Xong, chưa biên dịch** | Đối chiếu với MemoMate. Thiếu dòng này thì iPhone không hiện thông báo khi app đang mở |
+| Nút "Gửi thông báo thử" ở màn Nhắc nhở | **Xong** (test có dịch vụ giả) | Cách duy nhất kiểm nhắc có chạy hay không: bấm trên iPhone thật |
+| Đổi ngôn ngữ máy thì xếp lại lời nhắc | **Xong** (`test/clock_watcher_test.dart`) | |
+| Dữ liệu mẫu tiếng Việt ở bản tiếng Anh | **Giữ nguyên** | Chủ dự án quyết định |
+| Nâng `flutter_local_notifications` 18 lên 23 như MemoMate | **Xong** (bản 23.0.4, `timezone` 0.11.2) | Chủ dự án tải giúp gói phụ `flutter_local_notifications_windows` 4.0.1 (máy này không tải được từ pub.dev). Đã đối chiếu mã SHA-256 với pub.dev. analyze sạch, 448 test qua, build web chạy được. **Chưa biên dịch iOS**: Codemagic là lần đầu |
+| Thêm `flutter_timezone` như MemoMate | **Không làm** | iHuou đặt giờ theo mốc UTC. Mốc nổ thông báo giống nhau dù tính theo múi giờ nào, nên không cần thêm một gói chỉ để đọc tên múi giờ |
+| Kiểm nhắc trên iPhone thật | **Chưa** | Cần Codemagic build, cài qua TestFlight, bấm "Gửi thông báo thử" |
+
+### Icon (02/12)
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| Icon ngoài màn hình chính (iOS, web) | **Đã là icon mới** từ 30/11 | `assets/icon/icon.png`, sinh bằng `tool/make_app_icon.py`. Ảnh nguồn nhỏ (~420px) nên hơi mềm, nên làm lại khi có ảnh hươu 1024 |
+| Màn hình chờ lúc mở app (launch screen) | **Đã đổi sang icon mới**, chưa xem trên iPhone thật | Trước đó còn hươu trắng bản cũ. Làm lại bằng `tool/make_launch_image.py`. Nền giữ xanh lá đậm. iPhone có thể giữ màn cũ trong bộ nhớ đệm |
+| Màn hình chờ Android | **Chưa làm** | Nền trắng mặc định. Android ngoài phạm vi phát hành |
+
+### Việc AI còn phải làm (bản sau, hoặc cần quyết định)
+
+- **Tài liệu khác còn nói "chia sẻ không mang giáo viên"**, cần sửa cho khớp công tắc "Kèm tên giáo viên"
+  (mặc định tắt): `CLAUDE.md` (mục "Chia sẻ không mang dữ liệu cá nhân", dòng 74), `web/privacy.html`
+  (dòng 63 bản tiếng Việt, dòng 136 bản tiếng Anh), và kiểm lại `docs/app-store/listing.md`,
+  `docs/app-store/review-fields.md`. Đợt này chỉ được sửa BRD, README, CHANGELOG, VIEC_CON_DO và file
+  đánh giá, nên các file trên **chưa sửa**. Chính sách riêng tư phải nói rõ tên giáo viên chỉ đi theo mã
+  khi người gửi bật.
+- **Tan học sớm:** tiết 5 của thứ Ba, Tư, Năm vẫn hiện "Tiết trống". Cần chốt cách hiển thị.
+- **Tên viết tắt môn:** chữ trợ giúp ô này ghi "Để trống thì app tự rút gọn", nhưng code trả về tên
+  đầy đủ. Cần xác nhận rồi sửa chữ hoặc sửa code.
+- **Nhập thời khóa biểu từ ảnh (OCR, BR-09):** vẫn để bản sau. Không nói đã làm.
+- **Chưa thử trên iPhone thật** (máy Windows, không có Xcode).
+- **Hỏi chủ dự án** giờ vào học và giờ ra chơi thật của trường lớp 10I (bảng không in giờ).
+- **Nhờ chủ dự án nhìn lại ảnh gốc** ô thứ Tư, tiết 3 buổi sáng (chữ "GDDP" trong ảnh chụp, đã chép là GDĐP).

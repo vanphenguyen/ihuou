@@ -10,6 +10,7 @@ import '../models/period_slot.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
+import 'bell_screen.dart';
 
 /// Khung giờ các tiết của trường (BR-13).
 ///
@@ -112,6 +113,32 @@ class _PeriodsScreenState extends State<PeriodsScreen> {
     );
   }
 
+  /// Áp một mẫu giờ học (BR-24). Hỏi xác nhận vì giờ hiện tại sẽ bị thay.
+  /// Tiết học đã xếp không bị ảnh hưởng: tiết gắn với buổi và số tiết, không
+  /// gắn với giờ.
+  Future<void> _applyTemplate(PeriodTemplate template) async {
+    final l10n = AppLocalizations.of(context);
+    final profile = _c.activeProfile;
+    if (profile == null) return;
+    final name = l10n.periodTemplate(template);
+    final ok = await confirmAction(
+      context,
+      title: l10n.periodTemplateConfirmTitle,
+      message: l10n.periodTemplateConfirmBody(name),
+      confirmLabel: l10n.actionConfirm,
+      cancelLabel: l10n.actionCancel,
+      destructive: false,
+    );
+    if (!ok || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    await _c.setPeriods(
+      _sorted(
+        PeriodSlot.applyTemplate(profile.periods, profile.level, template),
+      ),
+    );
+    messenger.showSnackBar(SnackBar(content: Text(l10n.periodTemplateApplied)));
+  }
+
   Future<void> _deleteSlot(List<PeriodSlot> all, PeriodSlot slot) async {
     final l10n = AppLocalizations.of(context);
     // Nói rõ bao nhiêu tiết học sẽ mất giờ (A-15).
@@ -177,6 +204,80 @@ class _PeriodsScreenState extends State<PeriodsScreen> {
                   ).textTheme.bodyMedium?.copyWith(color: t.secondaryLabel),
                 ),
               ),
+              // Khung giờ theo trường (BR-25): mẫu theo cấp, miền, mùa; đổi mùa;
+              // gán theo thứ. Là lối vào của tính năng mới.
+              RowGroup(
+                children: [
+                  AppRow(
+                    title: l10n.bellTitle,
+                    subtitle: l10n.bellMenuHelp,
+                    leading: Icon(Icons.access_time_outlined, color: t.accent),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => BellScreen(controller: _c),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Insets.lg),
+              // Hồ sơ đã dùng khung giờ theo trường: giờ thật do khung giờ đó
+              // quyết định (theo mùa, theo thứ). Màn này chỉ để xem, vì sửa ở đây
+              // không có tác dụng và sẽ làm người dùng tưởng giờ đã đổi.
+              if (!profile.bell.isEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.all(Insets.xs),
+                  child: Text(
+                    l10n.bellOldPeriodsNote,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: t.secondaryLabel),
+                  ),
+                ),
+                const SizedBox(height: Insets.lg),
+                for (final part in parts)
+                  if (all.any((p) => p.dayPart == part)) ...[
+                    SectionHeader(l10n.dayPart(part)),
+                    RowGroup(
+                      children: [
+                        for (final slot in all.where((p) => p.dayPart == part))
+                          AppRow(
+                            title: l10n.periodLabel(slot.index),
+                            subtitle: fmt.timeRange(slot.start, slot.end),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: Insets.lg),
+                  ],
+              ] else ...[
+              // Mẫu giờ học: điền sẵn giờ theo kiểu hay gặp (BR-24). Chỉ là
+              // gợi ý từ một khảo sát nhỏ, nên nói rõ trong chữ hướng dẫn.
+              SectionHeader(l10n.periodTemplatesTitle),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: Insets.xs,
+                  right: Insets.xs,
+                  bottom: Insets.sm,
+                ),
+                child: Text(
+                  l10n.periodTemplatesHelp,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+                ),
+              ),
+              RowGroup(
+                children: [
+                  for (final template in PeriodTemplate.values)
+                    AppRow(
+                      title: l10n.periodTemplate(template),
+                      leading: Icon(Icons.schedule_outlined, color: t.accent),
+                      onTap: () => _applyTemplate(template),
+                    ),
+                ],
+              ),
+              const SizedBox(height: Insets.lg),
               for (final part in parts) ...[
                 SectionHeader(l10n.dayPart(part)),
                 RowGroup(
@@ -202,6 +303,7 @@ class _PeriodsScreenState extends State<PeriodsScreen> {
                 ),
                 const SizedBox(height: Insets.lg),
               ],
+              ], // hết nhánh hồ sơ chưa dùng khung giờ theo trường
               const SizedBox(height: Insets.lg),
             ],
           );

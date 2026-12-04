@@ -1,0 +1,82 @@
+# Đăng trang chính sách quyền riêng tư (và bản web của app) lên GitHub Pages.
+#
+# Kết quả cần mở được sau khi chạy xong:
+#   https://vanphenguyen.github.io/iHuou/privacy.html
+#
+# Phải bật một lần trên GitHub web: repo iHuou > Settings > Pages > Source: GitHub Actions.
+# Các bước bấm từng nút nằm trong docs/APP_STORE.md, mục "Đăng trang chính sách lên GitHub Pages".
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Quyền tối thiểu để đăng Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Mỗi lúc chỉ chạy một lần đăng; lần mới hơn thay lần cũ đang chờ.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      # Flutter của dự án là 3.50.0, channel stable (xem codemagic.yaml).
+      # Nếu bước này báo không tìm thấy bản 3.50.0 (action chưa có bản này trong danh sách của nó),
+      # cách xử lý, chọn một trong hai:
+      #   1. Đổi `flutter-version: 3.50.0` thành `flutter-version-file: pubspec.yaml`
+      #      (chỉ dùng được nếu pubspec.yaml có mục `environment: flutter: 3.50.0`).
+      #   2. Bỏ bước này, thay bằng tự tải Flutter từ git:
+      #        git clone https://github.com/flutter/flutter.git -b 3.50.0 --depth 1 "$HOME/flutter"
+      #        echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - name: Cài Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+
+      - name: Tải gói
+        run: flutter pub get
+
+      - name: Build web
+        run: flutter build web --release --base-href /iHuou/
+
+      # `flutter build web` đã tự chép mọi file trong web/ (kể cả privacy.html) vào build/web.
+      # Bước này kiểm lại, và chép tay nếu thiếu, để trang chính sách chắc chắn có mặt.
+      - name: Kiểm tra privacy.html có trong build/web
+        run: |
+          if [ ! -f build/web/privacy.html ]; then
+            echo "privacy.html chưa có trong build/web, chép từ web/"
+            cp web/privacy.html build/web/privacy.html
+          fi
+          test -s build/web/privacy.html
+          ls -l build/web/privacy.html
+
+      - name: Cấu hình Pages
+        uses: actions/configure-pages@v5
+
+      - name: Đóng gói để đăng
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Đăng lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
