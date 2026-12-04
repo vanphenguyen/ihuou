@@ -18,6 +18,7 @@ import '../logic/share_codec.dart';
 import '../models/date_key.dart';
 import '../models/enums.dart';
 import '../models/profile.dart';
+import '../services/temp_files.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
@@ -83,17 +84,24 @@ class _ExportScreenState extends State<ExportScreen> {
   /// (A-24): bấm hủy thì không báo "đã xuất".
   Future<bool> _shareFile(File file) async {
     final size = MediaQuery.of(context).size;
-    // iPad cần điểm mở cho bảng chia sẻ của iOS.
-    final result = await Share.shareXFiles(
-      [XFile(file.path)],
-      subject: AppLocalizations.of(context).exportTitle,
-      sharePositionOrigin: Rect.fromCenter(
-        center: Offset(size.width / 2, size.height / 2),
-        width: 1,
-        height: 1,
-      ),
-    );
-    return result.status == ShareResultStatus.success;
+    final subject = AppLocalizations.of(context).exportTitle;
+    try {
+      // iPad cần điểm mở cho bảng chia sẻ của iOS.
+      final result = await Share.shareXFiles(
+        [XFile(file.path)],
+        subject: subject,
+        sharePositionOrigin: Rect.fromCenter(
+          center: Offset(size.width / 2, size.height / 2),
+          width: 1,
+          height: 1,
+        ),
+      );
+      return result.status == ShareResultStatus.success;
+    } finally {
+      // Ảnh hoặc PDF thời khóa biểu không được nằm lại trong thư mục tạm sau
+      // khi bảng chia sẻ đóng, dù người dùng gửi đi hay bấm hủy (F-19).
+      await deleteTempFile(file);
+    }
   }
 
   Future<void> _exportImage() async {
@@ -407,7 +415,12 @@ class _ExportRow {
 
 /// Một ô của bảng xuất.
 class _ExportCell {
-  const _ExportCell({this.subject = '', this.marker, this.cancelled = false});
+  const _ExportCell({
+    this.subject = '',
+    this.marker,
+    this.cancelled = false,
+    this.time,
+  });
 
   final String subject;
 
@@ -416,10 +429,18 @@ class _ExportCell {
 
   final bool cancelled;
 
+  /// Giờ của tiết vào riêng ngày này. Chỉ có khi các ngày trong bảng khác giờ
+  /// nhau (khung giờ theo thứ, theo mùa); cùng giờ thì giờ nằm ở cột đầu.
+  final String? time;
+
   /// Chữ cho bản PDF: trạng thái ghi thành chữ chứ không dựa vào màu.
   String get asText {
-    if (subject.isEmpty) return marker == null ? '' : '($marker)';
-    return marker == null ? subject : '$subject\n($marker)';
+    final lines = <String>[
+      if (subject.isNotEmpty) subject,
+      if (marker != null) '($marker)',
+      if (time != null && subject.isNotEmpty) time!,
+    ];
+    return lines.join('\n');
   }
 }
 
@@ -437,29 +458,49 @@ List<_ExportRow> _buildRows(
   for (final part in DayPart.values) {
     // Buổi tối chỉ hiện khi hồ sơ bật, để bảng không có dòng trống vô ích.
     if (part == DayPart.evening && !profile.settings.showEveningPart) continue;
-    final slots = profile.periodsOf(part);
-    if (slots.isEmpty) continue;
 
-    rows.add(
-      _ExportRow(
-        label: l10n.dayPart(part),
-        cells: [for (var i = 0; i < days.length; i++) const _ExportCell()],
-        isPartHeader: true,
-      ),
-    );
+    // Số tiết lấy từ MỌI khung giờ của hồ sơ và mọi tiết thật của các ngày được
+    // xuất, không chỉ khung giờ đang dùng: thứ có khung giờ riêng nhiều tiết
+    // hơn vẫn đủ tiết trong file (F25-01).
+    final indices = <int>{
+      ...profile.periodIndicesAnyDay(part),
+      for (final d in resolved)
+        for (final l in d.lessons)
+          if (l.dayPart == part) l.periodIndex,
+    }.toList()..sort();
 
-    for (final slot in slots) {
+    final partRows = <_ExportRow>[];
+    for (final index in indices) {
+      // Giờ của tiết này vào TỪNG ngày, theo khung giờ có hiệu lực ngày đó.
+      final times = <String?>[
+        for (final d in resolved)
+          () {
+            final slot = engine.slotFor(d.date, part, index);
+            return slot == null ? null : fmt.timeRange(slot.start, slot.end);
+          }(),
+      ];
+      final known = {for (final x in times) ?x};
+      final hasLesson = resolved.any(
+        (d) => d.lessons.any((l) => l.dayPart == part && l.periodIndex == index),
+      );
+      if (known.isEmpty && !hasLesson) continue;
+      // Mọi ngày cùng giờ thì ghi giờ ở cột đầu như trước. Giờ khác nhau giữa
+      // các ngày thì ghi giờ trong từng ô, để không ngày nào mang giờ sai.
+      final uniform = known.length <= 1;
+
       final cells = <_ExportCell>[];
-      for (final day in resolved) {
+      for (var i = 0; i < resolved.length; i++) {
+        final day = resolved[i];
+        final time = uniform ? null : times[i];
         ResolvedLesson? found;
         for (final lesson in day.lessons) {
-          if (lesson.dayPart == part && lesson.periodIndex == slot.index) {
+          if (lesson.dayPart == part && lesson.periodIndex == index) {
             found = lesson;
             break;
           }
         }
         if (found == null) {
-          cells.add(const _ExportCell());
+          cells.add(_ExportCell(time: time));
           continue;
         }
         final marker = switch (found.status) {
@@ -474,18 +515,29 @@ List<_ExportRow> _buildRows(
             subject: subject?.compactLabel ?? '',
             marker: marker,
             cancelled: found.isCancelled,
+            time: time,
           ),
         );
       }
-      rows.add(
+      partRows.add(
         _ExportRow(
-          label:
-              '${l10n.periodShort(slot.index)}\n'
-              '${fmt.timeRange(slot.start, slot.end)}',
+          label: uniform && known.isNotEmpty
+              ? '${l10n.periodShort(index)}\n${known.first}'
+              : l10n.periodShort(index),
           cells: cells,
         ),
       );
     }
+    if (partRows.isEmpty) continue;
+
+    rows.add(
+      _ExportRow(
+        label: l10n.dayPart(part),
+        cells: [for (var i = 0; i < days.length; i++) const _ExportCell()],
+        isPartHeader: true,
+      ),
+    );
+    rows.addAll(partRows);
   }
 
   return rows;
@@ -645,6 +697,13 @@ class _Sheet extends StatelessWidget {
           if (cell.marker != null)
             Text(
               cell.marker!,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: t.secondaryLabel),
+            ),
+          if (cell.time != null && cell.subject.isNotEmpty)
+            Text(
+              cell.time!,
               style: Theme.of(
                 context,
               ).textTheme.labelSmall?.copyWith(color: t.secondaryLabel),

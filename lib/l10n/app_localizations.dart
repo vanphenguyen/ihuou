@@ -695,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @subjectsShortNameHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Dùng cho ô lịch hẹp. Để trống thì app tự rút gọn.'**
+  /// **'Dùng cho ô lịch hẹp, ví dụ Lý, Văn, GDTC. Để trống thì ô lịch hiện tên đầy đủ.'**
   String get subjectsShortNameHelp;
 
   /// No description provided for @subjectsColor.
@@ -1469,7 +1469,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsResetBody.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ các lựa chọn hiển thị, nhắc nhở và khung giờ trở về như ban đầu. Thời khóa biểu, bài tập và lịch kiểm tra vẫn còn.'**
+  /// **'Các lựa chọn hiển thị, nhắc nhở và khung giờ trở về như ban đầu. Mọi khung giờ bạn đã tạo hoặc sửa trong \"Khung giờ theo trường\" sẽ bị xóa, kể cả mốc đổi mùa và khung giờ theo thứ. Thời khóa biểu, bài tập và lịch kiểm tra vẫn còn.'**
   String get settingsResetBody;
 
   /// No description provided for @settingsReset.
@@ -1781,7 +1781,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Gửi thời khóa biểu cho bạn bè hoặc sang máy khác. Bản chia sẻ chỉ có môn học và giờ học, không có tên hay tên trường.'**
+  /// **'Gửi thời khóa biểu cho bạn bè hoặc sang máy khác.'**
   String get shareIntro;
 
   /// No description provided for @shareByCode.
@@ -1823,7 +1823,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharePrivacyNote.
   ///
   /// In vi, this message translates to:
-  /// **'Bản chia sẻ không mang tên học sinh, tên trường hay ghi chú riêng.'**
+  /// **'Bản chia sẻ không mang tên học sinh, tên trường, ghi chú riêng hay ảnh đại diện. Tên giáo viên chỉ được gửi khi bạn bật công tắc bên dưới.'**
   String get sharePrivacyNote;
 
   /// No description provided for @receiveTitle.
@@ -2695,6 +2695,954 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã có môn {name}. Hãy đặt tên khác.'**
   String subjectsDuplicateName(String name);
+
+  /// No description provided for @avatarTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đại diện'**
+  String get avatarTitle;
+
+  /// No description provided for @avatarChoose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh'**
+  String get avatarChoose;
+
+  /// No description provided for @avatarChange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ảnh'**
+  String get avatarChange;
+
+  /// No description provided for @avatarRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa ảnh'**
+  String get avatarRemove;
+
+  /// No description provided for @avatarRemoveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa ảnh đại diện?'**
+  String get avatarRemoveTitle;
+
+  /// No description provided for @avatarRemoveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ sẽ dùng lại hình linh vật mặc định. Ảnh trên máy này sẽ bị xóa.'**
+  String get avatarRemoveBody;
+
+  /// No description provided for @avatarHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh chỉ lưu trên máy này. iHuou không xin quyền xem thư viện ảnh: app chỉ nhận đúng một ảnh bạn chọn.'**
+  String get avatarHelp;
+
+  /// No description provided for @avatarCropTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cắt ảnh'**
+  String get avatarCropTitle;
+
+  /// No description provided for @avatarCropHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để di chuyển ảnh, chụm hai ngón để phóng to.'**
+  String get avatarCropHint;
+
+  /// No description provided for @avatarShapeCircle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tròn'**
+  String get avatarShapeCircle;
+
+  /// No description provided for @avatarShapeSquare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vuông'**
+  String get avatarShapeSquare;
+
+  /// No description provided for @avatarZoom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phóng to'**
+  String get avatarZoom;
+
+  /// No description provided for @avatarPickFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được ảnh này. Hãy chọn ảnh khác.'**
+  String get avatarPickFailed;
+
+  /// No description provided for @avatarSaveFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được ảnh đại diện.'**
+  String get avatarSaveFailed;
+
+  /// No description provided for @backupIncludeAvatars.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kèm ảnh đại diện'**
+  String get backupIncludeAvatars;
+
+  /// No description provided for @backupIncludeAvatarsHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh nằm ngay trong file sao lưu. Đừng gửi file này cho người khác.'**
+  String get backupIncludeAvatarsHelp;
+
+  /// No description provided for @subjectLocalEdu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo dục địa phương'**
+  String get subjectLocalEdu;
+
+  /// No description provided for @subjectFlagCeremony.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào cờ'**
+  String get subjectFlagCeremony;
+
+  /// No description provided for @subjectHomeroom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh hoạt lớp'**
+  String get subjectHomeroom;
+
+  /// No description provided for @editionsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đợt thời khóa biểu'**
+  String get editionsTitle;
+
+  /// No description provided for @editionsIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường thường đổi thời khóa biểu vài lần trong năm. Mỗi đợt có một ngày bắt đầu áp dụng, các tuần trước đó vẫn giữ lịch cũ.'**
+  String get editionsIntro;
+
+  /// No description provided for @editionFromDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng từ {date}'**
+  String editionFromDate(String date);
+
+  /// No description provided for @editionFromStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng từ đầu'**
+  String get editionFromStart;
+
+  /// No description provided for @editionLessonCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =0{Chưa có tiết nào} other{{count} tiết}}'**
+  String editionLessonCount(int count);
+
+  /// No description provided for @editionInUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get editionInUse;
+
+  /// No description provided for @editionUpcoming.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp áp dụng'**
+  String get editionUpcoming;
+
+  /// No description provided for @editionPast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã qua'**
+  String get editionPast;
+
+  /// No description provided for @editionAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm đợt mới'**
+  String get editionAdd;
+
+  /// No description provided for @editionStartDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày bắt đầu áp dụng'**
+  String get editionStartDate;
+
+  /// No description provided for @editionCopyCurrent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chép từ thời khóa biểu đang dùng'**
+  String get editionCopyCurrent;
+
+  /// No description provided for @editionStartEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu với bảng trống'**
+  String get editionStartEmpty;
+
+  /// No description provided for @editionChangeDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ngày áp dụng'**
+  String get editionChangeDate;
+
+  /// No description provided for @editionDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa đợt này'**
+  String get editionDelete;
+
+  /// No description provided for @editionDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa đợt thời khóa biểu?'**
+  String get editionDeleteTitle;
+
+  /// No description provided for @editionDeleteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đợt này có {count} tiết và sẽ bị xóa. Các ngày thuộc đợt này sẽ dùng đợt đứng trước nó.'**
+  String editionDeleteBody(int count);
+
+  /// No description provided for @editionDateTaken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có một đợt bắt đầu từ ngày này. Hãy chọn ngày khác.'**
+  String get editionDateTaken;
+
+  /// No description provided for @timetableStartsOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời khóa biểu bắt đầu áp dụng từ {date}.'**
+  String timetableStartsOn(String date);
+
+  /// No description provided for @lessonTeacherSuggest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo viên thường dạy môn này'**
+  String get lessonTeacherSuggest;
+
+  /// No description provided for @lessonTeacherHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: P.Anh hoặc cô Lan'**
+  String get lessonTeacherHint;
+
+  /// No description provided for @shareIncludeTeachers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kèm tên giáo viên'**
+  String get shareIncludeTeachers;
+
+  /// No description provided for @shareIncludeTeachersHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả lớp thường chung thầy cô nên gửi kèm rất tiện. Tên giáo viên là thông tin của người khác nên mặc định tắt.'**
+  String get shareIncludeTeachersHelp;
+
+  /// No description provided for @periodTemplatesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu ra chơi'**
+  String get periodTemplatesTitle;
+
+  /// No description provided for @periodTemplatesHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi chỗ và độ dài ra chơi theo kiểu hay gặp ở trường, giữ giờ vào học và số tiết. Đây chỉ là gợi ý từ một khảo sát nhỏ, không phải quy định. Bạn vẫn sửa được từng tiết.'**
+  String get periodTemplatesHelp;
+
+  /// No description provided for @periodTemplateStandard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định: ra chơi 20 phút buổi sáng, 15 phút buổi chiều, sau tiết 2'**
+  String get periodTemplateStandard;
+
+  /// No description provided for @periodTemplate15After2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ra chơi 15 phút sau tiết 2'**
+  String get periodTemplate15After2;
+
+  /// No description provided for @periodTemplate30After2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ra chơi 30 phút sau tiết 2'**
+  String get periodTemplate30After2;
+
+  /// No description provided for @periodTemplate15After3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ra chơi 15 phút sau tiết 3'**
+  String get periodTemplate15After3;
+
+  /// No description provided for @periodTemplateNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ra chơi lớn, chỉ nghỉ 5 phút giữa các tiết'**
+  String get periodTemplateNone;
+
+  /// No description provided for @periodTemplateConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp kiểu ra chơi này?'**
+  String get periodTemplateConfirmTitle;
+
+  /// No description provided for @periodTemplateConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ của các tiết buổi sáng và buổi chiều sẽ được tính lại theo kiểu \"{name}\". Tiết học đã xếp không bị ảnh hưởng.'**
+  String periodTemplateConfirmBody(String name);
+
+  /// No description provided for @periodTemplateApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã áp kiểu ra chơi'**
+  String get periodTemplateApplied;
+
+  /// No description provided for @receivePreviewTeachers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có kèm tên giáo viên'**
+  String get receivePreviewTeachers;
+
+  /// No description provided for @noticeSaveFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống. Hãy thử lại.'**
+  String get noticeSaveFailed;
+
+  /// No description provided for @noticeDataRecovered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được dữ liệu đã lưu nên app mở với dữ liệu trống. Bản gốc vẫn được giữ lại trong máy. Đừng xóa app trước khi hỏi người hỗ trợ.'**
+  String get noticeDataRecovered;
+
+  /// No description provided for @noticeBellDropped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một khung giờ bị lỗi nên đã bỏ. Kiểm tra lại Khung giờ theo trường.'**
+  String get noticeBellDropped;
+
+  /// No description provided for @noticeImportTooBig.
+  ///
+  /// In vi, this message translates to:
+  /// **'File này quá lớn so với một bản sao lưu hay một thời khóa biểu của iHuou nên không được đọc. Có thể bạn chọn nhầm file.'**
+  String get noticeImportTooBig;
+
+  /// No description provided for @notifTitleForProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {title}'**
+  String notifTitleForProfile(String name, String title);
+
+  /// No description provided for @notifTestTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo thử của iHuou'**
+  String get notifTestTitle;
+
+  /// No description provided for @notifTestNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo này hiện ngay. Thấy nó nghĩa là app gửi được thông báo.'**
+  String get notifTestNow;
+
+  /// No description provided for @notifTestLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo hẹn giờ, đến sau 1 phút. Thấy nó nghĩa là lời nhắc xếp giờ cũng chạy.'**
+  String get notifTestLater;
+
+  /// No description provided for @remindersTestButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi thông báo thử'**
+  String get remindersTestButton;
+
+  /// No description provided for @remindersTestHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi một thông báo hiện ngay và một thông báo hẹn sau 1 phút. Hãy vuốt về màn hình chính để thấy cái thứ hai.'**
+  String get remindersTestHelp;
+
+  /// No description provided for @remindersTestSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi. Thông báo thứ hai sẽ đến sau 1 phút.'**
+  String get remindersTestSent;
+
+  /// No description provided for @remindersTestDenied.
+  ///
+  /// In vi, this message translates to:
+  /// **'iPhone chưa cho phép thông báo. Hãy bật trong Cài đặt rồi thử lại.'**
+  String get remindersTestDenied;
+
+  /// No description provided for @remindersTestUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy này không gửi được thông báo (ví dụ khi chạy trên trình duyệt web).'**
+  String get remindersTestUnavailable;
+
+  /// No description provided for @remindersAllProfilesNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời nhắc được gửi cho cả {count} hồ sơ trên máy này. Mỗi hồ sơ dùng cài đặt nhắc riêng và thông báo ghi tên hồ sơ. Bạn đang sửa cài đặt của hồ sơ {name}.'**
+  String remindersAllProfilesNote(int count, String name);
+
+  /// No description provided for @remindersIssueSome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần đặt nhắc gần nhất lỗi: {failed}/{total} lời nhắc không đặt được. Lỗi: {message}'**
+  String remindersIssueSome(int failed, int total, String message);
+
+  /// No description provided for @remindersIssueSetup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đặt được lời nhắc. Lỗi: {message}'**
+  String remindersIssueSetup(String message);
+
+  /// No description provided for @homeNowUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang học: {subject}, đến {time}'**
+  String homeNowUntil(String subject, String time);
+
+  /// No description provided for @timetableWeekScrollHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vuốt ngang để xem các ngày còn lại'**
+  String get timetableWeekScrollHint;
+
+  /// No description provided for @timetableCopyDayShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chép ngày'**
+  String get timetableCopyDayShort;
+
+  /// No description provided for @examsAddShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch thi'**
+  String get examsAddShort;
+
+  /// No description provided for @shareCopyCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép mã'**
+  String get shareCopyCode;
+
+  /// No description provided for @shareShowFullCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem toàn bộ mã'**
+  String get shareShowFullCode;
+
+  /// No description provided for @shareHideFullCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn'**
+  String get shareHideFullCode;
+
+  /// No description provided for @themeFollowsSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai ô Sáng và Tối chỉ để xem trước. App tự sáng hay tối theo cài đặt của iPhone.'**
+  String get themeFollowsSystem;
+
+  /// No description provided for @themeDefaultTag.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định'**
+  String get themeDefaultTag;
+
+  /// No description provided for @a11yItemState.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {state}'**
+  String a11yItemState(String name, String state);
+
+  /// No description provided for @bellTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ theo trường'**
+  String get bellTitle;
+
+  /// No description provided for @bellMenuHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu theo cấp học, miền và mùa, đổi mùa theo ngày'**
+  String get bellMenuHelp;
+
+  /// No description provided for @bellIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một khung giờ gần với trường của bạn rồi sửa cho khớp. Giờ trong các mẫu chỉ để tham khảo, không phải quy định.'**
+  String get bellIntro;
+
+  /// No description provided for @bellNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa dùng khung giờ theo trường. App đang dùng giờ trong mục Khung giờ các tiết.'**
+  String get bellNone;
+
+  /// No description provided for @bellPickTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn mẫu theo cấp, miền, mùa'**
+  String get bellPickTemplate;
+
+  /// No description provided for @bellTemplateNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ chỉ là mẫu tham khảo. Bạn sửa được toàn bộ.'**
+  String get bellTemplateNote;
+
+  /// No description provided for @bellLevel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp học'**
+  String get bellLevel;
+
+  /// No description provided for @bellRegion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miền'**
+  String get bellRegion;
+
+  /// No description provided for @bellSeason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mùa'**
+  String get bellSeason;
+
+  /// No description provided for @bellAny.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chọn'**
+  String get bellAny;
+
+  /// No description provided for @bellRegionNorth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miền Bắc'**
+  String get bellRegionNorth;
+
+  /// No description provided for @bellRegionCentral.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miền Trung'**
+  String get bellRegionCentral;
+
+  /// No description provided for @bellRegionSouth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miền Nam'**
+  String get bellRegionSouth;
+
+  /// No description provided for @bellSeasonSummer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mùa hè'**
+  String get bellSeasonSummer;
+
+  /// No description provided for @bellSeasonWinter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mùa đông'**
+  String get bellSeasonWinter;
+
+  /// No description provided for @bellSeasonNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không phân mùa'**
+  String get bellSeasonNone;
+
+  /// No description provided for @bellNoTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có mẫu nào khớp. Thử bỏ bớt lựa chọn.'**
+  String get bellNoTemplate;
+
+  /// No description provided for @bellUseTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng mẫu này'**
+  String get bellUseTemplate;
+
+  /// No description provided for @bellCustomize.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chỉnh'**
+  String get bellCustomize;
+
+  /// No description provided for @bellPreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get bellPreview;
+
+  /// No description provided for @bellApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã áp khung giờ.'**
+  String get bellApplied;
+
+  /// No description provided for @bellLessonsLoseTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ này không có giờ cho {count} tiết học đã xếp. Các tiết đó vẫn còn, nhưng chưa có giờ cho tới khi bạn thêm tiết.'**
+  String bellLessonsLoseTime(int count);
+
+  /// No description provided for @bellYourSchedules.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ của bạn'**
+  String get bellYourSchedules;
+
+  /// No description provided for @bellActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get bellActive;
+
+  /// No description provided for @bellSetActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng khung giờ này'**
+  String get bellSetActive;
+
+  /// No description provided for @bellEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get bellEdit;
+
+  /// No description provided for @bellDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân bản'**
+  String get bellDuplicate;
+
+  /// No description provided for @bellCopyName.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (bản sao)'**
+  String bellCopyName(String name);
+
+  /// No description provided for @bellDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa'**
+  String get bellDelete;
+
+  /// No description provided for @bellDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa \"{name}\"?'**
+  String bellDeleteTitle(String name);
+
+  /// No description provided for @bellDeleteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ này đang được dùng ở {count} chỗ (mốc đổi mùa hoặc thứ riêng). Các chỗ đó sẽ được gỡ. Tiết học không bị ảnh hưởng.'**
+  String bellDeleteBody(int count);
+
+  /// No description provided for @bellDeleteSimple.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiết học không bị ảnh hưởng.'**
+  String get bellDeleteSimple;
+
+  /// No description provided for @bellMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} phút'**
+  String bellMinutes(int n);
+
+  /// No description provided for @bellTransition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển tiết {n} phút'**
+  String bellTransition(int n);
+
+  /// No description provided for @bellRecessMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ra chơi {n} phút'**
+  String bellRecessMinutes(int n);
+
+  /// No description provided for @bellLunch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ trưa {start} đến {end}'**
+  String bellLunch(String start, String end);
+
+  /// No description provided for @bellDayEnd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tan học lúc {time}'**
+  String bellDayEnd(String time);
+
+  /// No description provided for @bellName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên khung giờ'**
+  String get bellName;
+
+  /// No description provided for @bellStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ vào học'**
+  String get bellStart;
+
+  /// No description provided for @bellPeriodLength.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời lượng tiết'**
+  String get bellPeriodLength;
+
+  /// No description provided for @bellGapAfter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ sau tiết'**
+  String get bellGapAfter;
+
+  /// No description provided for @bellGapKindRecess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ra chơi'**
+  String get bellGapKindRecess;
+
+  /// No description provided for @bellGapKindTransition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển tiết'**
+  String get bellGapKindTransition;
+
+  /// No description provided for @bellAddPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tiết'**
+  String get bellAddPeriod;
+
+  /// No description provided for @bellMaxPeriods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi buổi có tối đa {max} tiết.'**
+  String bellMaxPeriods(int max);
+
+  /// No description provided for @bellRemovePeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa tiết'**
+  String get bellRemovePeriod;
+
+  /// No description provided for @bellAddSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm buổi {part}'**
+  String bellAddSession(String part);
+
+  /// No description provided for @bellRemoveSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ buổi này'**
+  String get bellRemoveSession;
+
+  /// No description provided for @bellSetFirstStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn giờ vào học'**
+  String get bellSetFirstStart;
+
+  /// No description provided for @bellIssuesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần sửa trước khi lưu'**
+  String get bellIssuesTitle;
+
+  /// No description provided for @bellIssueOverlap.
+  ///
+  /// In vi, this message translates to:
+  /// **'{part}, tiết {n} chồng giờ với tiết trước.'**
+  String bellIssueOverlap(String part, int n);
+
+  /// No description provided for @bellIssueOutOfDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'{part}, tiết {n} nằm ngoài ngày (từ 00:00 đến 23:59).'**
+  String bellIssueOutOfDay(String part, int n);
+
+  /// No description provided for @bellIssueInvalidLength.
+  ///
+  /// In vi, this message translates to:
+  /// **'{part}, tiết {n} có thời lượng không hợp lệ.'**
+  String bellIssueInvalidLength(String part, int n);
+
+  /// No description provided for @bellIssueSessionOverlap.
+  ///
+  /// In vi, this message translates to:
+  /// **'{part} bắt đầu trước khi buổi trước kết thúc.'**
+  String bellIssueSessionOverlap(String part);
+
+  /// No description provided for @bellIssueEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần ít nhất một buổi có tiết.'**
+  String get bellIssueEmpty;
+
+  /// No description provided for @bellIssuePrepOutOfDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'{part}: truy bài bắt đầu trước 00:00.'**
+  String bellIssuePrepOutOfDay(String part);
+
+  /// No description provided for @bellPrepTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Truy bài'**
+  String get bellPrepTitle;
+
+  /// No description provided for @bellPrepNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có truy bài'**
+  String get bellPrepNone;
+
+  /// No description provided for @bellPrepField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số phút truy bài (0 là không có)'**
+  String get bellPrepField;
+
+  /// No description provided for @bellPrepRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Truy bài {start} đến {end}'**
+  String bellPrepRange(String start, String end);
+
+  /// No description provided for @bellDefaultName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ mặc định'**
+  String get bellDefaultName;
+
+  /// No description provided for @bellPeriodStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ bắt đầu'**
+  String get bellPeriodStart;
+
+  /// No description provided for @bellPeriodStartAuto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự tính theo tiết trước: {time}'**
+  String bellPeriodStartAuto(String time);
+
+  /// No description provided for @bellPeriodStartManual.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa tay: {time}'**
+  String bellPeriodStartManual(String time);
+
+  /// No description provided for @bellPeriodStartReset.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính lại tự động'**
+  String get bellPeriodStartReset;
+
+  /// No description provided for @bellNumberRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số nguyên từ {min} đến {max}.'**
+  String bellNumberRange(int min, int max);
+
+  /// No description provided for @bellChangeLoseTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau thay đổi này, {count} tiết học trong 7 ngày tới sẽ không có giờ: không hiện ở Trang chủ và không được nhắc. Tiết học không bị xóa; thêm lại tiết vào khung giờ thì giờ trở lại.'**
+  String bellChangeLoseTime(int count);
+
+  /// No description provided for @bellChangeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một số tiết sẽ mất giờ'**
+  String get bellChangeTitle;
+
+  /// No description provided for @bellSeasonSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mùa'**
+  String get bellSeasonSection;
+
+  /// No description provided for @bellSeasonAuto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự đổi theo ngày'**
+  String get bellSeasonAuto;
+
+  /// No description provided for @bellSeasonAutoHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật thì app dùng khung giờ của mốc gần nhất đã qua. App không dùng vị trí của máy.'**
+  String get bellSeasonAutoHelp;
+
+  /// No description provided for @bellRuleAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mốc đổi mùa'**
+  String get bellRuleAdd;
+
+  /// No description provided for @bellRuleLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {day}/{month}: {name}'**
+  String bellRuleLine(int day, int month, String name);
+
+  /// No description provided for @bellRuleDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa mốc'**
+  String get bellRuleDelete;
+
+  /// No description provided for @bellRuleNeedSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần có ít nhất một khung giờ để đặt mốc.'**
+  String get bellRuleNeedSchedule;
+
+  /// No description provided for @bellWeekdaySection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo thứ'**
+  String get bellWeekdaySection;
+
+  /// No description provided for @bellWeekdayHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ nào có giờ khác thì chọn khung giờ riêng cho thứ đó.'**
+  String get bellWeekdayHelp;
+
+  /// No description provided for @bellWeekdayFollow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo cấu hình chung'**
+  String get bellWeekdayFollow;
+
+  /// No description provided for @bellOpenFromPeriods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ theo trường: mẫu theo miền và mùa'**
+  String get bellOpenFromPeriods;
+
+  /// No description provided for @bellOldPeriodsNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ này dùng Khung giờ theo trường, nên mục Kiểu ra chơi được ẩn. Giờ dưới đây chỉ để xem. Sửa giờ và ra chơi trong màn sửa khung giờ.'**
+  String get bellOldPeriodsNote;
 }
 
 class _AppLocalizationsDelegate

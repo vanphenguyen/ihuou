@@ -7,6 +7,7 @@ import '../l10n/labels.dart';
 import '../logic/share_codec.dart';
 import '../models/enums.dart';
 import '../models/lesson.dart';
+import '../services/store.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
@@ -61,8 +62,16 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     final shared = ShareCodec.decode(raw);
     setState(() {
       _preview = shared;
-      // Codec đã kiểm tổng kiểm, nên null gộp cả trường hợp chép thiếu.
-      _error = shared == null ? l10n.receiveErrorNotReadable : null;
+      // Codec đã kiểm tổng kiểm, nên null gộp cả trường hợp chép thiếu. Riêng mã
+      // của bản iHuou MỚI HƠN (IHUOU2:...) thì không phải chép thiếu: người nhận
+      // cần cập nhật app (F-29, BR-11).
+      if (shared != null) {
+        _error = null;
+      } else if (ShareCodec.isFromNewerVersion(raw)) {
+        _error = l10n.receiveErrorTooNew;
+      } else {
+        _error = l10n.receiveErrorNotReadable;
+      }
     });
   }
 
@@ -72,6 +81,15 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     try {
       final picked = await openFile();
       if (picked == null) return;
+      // Kiểm kích thước TRƯỚC khi đọc (xem AppStore.maxShareBytes).
+      if (await picked.length() > AppStore.maxShareBytes) {
+        if (!mounted) return;
+        setState(() {
+          _preview = null;
+          _error = l10n.noticeImportTooBig;
+        });
+        return;
+      }
       final raw = await picked.readAsString();
       if (!mounted) return;
       _code.text = raw.trim();
@@ -109,18 +127,27 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     }
 
     setState(() => _busy = true);
-    await widget.controller.importIntoProfile(
-      profileId,
-      (p) => shared.applyTo(p, _mode),
-    );
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _preview = null;
-      _error = null;
-      _code.clear();
-    });
-    messenger.showSnackBar(SnackBar(content: Text(l10n.receiveDone)));
+    try {
+      await widget.controller.importIntoProfile(
+        profileId,
+        (p) => shared.applyTo(p, _mode),
+      );
+      if (!mounted) return;
+      setState(() {
+        _preview = null;
+        _error = null;
+        _code.clear();
+      });
+      messenger.showSnackBar(SnackBar(content: Text(l10n.receiveDone)));
+    } catch (_) {
+      // Lưu lỗi thì nói rõ, không báo "đã xong" (A-24).
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.errorSomethingWrong)),
+      );
+    } finally {
+      // Dù thành công hay lỗi, nút không được kẹt ở trạng thái đang xử lý.
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -215,6 +242,13 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                       color: t.accent,
                       icon: Icons.palette_outlined,
                     ),
+                    // Người nhận phải biết mình sắp nhập tên giáo viên (BR-23).
+                    if (shared.hasTeachers)
+                      StatusPill(
+                        l10n.receivePreviewTeachers,
+                        color: t.accent,
+                        icon: Icons.person_outline,
+                      ),
                   ],
                 ),
                 const SizedBox(height: Insets.md),

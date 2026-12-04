@@ -14,6 +14,7 @@ import '../style/mascot.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/task_labels.dart';
 import '../widgets/ui_kit.dart';
 import 'profiles_screen.dart';
@@ -38,8 +39,17 @@ class _TodayScreenState extends State<TodayScreen> {
   /// Ngày đang xem. Mặc định là hôm nay.
   DateKey _selected = DateKey.today();
 
+  /// "Hôm nay" lần trước màn hình này thấy. Đổi nghĩa là đã qua ngày (app mở
+  /// xuyên đêm hoặc vừa mở lại từ nền), khi đó nhảy về hôm nay.
+  late DateKey _seenToday = widget.controller.today;
+
   @override
   Widget build(BuildContext context) {
+    final today = widget.controller.today;
+    if (today != _seenToday) {
+      _seenToday = today;
+      _selected = today;
+    }
     // Tự lắng nghe controller để bấm xong (đánh dấu bài tập, đồ dùng) là màn
     // hình cập nhật ngay, không phụ thuộc màn hình cha.
     return ListenableBuilder(
@@ -124,7 +134,11 @@ class _TodayScreenState extends State<TodayScreen> {
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             children: [
-              const MascotAvatar(size: 56),
+              ProfileAvatar(
+                controller: widget.controller,
+                profileId: profile.id,
+                size: 56,
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -180,7 +194,7 @@ class _TodayScreenState extends State<TodayScreen> {
             AppRow(
               title: p.displayName,
               subtitle: p.classLabel.trim().isEmpty ? null : p.classLabel,
-              leading: const MascotAvatar(size: 40),
+              leading: ProfileAvatar(controller: c, profileId: p.id, size: 40),
               trailing: p.id == activeId
                   ? Icon(Icons.check, color: sheet.glass.accent)
                   : null,
@@ -224,11 +238,15 @@ class _TodayScreenState extends State<TodayScreen> {
     if (day.dayOff) {
       line = l10n.todayDayOff;
     } else if (next != null && next.slot != null) {
-      line = l10n.homeNextAt(
-        (next.subject ?? next.originalSubject)?.name ??
-            l10n.timetableFreePeriod,
-        fmt.time(next.slot!.start),
-      );
+      final name =
+          (next.subject ?? next.originalSubject)?.name ??
+          l10n.timetableFreePeriod;
+      // Tiết đang diễn ra thì ghi "Đang học ... đến giờ kết thúc". Ghi "Tiếp
+      // theo ... lúc 9:45" khi tiết đó đã bắt đầu từ 9:45 là sai (B1). Chỉ khi
+      // đang ra chơi hoặc chưa vào học mới là "Tiếp theo".
+      line = _isNow(next)
+          ? l10n.homeNowUntil(name, fmt.time(next.slot!.end))
+          : l10n.homeNextAt(name, fmt.time(next.slot!.start));
     } else if (isToday && count > 0) {
       line = l10n.homeDoneForToday;
     } else {
@@ -336,6 +354,11 @@ class _TodayScreenState extends State<TodayScreen> {
               child: Semantics(
                 selected: d.date == _selected,
                 button: true,
+                // Ô ngày đọc đủ "Thứ Hai, 23/11" thay vì "T2" rồi "23" rời rạc
+                // (F-38). excludeSemantics bỏ chữ con, nên phải nêu onTap ở đây.
+                label: Fmt.of(context).weekdayAndDate(d.date),
+                excludeSemantics: true,
+                onTap: () => setState(() => _selected = d.date),
                 child: Material(
                   color: d.date == _selected ? t.accent : t.card,
                   shape: RoundedSuperellipseBorder(
@@ -466,9 +489,12 @@ class _TodayScreenState extends State<TodayScreen> {
     final t = context.glass;
     final subject = l.subject ?? l.originalSubject;
     final slot = l.slot;
+    // Giờ, phòng, giáo viên. Thứ tự phòng rồi giáo viên giống thẻ ở Lịch học >
+    // Ngày. Giáo viên là chữ người dùng nhập nên không dịch (BR-23).
     final info = [
       if (slot != null) fmt.timeRange(slot.start, slot.end),
       if (l.room != null && l.room!.trim().isNotEmpty) l.room!,
+      if (l.teacher != null && l.teacher!.trim().isNotEmpty) l.teacher!,
     ].join(' · ');
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 1),
@@ -603,7 +629,8 @@ class _TodayScreenState extends State<TodayScreen> {
           e.date,
           _infoRow(
             context,
-            leading: Icon(Icons.event, size: 28, color: t.onHighlight),
+            // Icon kiểm tra cùng tông với thẻ kiểm tra ở Việc cần làm (B8).
+            leading: Icon(Icons.event, size: 28, color: t.onExam),
             title: [
               l10n.examKind(e.kind),
               if (profile.subjectById(e.subjectId) != null)

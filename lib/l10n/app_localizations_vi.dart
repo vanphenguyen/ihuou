@@ -344,7 +344,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get subjectsShortNameHelp =>
-      'Dùng cho ô lịch hẹp. Để trống thì app tự rút gọn.';
+      'Dùng cho ô lịch hẹp, ví dụ Lý, Văn, GDTC. Để trống thì ô lịch hiện tên đầy đủ.';
 
   @override
   String get subjectsColor => 'Màu nhận diện';
@@ -781,7 +781,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsResetBody =>
-      'Chỉ các lựa chọn hiển thị, nhắc nhở và khung giờ trở về như ban đầu. Thời khóa biểu, bài tập và lịch kiểm tra vẫn còn.';
+      'Các lựa chọn hiển thị, nhắc nhở và khung giờ trở về như ban đầu. Mọi khung giờ bạn đã tạo hoặc sửa trong \"Khung giờ theo trường\" sẽ bị xóa, kể cả mốc đổi mùa và khung giờ theo thứ. Thời khóa biểu, bài tập và lịch kiểm tra vẫn còn.';
 
   @override
   String get settingsReset => 'Khôi phục cài đặt mặc định';
@@ -961,8 +961,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shareTitle => 'Chia sẻ thời khóa biểu';
 
   @override
-  String get shareIntro =>
-      'Gửi thời khóa biểu cho bạn bè hoặc sang máy khác. Bản chia sẻ chỉ có môn học và giờ học, không có tên hay tên trường.';
+  String get shareIntro => 'Gửi thời khóa biểu cho bạn bè hoặc sang máy khác.';
 
   @override
   String get shareByCode => 'Chuỗi mã';
@@ -988,7 +987,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sharePrivacyNote =>
-      'Bản chia sẻ không mang tên học sinh, tên trường hay ghi chú riêng.';
+      'Bản chia sẻ không mang tên học sinh, tên trường, ghi chú riêng hay ảnh đại diện. Tên giáo viên chỉ được gửi khi bạn bật công tắc bên dưới.';
 
   @override
   String get receiveTitle => 'Nhận thời khóa biểu';
@@ -1544,4 +1543,578 @@ class AppLocalizationsVi extends AppLocalizations {
   String subjectsDuplicateName(String name) {
     return 'Đã có môn $name. Hãy đặt tên khác.';
   }
+
+  @override
+  String get avatarTitle => 'Ảnh đại diện';
+
+  @override
+  String get avatarChoose => 'Chọn ảnh';
+
+  @override
+  String get avatarChange => 'Đổi ảnh';
+
+  @override
+  String get avatarRemove => 'Xóa ảnh';
+
+  @override
+  String get avatarRemoveTitle => 'Xóa ảnh đại diện?';
+
+  @override
+  String get avatarRemoveBody =>
+      'Hồ sơ sẽ dùng lại hình linh vật mặc định. Ảnh trên máy này sẽ bị xóa.';
+
+  @override
+  String get avatarHelp =>
+      'Ảnh chỉ lưu trên máy này. iHuou không xin quyền xem thư viện ảnh: app chỉ nhận đúng một ảnh bạn chọn.';
+
+  @override
+  String get avatarCropTitle => 'Cắt ảnh';
+
+  @override
+  String get avatarCropHint =>
+      'Kéo để di chuyển ảnh, chụm hai ngón để phóng to.';
+
+  @override
+  String get avatarShapeCircle => 'Tròn';
+
+  @override
+  String get avatarShapeSquare => 'Vuông';
+
+  @override
+  String get avatarZoom => 'Phóng to';
+
+  @override
+  String get avatarPickFailed => 'Không mở được ảnh này. Hãy chọn ảnh khác.';
+
+  @override
+  String get avatarSaveFailed => 'Không lưu được ảnh đại diện.';
+
+  @override
+  String get backupIncludeAvatars => 'Kèm ảnh đại diện';
+
+  @override
+  String get backupIncludeAvatarsHelp =>
+      'Ảnh nằm ngay trong file sao lưu. Đừng gửi file này cho người khác.';
+
+  @override
+  String get subjectLocalEdu => 'Giáo dục địa phương';
+
+  @override
+  String get subjectFlagCeremony => 'Chào cờ';
+
+  @override
+  String get subjectHomeroom => 'Sinh hoạt lớp';
+
+  @override
+  String get editionsTitle => 'Đợt thời khóa biểu';
+
+  @override
+  String get editionsIntro =>
+      'Trường thường đổi thời khóa biểu vài lần trong năm. Mỗi đợt có một ngày bắt đầu áp dụng, các tuần trước đó vẫn giữ lịch cũ.';
+
+  @override
+  String editionFromDate(String date) {
+    return 'Áp dụng từ $date';
+  }
+
+  @override
+  String get editionFromStart => 'Áp dụng từ đầu';
+
+  @override
+  String editionLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tiết',
+      zero: 'Chưa có tiết nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editionInUse => 'Đang dùng';
+
+  @override
+  String get editionUpcoming => 'Sắp áp dụng';
+
+  @override
+  String get editionPast => 'Đã qua';
+
+  @override
+  String get editionAdd => 'Thêm đợt mới';
+
+  @override
+  String get editionStartDate => 'Ngày bắt đầu áp dụng';
+
+  @override
+  String get editionCopyCurrent => 'Chép từ thời khóa biểu đang dùng';
+
+  @override
+  String get editionStartEmpty => 'Bắt đầu với bảng trống';
+
+  @override
+  String get editionChangeDate => 'Đổi ngày áp dụng';
+
+  @override
+  String get editionDelete => 'Xóa đợt này';
+
+  @override
+  String get editionDeleteTitle => 'Xóa đợt thời khóa biểu?';
+
+  @override
+  String editionDeleteBody(int count) {
+    return 'Đợt này có $count tiết và sẽ bị xóa. Các ngày thuộc đợt này sẽ dùng đợt đứng trước nó.';
+  }
+
+  @override
+  String get editionDateTaken =>
+      'Đã có một đợt bắt đầu từ ngày này. Hãy chọn ngày khác.';
+
+  @override
+  String timetableStartsOn(String date) {
+    return 'Thời khóa biểu bắt đầu áp dụng từ $date.';
+  }
+
+  @override
+  String get lessonTeacherSuggest => 'Giáo viên thường dạy môn này';
+
+  @override
+  String get lessonTeacherHint => 'Ví dụ: P.Anh hoặc cô Lan';
+
+  @override
+  String get shareIncludeTeachers => 'Kèm tên giáo viên';
+
+  @override
+  String get shareIncludeTeachersHelp =>
+      'Cả lớp thường chung thầy cô nên gửi kèm rất tiện. Tên giáo viên là thông tin của người khác nên mặc định tắt.';
+
+  @override
+  String get periodTemplatesTitle => 'Kiểu ra chơi';
+
+  @override
+  String get periodTemplatesHelp =>
+      'Đổi chỗ và độ dài ra chơi theo kiểu hay gặp ở trường, giữ giờ vào học và số tiết. Đây chỉ là gợi ý từ một khảo sát nhỏ, không phải quy định. Bạn vẫn sửa được từng tiết.';
+
+  @override
+  String get periodTemplateStandard =>
+      'Mặc định: ra chơi 20 phút buổi sáng, 15 phút buổi chiều, sau tiết 2';
+
+  @override
+  String get periodTemplate15After2 => 'Ra chơi 15 phút sau tiết 2';
+
+  @override
+  String get periodTemplate30After2 => 'Ra chơi 30 phút sau tiết 2';
+
+  @override
+  String get periodTemplate15After3 => 'Ra chơi 15 phút sau tiết 3';
+
+  @override
+  String get periodTemplateNone =>
+      'Không ra chơi lớn, chỉ nghỉ 5 phút giữa các tiết';
+
+  @override
+  String get periodTemplateConfirmTitle => 'Áp kiểu ra chơi này?';
+
+  @override
+  String periodTemplateConfirmBody(String name) {
+    return 'Giờ của các tiết buổi sáng và buổi chiều sẽ được tính lại theo kiểu \"$name\". Tiết học đã xếp không bị ảnh hưởng.';
+  }
+
+  @override
+  String get periodTemplateApplied => 'Đã áp kiểu ra chơi';
+
+  @override
+  String get receivePreviewTeachers => 'Có kèm tên giáo viên';
+
+  @override
+  String get noticeSaveFailed =>
+      'Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống. Hãy thử lại.';
+
+  @override
+  String get noticeDataRecovered =>
+      'Không đọc được dữ liệu đã lưu nên app mở với dữ liệu trống. Bản gốc vẫn được giữ lại trong máy. Đừng xóa app trước khi hỏi người hỗ trợ.';
+
+  @override
+  String get noticeBellDropped =>
+      'Một khung giờ bị lỗi nên đã bỏ. Kiểm tra lại Khung giờ theo trường.';
+
+  @override
+  String get noticeImportTooBig =>
+      'File này quá lớn so với một bản sao lưu hay một thời khóa biểu của iHuou nên không được đọc. Có thể bạn chọn nhầm file.';
+
+  @override
+  String notifTitleForProfile(String name, String title) {
+    return '$name · $title';
+  }
+
+  @override
+  String get notifTestTitle => 'Thông báo thử của iHuou';
+
+  @override
+  String get notifTestNow =>
+      'Thông báo này hiện ngay. Thấy nó nghĩa là app gửi được thông báo.';
+
+  @override
+  String get notifTestLater =>
+      'Thông báo hẹn giờ, đến sau 1 phút. Thấy nó nghĩa là lời nhắc xếp giờ cũng chạy.';
+
+  @override
+  String get remindersTestButton => 'Gửi thông báo thử';
+
+  @override
+  String get remindersTestHelp =>
+      'Gửi một thông báo hiện ngay và một thông báo hẹn sau 1 phút. Hãy vuốt về màn hình chính để thấy cái thứ hai.';
+
+  @override
+  String get remindersTestSent =>
+      'Đã gửi. Thông báo thứ hai sẽ đến sau 1 phút.';
+
+  @override
+  String get remindersTestDenied =>
+      'iPhone chưa cho phép thông báo. Hãy bật trong Cài đặt rồi thử lại.';
+
+  @override
+  String get remindersTestUnavailable =>
+      'Máy này không gửi được thông báo (ví dụ khi chạy trên trình duyệt web).';
+
+  @override
+  String remindersAllProfilesNote(int count, String name) {
+    return 'Lời nhắc được gửi cho cả $count hồ sơ trên máy này. Mỗi hồ sơ dùng cài đặt nhắc riêng và thông báo ghi tên hồ sơ. Bạn đang sửa cài đặt của hồ sơ $name.';
+  }
+
+  @override
+  String remindersIssueSome(int failed, int total, String message) {
+    return 'Lần đặt nhắc gần nhất lỗi: $failed/$total lời nhắc không đặt được. Lỗi: $message';
+  }
+
+  @override
+  String remindersIssueSetup(String message) {
+    return 'Không đặt được lời nhắc. Lỗi: $message';
+  }
+
+  @override
+  String homeNowUntil(String subject, String time) {
+    return 'Đang học: $subject, đến $time';
+  }
+
+  @override
+  String get timetableWeekScrollHint => 'Vuốt ngang để xem các ngày còn lại';
+
+  @override
+  String get timetableCopyDayShort => 'Chép ngày';
+
+  @override
+  String get examsAddShort => 'Lịch thi';
+
+  @override
+  String get shareCopyCode => 'Sao chép mã';
+
+  @override
+  String get shareShowFullCode => 'Xem toàn bộ mã';
+
+  @override
+  String get shareHideFullCode => 'Thu gọn';
+
+  @override
+  String get themeFollowsSystem =>
+      'Hai ô Sáng và Tối chỉ để xem trước. App tự sáng hay tối theo cài đặt của iPhone.';
+
+  @override
+  String get themeDefaultTag => 'Mặc định';
+
+  @override
+  String a11yItemState(String name, String state) {
+    return '$name, $state';
+  }
+
+  @override
+  String get bellTitle => 'Khung giờ theo trường';
+
+  @override
+  String get bellMenuHelp => 'Mẫu theo cấp học, miền và mùa, đổi mùa theo ngày';
+
+  @override
+  String get bellIntro =>
+      'Chọn một khung giờ gần với trường của bạn rồi sửa cho khớp. Giờ trong các mẫu chỉ để tham khảo, không phải quy định.';
+
+  @override
+  String get bellNone =>
+      'Chưa dùng khung giờ theo trường. App đang dùng giờ trong mục Khung giờ các tiết.';
+
+  @override
+  String get bellPickTemplate => 'Chọn mẫu theo cấp, miền, mùa';
+
+  @override
+  String get bellTemplateNote =>
+      'Giờ chỉ là mẫu tham khảo. Bạn sửa được toàn bộ.';
+
+  @override
+  String get bellLevel => 'Cấp học';
+
+  @override
+  String get bellRegion => 'Miền';
+
+  @override
+  String get bellSeason => 'Mùa';
+
+  @override
+  String get bellAny => 'Không chọn';
+
+  @override
+  String get bellRegionNorth => 'Miền Bắc';
+
+  @override
+  String get bellRegionCentral => 'Miền Trung';
+
+  @override
+  String get bellRegionSouth => 'Miền Nam';
+
+  @override
+  String get bellSeasonSummer => 'Mùa hè';
+
+  @override
+  String get bellSeasonWinter => 'Mùa đông';
+
+  @override
+  String get bellSeasonNone => 'Không phân mùa';
+
+  @override
+  String get bellNoTemplate => 'Không có mẫu nào khớp. Thử bỏ bớt lựa chọn.';
+
+  @override
+  String get bellUseTemplate => 'Dùng mẫu này';
+
+  @override
+  String get bellCustomize => 'Tùy chỉnh';
+
+  @override
+  String get bellPreview => 'Xem trước';
+
+  @override
+  String get bellApplied => 'Đã áp khung giờ.';
+
+  @override
+  String bellLessonsLoseTime(int count) {
+    return 'Khung giờ này không có giờ cho $count tiết học đã xếp. Các tiết đó vẫn còn, nhưng chưa có giờ cho tới khi bạn thêm tiết.';
+  }
+
+  @override
+  String get bellYourSchedules => 'Khung giờ của bạn';
+
+  @override
+  String get bellActive => 'Đang dùng';
+
+  @override
+  String get bellSetActive => 'Dùng khung giờ này';
+
+  @override
+  String get bellEdit => 'Sửa';
+
+  @override
+  String get bellDuplicate => 'Nhân bản';
+
+  @override
+  String bellCopyName(String name) {
+    return '$name (bản sao)';
+  }
+
+  @override
+  String get bellDelete => 'Xóa';
+
+  @override
+  String bellDeleteTitle(String name) {
+    return 'Xóa \"$name\"?';
+  }
+
+  @override
+  String bellDeleteBody(int count) {
+    return 'Khung giờ này đang được dùng ở $count chỗ (mốc đổi mùa hoặc thứ riêng). Các chỗ đó sẽ được gỡ. Tiết học không bị ảnh hưởng.';
+  }
+
+  @override
+  String get bellDeleteSimple => 'Tiết học không bị ảnh hưởng.';
+
+  @override
+  String bellMinutes(int n) {
+    return '$n phút';
+  }
+
+  @override
+  String bellTransition(int n) {
+    return 'Chuyển tiết $n phút';
+  }
+
+  @override
+  String bellRecessMinutes(int n) {
+    return 'Ra chơi $n phút';
+  }
+
+  @override
+  String bellLunch(String start, String end) {
+    return 'Nghỉ trưa $start đến $end';
+  }
+
+  @override
+  String bellDayEnd(String time) {
+    return 'Tan học lúc $time';
+  }
+
+  @override
+  String get bellName => 'Tên khung giờ';
+
+  @override
+  String get bellStart => 'Giờ vào học';
+
+  @override
+  String get bellPeriodLength => 'Thời lượng tiết';
+
+  @override
+  String get bellGapAfter => 'Nghỉ sau tiết';
+
+  @override
+  String get bellGapKindRecess => 'Ra chơi';
+
+  @override
+  String get bellGapKindTransition => 'Chuyển tiết';
+
+  @override
+  String get bellAddPeriod => 'Thêm tiết';
+
+  @override
+  String bellMaxPeriods(int max) {
+    return 'Mỗi buổi có tối đa $max tiết.';
+  }
+
+  @override
+  String get bellRemovePeriod => 'Xóa tiết';
+
+  @override
+  String bellAddSession(String part) {
+    return 'Thêm buổi $part';
+  }
+
+  @override
+  String get bellRemoveSession => 'Bỏ buổi này';
+
+  @override
+  String get bellSetFirstStart => 'Chọn giờ vào học';
+
+  @override
+  String get bellIssuesTitle => 'Cần sửa trước khi lưu';
+
+  @override
+  String bellIssueOverlap(String part, int n) {
+    return '$part, tiết $n chồng giờ với tiết trước.';
+  }
+
+  @override
+  String bellIssueOutOfDay(String part, int n) {
+    return '$part, tiết $n nằm ngoài ngày (từ 00:00 đến 23:59).';
+  }
+
+  @override
+  String bellIssueInvalidLength(String part, int n) {
+    return '$part, tiết $n có thời lượng không hợp lệ.';
+  }
+
+  @override
+  String bellIssueSessionOverlap(String part) {
+    return '$part bắt đầu trước khi buổi trước kết thúc.';
+  }
+
+  @override
+  String get bellIssueEmpty => 'Cần ít nhất một buổi có tiết.';
+
+  @override
+  String bellIssuePrepOutOfDay(String part) {
+    return '$part: truy bài bắt đầu trước 00:00.';
+  }
+
+  @override
+  String get bellPrepTitle => 'Truy bài';
+
+  @override
+  String get bellPrepNone => 'Không có truy bài';
+
+  @override
+  String get bellPrepField => 'Số phút truy bài (0 là không có)';
+
+  @override
+  String bellPrepRange(String start, String end) {
+    return 'Truy bài $start đến $end';
+  }
+
+  @override
+  String get bellDefaultName => 'Khung giờ mặc định';
+
+  @override
+  String get bellPeriodStart => 'Giờ bắt đầu';
+
+  @override
+  String bellPeriodStartAuto(String time) {
+    return 'Tự tính theo tiết trước: $time';
+  }
+
+  @override
+  String bellPeriodStartManual(String time) {
+    return 'Sửa tay: $time';
+  }
+
+  @override
+  String get bellPeriodStartReset => 'Tính lại tự động';
+
+  @override
+  String bellNumberRange(int min, int max) {
+    return 'Nhập số nguyên từ $min đến $max.';
+  }
+
+  @override
+  String bellChangeLoseTime(int count) {
+    return 'Sau thay đổi này, $count tiết học trong 7 ngày tới sẽ không có giờ: không hiện ở Trang chủ và không được nhắc. Tiết học không bị xóa; thêm lại tiết vào khung giờ thì giờ trở lại.';
+  }
+
+  @override
+  String get bellChangeTitle => 'Một số tiết sẽ mất giờ';
+
+  @override
+  String get bellSeasonSection => 'Đổi mùa';
+
+  @override
+  String get bellSeasonAuto => 'Tự đổi theo ngày';
+
+  @override
+  String get bellSeasonAutoHelp =>
+      'Bật thì app dùng khung giờ của mốc gần nhất đã qua. App không dùng vị trí của máy.';
+
+  @override
+  String get bellRuleAdd => 'Thêm mốc đổi mùa';
+
+  @override
+  String bellRuleLine(int day, int month, String name) {
+    return 'Từ $day/$month: $name';
+  }
+
+  @override
+  String get bellRuleDelete => 'Xóa mốc';
+
+  @override
+  String get bellRuleNeedSchedule => 'Cần có ít nhất một khung giờ để đặt mốc.';
+
+  @override
+  String get bellWeekdaySection => 'Theo thứ';
+
+  @override
+  String get bellWeekdayHelp =>
+      'Thứ nào có giờ khác thì chọn khung giờ riêng cho thứ đó.';
+
+  @override
+  String get bellWeekdayFollow => 'Theo cấu hình chung';
+
+  @override
+  String get bellOpenFromPeriods =>
+      'Khung giờ theo trường: mẫu theo miền và mùa';
+
+  @override
+  String get bellOldPeriodsNote =>
+      'Hồ sơ này dùng Khung giờ theo trường, nên mục Kiểu ra chơi được ẩn. Giờ dưới đây chỉ để xem. Sửa giờ và ra chơi trong màn sửa khung giờ.';
 }

@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/date_key.dart';
 import '../models/settings.dart';
+import '../services/notifications.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
@@ -45,6 +46,24 @@ class RemindersScreen extends StatelessWidget {
     } catch (_) {
       // Máy không mở được (web, test): không có gì để làm thêm.
     }
+  }
+
+  /// Gửi một thông báo hiện ngay và một thông báo hẹn sau 1 phút.
+  ///
+  /// Nhắc thông báo chỉ kiểm được trên iPhone thật, và người dùng không thể
+  /// chờ tới tối mới biết lời nhắc có chạy hay không. Nút này cho biết trong
+  /// một phút.
+  Future<void> _sendTest(BuildContext context, AppLocalizations l10n) async {
+    final result = await controller.sendTestNotification();
+    if (!context.mounted) return;
+    final message = switch (result) {
+      TestNotificationResult.sent => l10n.remindersTestSent,
+      TestNotificationResult.denied => l10n.remindersTestDenied,
+      TestNotificationResult.unavailable => l10n.remindersTestUnavailable,
+    };
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   /// Chọn giờ nhắc trong ngày.
@@ -116,6 +135,33 @@ class RemindersScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: Insets.lg),
+
+              // Máy có nhiều hồ sơ (phụ huynh tạo cho các con): lời nhắc gửi
+              // cho tất cả, mỗi hồ sơ theo cài đặt riêng. Nói rõ để người dùng
+              // không nghĩ chỉ hồ sơ đang mở mới được nhắc.
+              if (controller.profiles.length > 1) ...[
+                AppCard(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: Insets.md),
+                        child: Icon(Icons.people_outline, color: t.accent),
+                      ),
+                      Expanded(
+                        child: Text(
+                          l10n.remindersAllProfilesNote(
+                            controller.profiles.length,
+                            profile.displayName,
+                          ),
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Insets.lg),
+              ],
 
               // Nhắc trước mỗi tiết.
               SectionHeader(l10n.remindersNextLesson),
@@ -279,9 +325,11 @@ class RemindersScreen extends StatelessWidget {
                 ],
               ),
 
-              // Người dùng tắt thông báo ở iOS thì không có lời nhắc nào tới,
-              // dù bật hết ở đây. Chỉ hiện khi iOS thật sự trả lời "từ chối",
-              // không hiện khi chưa hỏi hoặc máy không hỏi được (A-01).
+              // Đang bật nhắc mà iPhone chưa cho phép thông báo (đã từ chối, hoặc
+              // chưa từng được hỏi) thì không có lời nhắc nào tới. Trạng thái này
+              // được đọc lúc mở app và mỗi lần app quay lại từ nền (A2), nên cả
+              // người dùng bản cũ cũng thấy khung này. Không hiện khi máy không
+              // đọc được quyền (web, test): lúc đó giá trị là null.
               if (r.anyEnabled &&
                   controller.notificationPermission == false) ...[
                 const SizedBox(height: Insets.lg),
@@ -304,6 +352,29 @@ class RemindersScreen extends StatelessWidget {
                   ],
                 ),
               ],
+              const SizedBox(height: Insets.lg),
+
+              // Lần đặt nhắc gần nhất bị lỗi (A3): một dòng nhỏ để lần sau tìm
+              // được nguyên nhân trên máy thật. Không hiện khi mọi thứ trót lọt.
+              if (controller.reminderIssue != null) ...[
+                _IssueLine(
+                  text: _issueText(l10n, controller.reminderIssue!),
+                ),
+                const SizedBox(height: Insets.lg),
+              ],
+
+              // Thử thông báo ngay trên máy này.
+              RowGroup(
+                children: [
+                  AppRow(
+                    title: l10n.remindersTestButton,
+                    subtitle: l10n.remindersTestHelp,
+                    leading: const Icon(Icons.notifications_active_outlined),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _sendTest(context, l10n),
+                  ),
+                ],
+              ),
               const SizedBox(height: Insets.xl),
             ],
           );
@@ -365,6 +436,45 @@ class _ChoiceRow extends StatelessWidget {
                   onSelected: (_) => option.onTap(),
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Chữ cho dòng lỗi đặt nhắc (A3). `total` bằng 0 nghĩa là lỗi xảy ra trước khi
+/// đặt được lời nhắc nào (khai báo plugin, hủy lời nhắc cũ), không phải lỗi của
+/// từng lời nhắc.
+String _issueText(AppLocalizations l10n, ReminderIssue issue) =>
+    issue.total > 0
+    ? l10n.remindersIssueSome(issue.failed, issue.total, issue.message)
+    : l10n.remindersIssueSetup(issue.message);
+
+/// Một dòng nhỏ báo lần đặt nhắc gần nhất bị lỗi. Chữ chọn và chép được, để
+/// người dùng gửi lại nguyên văn thông điệp lỗi khi nhờ người làm code xem.
+class _IssueLine extends StatelessWidget {
+  const _IssueLine({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.glass;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2, right: Insets.sm),
+            child: Icon(Icons.error_outline, size: 16, color: t.warning),
+          ),
+          Expanded(
+            child: SelectableText(
+              text,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
         ],
       ),

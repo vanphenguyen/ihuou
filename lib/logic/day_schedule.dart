@@ -6,6 +6,8 @@ import '../models/lesson.dart';
 import '../models/period_slot.dart';
 import '../models/profile.dart';
 import '../models/subject.dart';
+import 'bell_calc.dart';
+import 'timetable_editions.dart';
 
 /// Vì sao một tiết trên lịch khác với mẫu lịch gốc (BR-04).
 ///
@@ -137,6 +139,22 @@ class ScheduleEngine {
     firstWeekday: profile.settings.firstWeekday,
   );
 
+  /// Khung giờ của tiết [index] buổi [part] vào ngày [day] (BR-25).
+  ///
+  /// Hồ sơ đã có khung giờ BR-25: lấy khung giờ có hiệu lực vào ngày đó (gán
+  /// theo thứ, rồi đổi mùa, rồi khung giờ đang dùng). Hồ sơ chưa có thì dùng
+  /// `profile.periods` đúng như trước (tương thích ngược). Tiết học gắn theo
+  /// buổi và số tiết nên không đổi khi đổi khung giờ; tiết nào không có trong
+  /// khung giờ mới thì không có giờ (null), không bị xóa.
+  PeriodSlot? slotFor(DateKey day, DayPart part, int index) {
+    final schedule = profile.bell.resolve(day);
+    if (schedule == null) return profile.periodFor(part, index);
+    for (final s in BellCalc.timeline(schedule).toPeriodSlots()) {
+      if (s.dayPart == part && s.index == index) return s;
+    }
+    return null;
+  }
+
   ResolvedDay resolve(DateKey day) {
     final pattern = patternOn(day);
     final active = profile.exceptions.where((e) => e.appliesOn(day)).toList();
@@ -156,11 +174,12 @@ class ScheduleEngine {
 
     final out = <ResolvedLesson>[];
 
-    for (final lesson in profile.lessons) {
+    // Chỉ lấy các tiết của đợt thời khóa biểu có hiệu lực vào ngày này (BR-22).
+    for (final lesson in TimetableEditions.lessonsOn(profile, day)) {
       if (lesson.weekday != day.weekday) continue;
       if (!lesson.appliesTo(pattern)) continue;
 
-      final slot = profile.periodFor(lesson.dayPart, lesson.periodIndex);
+      final slot = slotFor(day, lesson.dayPart, lesson.periodIndex);
       final subject = profile.subjectById(lesson.subjectId);
 
       // 3. Nghỉ riêng tiết này.
@@ -242,7 +261,7 @@ class ScheduleEngine {
             periodIndex: index,
             dayPart: part,
             status: LessonStatus.makeup,
-            slot: profile.periodFor(part, index),
+            slot: slotFor(day, part, index),
             subject: profile.subjectById(e.subjectId),
             lessonId: e.lessonId,
             teacher: e.teacher,

@@ -1,3 +1,6 @@
+import '../logic/bell_calc.dart';
+import '../logic/timetable_editions.dart';
+import '../models/bell_config.dart';
 import '../models/date_key.dart';
 import '../models/enums.dart';
 import '../models/ids.dart';
@@ -7,7 +10,19 @@ import '../models/profile.dart';
 import '../models/settings.dart';
 import '../models/subject.dart';
 import '../models/tasks.dart';
+import 'bell_defaults.dart';
 import 'subject_catalog.dart';
+
+/// Một môn trong dữ liệu mẫu: khóa tra màu gợi ý, tên đầy đủ, tên viết tắt
+/// như học sinh vẫn viết trên bảng, và màu riêng nếu không có trong danh mục.
+class _SampleSubject {
+  const _SampleSubject(this.key, this.name, this.short, {this.color});
+
+  final String key;
+  final String name;
+  final String short;
+  final int? color;
+}
 
 /// Hồ sơ mẫu dùng cho ảnh giới thiệu, bản demo và phần App Review của Apple.
 ///
@@ -18,40 +33,34 @@ import 'subject_catalog.dart';
 /// ĐÂY LÀ DỮ LIỆU GIẢ LẬP. Không phải dữ liệu người dùng thật, và không lấy từ
 /// trường học nào.
 abstract final class SampleData {
-  /// Tên môn trong dữ liệu mẫu viết sẵn bằng tiếng Việt.
+  /// Môn trong dữ liệu mẫu, đúng theo thời khóa biểu thật của một lớp 10
+  /// (áp dụng từ 09/11/2026): tên đầy đủ và tên viết tắt như học sinh vẫn viết
+  /// trên bảng ("Lý", "Văn", "GDTC", "QPAN", "SHL"...).
   ///
   /// Môn học là **dữ liệu người dùng nhập**, nên không được tự dịch khi đổi
   /// ngôn ngữ (BRD 2.3). Bộ ảnh tiếng Anh vẫn thấy tên môn tiếng Việt, đúng như
   /// một học sinh Việt Nam tự nhập.
-  static const Map<String, String> _subjectNames = {
-    'math': 'Toán',
-    'literature': 'Ngữ văn',
-    'english': 'Tiếng Anh',
-    'physics': 'Vật lí',
-    'chemistry': 'Hóa học',
-    'biology': 'Sinh học',
-    'history': 'Lịch sử',
-    'geography': 'Địa lí',
-    'civics': 'GDCD',
-    'it': 'Tin học',
-    'pe': 'Thể dục',
-    'technology': 'Công nghệ',
-  };
-
-  static const Map<String, String> _subjectShort = {
-    'math': 'Toán',
-    'literature': 'Văn',
-    'english': 'Anh',
-    'physics': 'Lí',
-    'chemistry': 'Hóa',
-    'biology': 'Sinh',
-    'history': 'Sử',
-    'geography': 'Địa',
-    'civics': 'GDCD',
-    'it': 'Tin',
-    'pe': 'TD',
-    'technology': 'CN',
-  };
+  static const List<_SampleSubject> _specs = [
+    _SampleSubject('math', 'Toán', 'Toán'),
+    _SampleSubject('literature', 'Ngữ văn', 'Văn'),
+    _SampleSubject('english', 'Tiếng Anh', 'Anh'),
+    _SampleSubject('physics', 'Vật lí', 'Lý'),
+    _SampleSubject('chemistry', 'Hóa học', 'Hóa'),
+    _SampleSubject('biology', 'Sinh học', 'Sinh'),
+    _SampleSubject('geography', 'Địa lí', 'Địa'),
+    _SampleSubject('pe', 'Giáo dục thể chất', 'GDTC'),
+    _SampleSubject('defence', 'Giáo dục quốc phòng và an ninh', 'QPAN'),
+    _SampleSubject('local_edu', 'Giáo dục địa phương', 'GDĐP'),
+    _SampleSubject('experience', 'Hoạt động trải nghiệm', 'HĐTN'),
+    _SampleSubject('flag_ceremony', 'Chào cờ', 'Chào cờ'),
+    _SampleSubject('homeroom', 'Sinh hoạt lớp', 'SHL'),
+    // Chuyên đề học tập: môn lớp 10 có trong thời khóa biểu thật nhưng không
+    // có trong danh mục gợi ý, nên học sinh phải tự thêm.
+    _SampleSubject('bio_topic', 'Chuyên đề học tập Sinh học', 'Sinh CĐHT',
+        color: 0xFF1FA84A),
+    _SampleSubject('chem_topic', 'Chuyên đề học tập Hóa học', 'Hóa CĐHT',
+        color: 0xFF0FA394),
+  ];
 
   /// Tạo hồ sơ mẫu đầy đủ.
   ///
@@ -68,84 +77,126 @@ abstract final class SampleData {
     };
 
     final subjects = <String, Subject>{};
-    for (final entry in _subjectNames.entries) {
-      final spec = catalog[entry.key];
-      subjects[entry.key] = Subject(
-        id: 'sub-${entry.key}',
-        name: entry.value,
-        colorValue: spec?.colorValue ?? SubjectCatalog.fallbackColor,
-        shortName: _subjectShort[entry.key],
+    for (final spec in _specs) {
+      final suggested = catalog[spec.key];
+      subjects[spec.key] = Subject(
+        id: 'sub-${spec.key}',
+        name: spec.name,
+        colorValue:
+            spec.color ?? suggested?.colorValue ?? SubjectCatalog.fallbackColor,
+        shortName: spec.short,
       );
     }
 
     String id(String key) => subjects[key]!.id;
 
-    // Thời khóa biểu một tuần của lớp 10: học buổi sáng 5 tiết, thứ Hai đến
-    // thứ Sáu, thêm hai tiết chiều thứ Ba và thứ Năm.
+    // Thời khóa biểu thật của một lớp 10 (áp dụng từ 09/11/2026): sáng 5 tiết,
+    // chiều 3 tiết thứ Ba và thứ Tư, thứ Hai đến thứ Sáu. Tên giáo viên viết
+    // tắt đúng như trên bảng của trường. Thứ Ba, thứ Tư, thứ Năm tan học sớm
+    // sau tiết 4 buổi sáng, nên tiết 5 để trống.
     final lessons = <Lesson>[
       // Thứ Hai
-      _l(1, DayPart.morning, 1, id('math')),
-      _l(1, DayPart.morning, 2, id('literature')),
-      _l(1, DayPart.morning, 3, id('english')),
-      _l(1, DayPart.morning, 4, id('physics')),
-      _l(1, DayPart.morning, 5, id('civics')),
+      _l(1, DayPart.morning, 1, id('flag_ceremony'), 'N.Dung'),
+      _l(1, DayPart.morning, 2, id('physics'), 'K.Anh'),
+      _l(1, DayPart.morning, 3, id('chemistry'), 'Hà'),
+      _l(1, DayPart.morning, 4, id('math'), 'P.Anh'),
+      _l(1, DayPart.morning, 5, id('math'), 'P.Anh'),
       // Thứ Ba
-      _l(2, DayPart.morning, 1, id('chemistry')),
-      _l(2, DayPart.morning, 2, id('math')),
-      _l(2, DayPart.morning, 3, id('geography')),
-      _l(2, DayPart.morning, 4, id('biology')),
-      _l(2, DayPart.morning, 5, id('english')),
-      _l(2, DayPart.afternoon, 1, id('pe')),
-      _l(2, DayPart.afternoon, 2, id('technology')),
+      _l(2, DayPart.morning, 1, id('geography'), 'Đinh'),
+      _l(2, DayPart.morning, 2, id('biology'), 'T.Hương'),
+      _l(2, DayPart.morning, 3, id('literature'), 'D.Hiếu'),
+      _l(2, DayPart.morning, 4, id('literature'), 'D.Hiếu'),
+      _l(2, DayPart.afternoon, 1, id('bio_topic'), 'T.Hương'),
+      _l(2, DayPart.afternoon, 2, id('literature'), 'D.Hiếu'),
+      _l(2, DayPart.afternoon, 3, id('pe'), 'N.Hào'),
       // Thứ Tư
-      _l(3, DayPart.morning, 1, id('literature')),
-      _l(3, DayPart.morning, 2, id('literature')),
-      _l(3, DayPart.morning, 3, id('math')),
-      _l(3, DayPart.morning, 4, id('history')),
-      _l(3, DayPart.morning, 5, id('it')),
+      _l(3, DayPart.morning, 1, id('biology'), 'T.Hương'),
+      _l(3, DayPart.morning, 2, id('defence'), 'Tuyền'),
+      _l(3, DayPart.morning, 3, id('local_edu'), 'Q.Vân'),
+      _l(3, DayPart.morning, 4, id('math'), 'Điền'),
+      _l(3, DayPart.afternoon, 1, id('chem_topic'), 'Hà'),
+      _l(3, DayPart.afternoon, 2, id('experience'), 'Thi'),
+      _l(3, DayPart.afternoon, 3, id('english'), 'N.Dung'),
       // Thứ Năm
-      _l(4, DayPart.morning, 1, id('physics')),
-      _l(4, DayPart.morning, 2, id('english')),
-      _l(4, DayPart.morning, 3, id('chemistry')),
-      _l(4, DayPart.morning, 4, id('math')),
-      _l(4, DayPart.morning, 5, id('geography')),
-      _l(4, DayPart.afternoon, 1, id('it')),
-      _l(4, DayPart.afternoon, 2, id('biology')),
+      _l(4, DayPart.morning, 1, id('english'), 'N.Dung'),
+      _l(4, DayPart.morning, 2, id('english'), 'N.Dung'),
+      _l(4, DayPart.morning, 3, id('geography'), 'Đinh'),
+      _l(4, DayPart.morning, 4, id('math'), 'P.Anh'),
       // Thứ Sáu
-      _l(5, DayPart.morning, 1, id('math')),
-      _l(5, DayPart.morning, 2, id('history')),
-      _l(5, DayPart.morning, 3, id('literature')),
-      _l(5, DayPart.morning, 4, id('english')),
-      _l(5, DayPart.morning, 5, id('pe')),
+      _l(5, DayPart.morning, 1, id('physics'), 'K.Anh'),
+      _l(5, DayPart.morning, 2, id('pe'), 'N.Hào'),
+      _l(5, DayPart.morning, 3, id('chemistry'), 'Hà'),
+      _l(5, DayPart.morning, 4, id('biology'), 'N.Hiếu'),
+      _l(5, DayPart.morning, 5, id('homeroom'), 'N.Dung'),
     ];
 
+    // Khung giờ của hồ sơ mẫu: đúng khung giờ mặc định của hồ sơ THPT mới
+    // (BR-25, mục 25.11): truy bài 7:00, tiết 1 lúc 7:15, sáng 5 tiết; chiều
+    // truy bài 14:00, 3 tiết. Khớp thời khóa biểu mẫu (sáng tối đa 5 tiết,
+    // chiều tối đa 3 tiết) mà không cần tùy chỉnh.
+    const bellSchedule = BellDefaults.schedule;
+    const bell = BellConfig(
+      schedules: [bellSchedule],
+      activeId: BellDefaults.scheduleId,
+    );
+    final periods = BellCalc.timeline(bellSchedule).toPeriodSlots();
+
+    // Hạn bài tập và ngày kiểm tra phải rơi vào ngày môn đó CÓ TIẾT, và giờ
+    // kiểm tra phải đúng giờ của tiết (BRD 2.3: các ảnh trong một bộ phải khớp
+    // nhau). Cách làm: lấy "hôm nay" cộng vài ngày, rồi dời tới ngày đầu tiên
+    // có tiết của môn đó. Nhờ vậy dữ liệu đúng với mọi ngày chạy, không chỉ
+    // thứ Hai 23/11.
+    DateKey dueOf(String key, int afterDays) =>
+        _firstLessonFrom(lessons, id(key), now.addDays(afterDays)).date;
+
+    ({DateKey date, MinuteOfDay start}) examSlot(
+      String key,
+      int afterDays, {
+      DayPart? part,
+      int? period,
+    }) {
+      final hit = _firstLessonFrom(
+        lessons,
+        id(key),
+        now.addDays(afterDays),
+        part: part,
+        period: period,
+      );
+      final slot = periods.firstWhere(
+        (p) =>
+            p.dayPart == hit.lesson.dayPart && p.index == hit.lesson.periodIndex,
+      );
+      return (date: hit.date, start: slot.start);
+    }
+
     final homework = <Homework>[
+      // Hạn "ngày mai" khi chạy vào thứ Hai: Ngữ văn có tiết thứ Ba.
       Homework(
         id: 'hw-1',
-        subjectId: id('math'),
-        title: 'Làm bài 5 đến bài 8 trang 47',
-        due: now.addDays(1),
+        subjectId: id('literature'),
+        title: 'Soạn bài Thu hứng',
+        due: dueOf('literature', 1),
         assigned: now,
       ),
       Homework(
         id: 'hw-2',
-        subjectId: id('literature'),
-        title: 'Soạn bài Thu hứng',
-        due: now.addDays(2),
+        subjectId: id('math'),
+        title: 'Làm bài 5 đến bài 8 trang 47',
+        due: dueOf('math', 1),
         assigned: now,
       ),
       Homework(
         id: 'hw-3',
         subjectId: id('english'),
         title: 'Viết đoạn văn 120 từ về gia đình',
-        due: now.addDays(3),
+        due: dueOf('english', 3),
         assigned: now,
       ),
       Homework(
         id: 'hw-4',
         subjectId: id('chemistry'),
         title: 'Cân bằng phương trình bài 3',
-        due: now,
+        due: dueOf('chemistry', 0),
         assigned: now.addDays(-2),
         state: HomeworkState.done,
       ),
@@ -153,25 +204,49 @@ abstract final class SampleData {
         id: 'hw-5',
         subjectId: id('physics'),
         title: 'Ôn công thức chuyển động thẳng',
-        due: now.addDays(5),
+        // Vật lí chỉ có tiết thứ Hai và thứ Sáu: không đặt hạn vào thứ Bảy.
+        due: dueOf('physics', 4),
       ),
     ];
+
+    // Mỗi bài kiểm tra rơi đúng ngày có tiết của môn đó và đúng giờ của tiết ấy
+    // (học sinh kiểm tra ngay trong giờ học môn đó).
+    final midtermSlot = examSlot(
+      'math',
+      3,
+      part: DayPart.morning,
+      period: 4,
+    );
+    final periodicSlot = examSlot(
+      'english',
+      9,
+      part: DayPart.morning,
+      period: 1,
+    );
+    final quizSlot = examSlot(
+      'literature',
+      1,
+      part: DayPart.morning,
+      period: 4,
+    );
+    final finalSlot = examSlot('physics', 11, part: DayPart.morning, period: 1);
 
     final exams = <Exam>[
       Exam(
         id: 'ex-1',
         subjectId: id('math'),
-        date: now.addDays(6),
+        date: midtermSlot.date,
         kind: ExamKind.midterm,
-        start: const MinuteOfDay(7 * 60 + 30),
+        start: midtermSlot.start,
         room: 'P.204',
         scope: 'Chương 1 và chương 2',
       ),
       Exam(
         id: 'ex-2',
         subjectId: id('english'),
-        date: now.addDays(9),
+        date: periodicSlot.date,
         kind: ExamKind.periodic,
+        start: periodicSlot.start,
         scope: 'Unit 1 đến Unit 3',
       ),
       // Thêm hai bài nữa cho đủ các loại kiểm tra: ảnh giới thiệu trên App
@@ -180,17 +255,17 @@ abstract final class SampleData {
       Exam(
         id: 'ex-3',
         subjectId: id('literature'),
-        date: now.addDays(2),
+        date: quizSlot.date,
         kind: ExamKind.quiz,
-        start: const MinuteOfDay(9 * 60 + 45),
+        start: quizSlot.start,
         scope: 'Thu hứng và Tự tình',
       ),
       Exam(
         id: 'ex-4',
         subjectId: id('physics'),
-        date: now.addDays(12),
+        date: finalSlot.date,
         kind: ExamKind.finalTerm,
-        start: const MinuteOfDay(7 * 60 + 30),
+        start: finalSlot.start,
         room: 'P.301',
         scope: 'Toàn bộ học kỳ I',
         remindDaysBefore: 5,
@@ -234,7 +309,7 @@ abstract final class SampleData {
         kind: ScheduleExceptionKind.lessonOff,
         date: monday.addDays(4),
         dayPart: DayPart.morning,
-        periodIndex: 5,
+        periodIndex: 2,
         note: 'Sân trường có hội diễn',
       ),
     ];
@@ -275,7 +350,8 @@ abstract final class SampleData {
       exams: exams,
       personalEvents: events,
       supplies: supplies,
-      periods: PeriodSlot.defaultsFor(EducationLevel.highSchool),
+      periods: periods,
+      bell: bell,
       years: [year],
       activeYearId: year.id,
       settings: const ProfileSettings(themeId: 'default'),
@@ -291,23 +367,74 @@ abstract final class SampleData {
     );
   }
 
-  static Lesson _l(int weekday, DayPart part, int period, String subjectId) =>
-      Lesson(
-        id: 'les-$weekday-${part.index}-$period',
-        subjectId: subjectId,
-        weekday: weekday,
-        dayPart: part,
-        periodIndex: period,
-      );
+  /// Ngày đầu tiên, tính từ [from] trở đi, mà môn [subjectId] có tiết, kèm tiết
+  /// đó. [part] và [period] thu hẹp tiết cần tìm (ví dụ chỉ tiết 4 buổi sáng).
+  ///
+  /// Dùng để đặt hạn bài tập và ngày kiểm tra của dữ liệu mẫu vào đúng ngày có
+  /// tiết, đúng với mọi ngày chạy chứ không chỉ thứ Hai 23/11 (BRD 2.3).
+  static ({DateKey date, Lesson lesson}) _firstLessonFrom(
+    List<Lesson> lessons,
+    String subjectId,
+    DateKey from, {
+    DayPart? part,
+    int? period,
+  }) {
+    // Một tuần là đủ để gặp mọi thứ; lấy hai tuần cho chắc.
+    for (var i = 0; i < 14; i++) {
+      final date = from.addDays(i);
+      final hits = lessons
+          .where(
+            (l) =>
+                l.subjectId == subjectId &&
+                l.weekday == date.weekday &&
+                (part == null || l.dayPart == part) &&
+                (period == null || l.periodIndex == period),
+          )
+          .toList()
+        ..sort((a, b) {
+          final byPart = a.dayPart.index.compareTo(b.dayPart.index);
+          return byPart != 0 ? byPart : a.periodIndex.compareTo(b.periodIndex);
+        });
+      if (hits.isNotEmpty) return (date: date, lesson: hits.first);
+    }
+    throw StateError('Dữ liệu mẫu: môn $subjectId không có tiết nào');
+  }
+
+  /// Một tiết của thời khóa biểu mẫu. Giáo viên ghi theo từng tiết, vì cùng một
+  /// môn có thể do nhiều thầy cô dạy trong một lớp (ví dụ Toán có hai người).
+  static Lesson _l(
+    int weekday,
+    DayPart part,
+    int period,
+    String subjectId,
+    String teacher,
+  ) => Lesson(
+    id: 'les-$weekday-${part.index}-$period',
+    subjectId: subjectId,
+    weekday: weekday,
+    dayPart: part,
+    periodIndex: period,
+    teacher: teacher,
+  );
 
   /// Danh sách sách vở gợi ý từ thời khóa biểu (BR-18).
   ///
   /// Chỉ **gợi ý**: người dùng phải sửa được, và app không tự khẳng định học
   /// sinh cần mang gì khi chưa khai báo (BRD BR-18).
-  static List<SupplyItem> suggestFromTimetable(StudentProfile profile) {
+  ///
+  /// Chỉ đọc các tiết của đợt thời khóa biểu đang có hiệu lực vào [today] (mặc
+  /// định là hôm nay). Đọc cả mọi đợt sẽ gợi ý cả môn đã bỏ ở đợt mới (BR-22).
+  static List<SupplyItem> suggestFromTimetable(
+    StudentProfile profile, {
+    DateKey? today,
+  }) {
     final out = <SupplyItem>[];
     final seen = <String>{};
-    for (final lesson in profile.lessons) {
+    final current = TimetableEditions.lessonsOn(
+      profile,
+      today ?? DateKey.today(),
+    );
+    for (final lesson in current) {
       final subject = profile.subjectById(lesson.subjectId);
       if (subject == null) continue;
       final key = '${subject.id}#${lesson.weekday}';

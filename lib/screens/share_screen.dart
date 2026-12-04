@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../logic/share_codec.dart';
+import '../services/temp_files.dart';
 import '../style/glass.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
@@ -44,13 +45,27 @@ class _ShareScreenState extends State<ShareScreen> {
   bool _copied = false;
   bool _busy = false;
 
+  /// Hiện cả chuỗi mã hay chỉ vài dòng đầu (B6). Chuỗi mã dài cả nửa màn hình
+  /// và người dùng không cần đọc nó: họ chỉ cần bấm sao chép.
+  bool _showFullCode = false;
+
+  /// Kèm tên giáo viên (BR-23). Mặc định tắt: tên giáo viên là thông tin của
+  /// người khác, chỉ gửi khi người dùng tự bật.
+  bool _includeTeachers = false;
+
   @override
   void initState() {
     super.initState();
+    _rebuildPayload();
+  }
+
+  /// Mã hóa lại chuỗi chia sẻ theo lựa chọn hiện tại.
+  void _rebuildPayload() {
     final profile = widget.controller.activeProfile;
-    if (profile != null && profile.lessons.isNotEmpty) {
-      _payload = ShareCodec.encode(profile);
-    }
+    _payload = profile != null && profile.lessons.isNotEmpty
+        ? ShareCodec.encode(profile, includeTeachers: _includeTeachers)
+        : '';
+    _copied = false;
   }
 
   Future<void> _copyCode() async {
@@ -71,9 +86,10 @@ class _ShareScreenState extends State<ShareScreen> {
     );
 
     setState(() => _busy = true);
+    File? file;
     try {
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/ihuou-tkb.txt');
+      file = File('${dir.path}/ihuou-tkb.txt');
       await file.writeAsString(_payload);
       await Share.shareXFiles(
         [XFile(file.path)],
@@ -86,6 +102,8 @@ class _ShareScreenState extends State<ShareScreen> {
         SnackBar(content: Text(l10n.errorSomethingWrong)),
       );
     } finally {
+      // File chia sẻ không được nằm lại trong thư mục tạm (F-19).
+      await deleteTempFile(file);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -129,8 +147,10 @@ class _ShareScreenState extends State<ShareScreen> {
               ],
             ),
           ),
-          const SizedBox(height: Insets.lg),
+          const SizedBox(height: Insets.md),
 
+          // Thứ tự: chọn cách gửi, chọn có kèm giáo viên không, rồi nút bấm
+          // ngay bên dưới (B6). Trước đây nút nằm dưới cả khối mã dài.
           Wrap(
             spacing: Insets.sm,
             runSpacing: Insets.sm,
@@ -143,6 +163,25 @@ class _ShareScreenState extends State<ShareScreen> {
                   onSelected: (_) => setState(() => _way = way),
                 ),
             ],
+          ),
+          const SizedBox(height: Insets.md),
+
+          // Công tắc kèm tên giáo viên, mặc định tắt (BR-23).
+          AppCard(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Insets.screen,
+              vertical: Insets.xs,
+            ),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _includeTeachers,
+              onChanged: (v) => setState(() {
+                _includeTeachers = v;
+                _rebuildPayload();
+              }),
+              title: Text(l10n.shareIncludeTeachers),
+              subtitle: Text(l10n.shareIncludeTeachersHelp),
+            ),
           ),
           const SizedBox(height: Insets.lg),
 
@@ -171,36 +210,54 @@ class _ShareScreenState extends State<ShareScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard(
-          child: SelectableText(
-            _payload,
-            // Chuỗi mã đọc bằng mắt để đối chiếu, nên giãn chữ cho dễ phân
-            // biệt ký tự giống nhau.
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              letterSpacing: 0.6,
-              height: 1.5,
-            ),
-          ),
-        ),
-        const SizedBox(height: Insets.md),
+        // Nút chính nằm ngay dưới công tắc giáo viên (B6).
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton.icon(
             onPressed: _copyCode,
             icon: Icon(_copied ? Icons.check : Icons.copy_outlined),
-            label: Text(_copied ? l10n.actionCopied : l10n.actionCopy),
+            label: Text(_copied ? l10n.actionCopied : l10n.shareCopyCode),
           ),
         ),
-        const SizedBox(height: Insets.md),
+        const SizedBox(height: Insets.sm),
         Text(
           l10n.shareCodeHelp,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
         ),
+        const SizedBox(height: Insets.md),
+        // Chuỗi mã chỉ để đối chiếu bằng mắt: thu còn 3 dòng, bấm "Xem toàn bộ
+        // mã" mới mở hết. Chuỗi thật vẫn nguyên vẹn khi sao chép.
+        AppCard(
+          child: _showFullCode
+              ? SelectableText(_payload, style: _codeStyle(context))
+              : Text(
+                  _payload,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: _codeStyle(context),
+                ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () => setState(() => _showFullCode = !_showFullCode),
+            child: Text(
+              _showFullCode ? l10n.shareHideFullCode : l10n.shareShowFullCode,
+            ),
+          ),
+        ),
       ],
     );
   }
+
+  /// Kiểu chữ của chuỗi mã: giãn chữ cho dễ phân biệt ký tự giống nhau.
+  TextStyle? _codeStyle(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall?.copyWith(
+        letterSpacing: 0.6,
+        height: 1.5,
+      );
 
   Widget _fileSection(BuildContext context, AppLocalizations l10n) {
     final t = context.glass;

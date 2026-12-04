@@ -52,7 +52,10 @@ abstract final class SubjectCatalog {
     SuggestedSubject('art', 0xFFCB30E0),
     SuggestedSubject('music', 0xFFFF2D55),
     SuggestedSubject('pe', 0xFF30D158),
+    SuggestedSubject('local_edu', 0xFFAC7F5E),
     SuggestedSubject('experience', 0xFFFFCC00),
+    SuggestedSubject('flag_ceremony', 0xFFFF383C),
+    SuggestedSubject('homeroom', 0xFF34C759),
   ];
 
   static const List<SuggestedSubject> _highSchool = [
@@ -69,8 +72,12 @@ abstract final class SubjectCatalog {
     SuggestedSubject('technology', 0xFF8E8E93),
     SuggestedSubject('pe', 0xFF30D158),
     SuggestedSubject('defence', 0xFF6C6C70),
+    SuggestedSubject('local_edu', 0xFFAC7F5E),
     SuggestedSubject('experience', 0xFFFFCC00),
     SuggestedSubject('career', 0xFFCB30E0),
+    // Không phải môn học nhưng có mặt trong thời khóa biểu thật của trường.
+    SuggestedSubject('flag_ceremony', 0xFFFF383C),
+    SuggestedSubject('homeroom', 0xFF34C759),
   ];
 
   static List<SuggestedSubject> forLevel(EducationLevel level) =>

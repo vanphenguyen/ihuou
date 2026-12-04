@@ -437,6 +437,280 @@ void main() {
         expect(engine.resolve(monday.addDays(i)).weekPattern, thisWeek);
       }
     });
+
+    const oddEven = WeekCycle(mode: WeekCycleMode.oddEven);
+
+    test('chẵn lẻ: tuần 28/12/2026 và 4/1/2027 khác mẫu nhau', () {
+      // 2026 có tuần ISO 53. Cách cũ (theo số tuần ISO) cho hai tuần A liên
+      // tiếp ở hai tuần này. Cách mới luân phiên liên tục từ mốc cố định.
+      expect(isoWeekNumber(const DateKey(2026, 12, 28)), 53);
+      expect(isoWeekNumber(const DateKey(2027, 1, 4)), 1);
+      final a = oddEven.patternOn(const DateKey(2026, 12, 28));
+      final b = oddEven.patternOn(const DateKey(2027, 1, 4));
+      expect(a, WeekPattern.weekA);
+      expect(b, WeekPattern.weekB);
+      expect(a, isNot(b));
+    });
+
+    test('chẵn lẻ: mốc 29/12/2025 là tuần A, và 2026 giữ kết quả cũ', () {
+      expect(
+        oddEven.patternOn(const DateKey(2025, 12, 29)),
+        WeekPattern.weekA,
+      );
+      // Cả năm 2026: trùng cách cũ (số tuần ISO lẻ là A, chẵn là B).
+      var d = const DateKey(2026, 1, 1);
+      while (d.isBefore(const DateKey(2026, 12, 28))) {
+        final old = isoWeekNumber(d).isOdd ? WeekPattern.weekA : WeekPattern.weekB;
+        expect(oddEven.patternOn(d), old, reason: '$d');
+        d = d.addDays(1);
+      }
+    });
+
+    test('chẵn lẻ: tuần liên tiếp luôn xen kẽ trong 2026-2028', () {
+      var weekStart = const DateKey(2025, 12, 29);
+      var prev = oddEven.patternOn(weekStart);
+      const end = DateKey(2029, 1, 1);
+      var weeks = 0;
+      while (weekStart.addDays(7).isBefore(end)) {
+        weekStart = weekStart.addDays(7);
+        final cur = oddEven.patternOn(weekStart);
+        expect(cur, isNot(prev), reason: 'tuần bắt đầu $weekStart');
+        // Mọi ngày trong tuần cùng một mẫu.
+        for (var i = 1; i < 7; i++) {
+          expect(
+            oddEven.patternOn(weekStart.addDays(i)),
+            cur,
+            reason: '$weekStart+$i',
+          );
+        }
+        prev = cur;
+        weeks++;
+      }
+      expect(weeks, greaterThan(150));
+    });
+
+    test('chẵn lẻ: tuần trước mốc cũng xen kẽ đúng', () {
+      expect(oddEven.patternOn(const DateKey(2025, 12, 22)), WeekPattern.weekB);
+      expect(oddEven.patternOn(const DateKey(2025, 12, 15)), WeekPattern.weekA);
+    });
+
+    test('chẵn lẻ: đầu tuần Chủ nhật cũng luân phiên liên tục', () {
+      var sunday = const DateKey(2025, 12, 28);
+      var prev = oddEven.patternOn(sunday, firstWeekday: DateTime.sunday);
+      for (var i = 0; i < 160; i++) {
+        sunday = sunday.addDays(7);
+        final cur = oddEven.patternOn(sunday, firstWeekday: DateTime.sunday);
+        expect(cur, isNot(prev), reason: '$sunday');
+        prev = cur;
+      }
+    });
+  });
+
+  group('thứ tự ưu tiên ngoại lệ: dayOff > partOff > lessonOff > '
+      'lessonChanged > makeup', () {
+    // Hai tiết thứ Hai: l1 sáng tiết 1 (Toán), l2 chiều tiết 1 (Thể dục).
+    final lessons = [
+      _lesson(id: 'l1', subjectId: 's-math'),
+      _lesson(
+        id: 'l2',
+        subjectId: 's-pe',
+        part: DayPart.afternoon,
+      ),
+    ];
+
+    ScheduleException dayOff() => ScheduleException(
+      id: 'x-day',
+      kind: ScheduleExceptionKind.dayOff,
+      date: monday,
+      note: 'nghỉ cả ngày',
+    );
+    ScheduleException partOff([DayPart part = DayPart.morning]) =>
+        ScheduleException(
+          id: 'x-part',
+          kind: ScheduleExceptionKind.partOff,
+          date: monday,
+          dayPart: part,
+        );
+    ScheduleException lessonOff(String lessonId) => ScheduleException(
+      id: 'x-off-$lessonId',
+      kind: ScheduleExceptionKind.lessonOff,
+      date: monday,
+      lessonId: lessonId,
+    );
+    ScheduleException changed(String lessonId) => ScheduleException(
+      id: 'x-chg-$lessonId',
+      kind: ScheduleExceptionKind.lessonChanged,
+      date: monday,
+      lessonId: lessonId,
+      subjectId: 's-lit',
+    );
+    ScheduleException makeup({
+      DayPart part = DayPart.morning,
+      int period = 2,
+    }) => ScheduleException(
+      id: 'x-makeup-${part.name}-$period',
+      kind: ScheduleExceptionKind.makeupLesson,
+      date: monday,
+      dayPart: part,
+      periodIndex: period,
+      subjectId: 's-lit',
+    );
+
+    ResolvedDay resolveWith(List<ScheduleException> ex) => ScheduleEngine(
+      _profile(lessons: lessons, exceptions: ex),
+    ).resolve(monday);
+
+    /// Tóm tắt kết quả thành chuỗi để so hai thứ tự khai báo.
+    String sig(ResolvedDay d) {
+      final items = d.lessons.map(
+        (l) =>
+            '${l.lessonId}/${l.dayPart.name}/${l.periodIndex}/'
+            '${l.status.name}/${l.subject?.id}',
+      );
+      return '${d.dayOff}|${items.join(',')}';
+    }
+
+    /// Kết quả không phụ thuộc thứ tự ngoại lệ trong danh sách.
+    ResolvedDay both(ScheduleException a, ScheduleException b) {
+      final ab = resolveWith([a, b]);
+      final ba = resolveWith([b, a]);
+      expect(sig(ab), sig(ba), reason: 'kết quả phụ thuộc thứ tự khai báo');
+      return ab;
+    }
+
+    ResolvedLesson byId(ResolvedDay d, String id) =>
+        d.lessons.firstWhere((l) => l.lessonId == id);
+
+    // ----- Các cặp liền kề -----
+
+    test('nghỉ cả ngày thắng nghỉ buổi', () {
+      final d = both(dayOff(), partOff());
+      expect(d.dayOff, isTrue);
+      expect(d.dayOffNote, 'nghỉ cả ngày');
+      // Cả buổi chiều (không bị nghỉ buổi) cũng nghỉ vì nghỉ cả ngày.
+      expect(byId(d, 'l1').isCancelled, isTrue);
+      expect(byId(d, 'l2').isCancelled, isTrue);
+      // Chỉ nghỉ buổi thì ngày không bị đánh dấu nghỉ cả ngày.
+      expect(resolveWith([partOff()]).dayOff, isFalse);
+    });
+
+    test('nghỉ buổi thắng nghỉ một tiết: hai bên cộng lại, không loại nhau', () {
+      final d = both(partOff(), lessonOff('l2'));
+      expect(d.dayOff, isFalse);
+      expect(byId(d, 'l1').isCancelled, isTrue, reason: 'buổi sáng nghỉ');
+      expect(byId(d, 'l2').isCancelled, isTrue, reason: 'tiết chiều nghỉ');
+      // Tiết nằm trong buổi bị nghỉ vẫn là nghỉ, kể cả khi còn bị "nghỉ tiết".
+      final d2 = both(partOff(), lessonOff('l1'));
+      expect(byId(d2, 'l1').status, LessonStatus.cancelled);
+      expect(byId(d2, 'l2').status, LessonStatus.normal);
+    });
+
+    test('nghỉ một tiết thắng đổi tiết', () {
+      final d = both(lessonOff('l1'), changed('l1'));
+      final l1 = byId(d, 'l1');
+      expect(l1.status, LessonStatus.cancelled);
+      expect(l1.subject, isNull, reason: 'tiết nghỉ không còn môn mới');
+      expect(l1.originalSubject?.id, 's-math');
+      // Chỉ đổi tiết thì tiết được đổi.
+      expect(resolveWith([changed('l1')]).lessons.first.status,
+          LessonStatus.changed);
+    });
+
+    test('đổi tiết và học bù cùng một ô không loại nhau', () {
+      // Học bù là tiết thêm vào, không thay thế tiết gốc đã bị đổi.
+      final d = both(changed('l1'), makeup(period: 1));
+      final morning = d.lessons.where((l) => l.dayPart == DayPart.morning);
+      expect(morning.map((l) => l.status).toSet(), {
+        LessonStatus.changed,
+        LessonStatus.makeup,
+      });
+      expect(byId(d, 'l1').status, LessonStatus.changed);
+      expect(byId(d, 'l1').subject?.id, 's-lit');
+      expect(morning.length, 2);
+    });
+
+    // ----- Các cặp cách xa -----
+
+    test('nghỉ cả ngày thắng nghỉ một tiết', () {
+      final d = both(dayOff(), lessonOff('l1'));
+      expect(d.dayOff, isTrue);
+      expect(d.lessons.every((l) => l.isCancelled), isTrue);
+    });
+
+    test('nghỉ cả ngày thắng đổi tiết (mọi thứ tự khai báo)', () {
+      final d = both(dayOff(), changed('l1'));
+      expect(d.dayOff, isTrue);
+      expect(byId(d, 'l1').status, LessonStatus.cancelled);
+      expect(byId(d, 'l1').subject, isNull);
+    });
+
+    test('nghỉ cả ngày thắng học bù (mọi thứ tự khai báo)', () {
+      final d = both(dayOff(), makeup(part: DayPart.afternoon, period: 2));
+      expect(d.lessons.where((l) => l.status == LessonStatus.makeup), isEmpty);
+      expect(d.lessons.every((l) => l.isCancelled), isTrue);
+    });
+
+    test('nghỉ buổi thắng đổi tiết nhưng chỉ trong buổi đó', () {
+      final d = both(partOff(), changed('l1'));
+      expect(byId(d, 'l1').status, LessonStatus.cancelled);
+      // Đổi tiết ở buổi không bị nghỉ vẫn có hiệu lực.
+      final d2 = both(partOff(), changed('l2'));
+      expect(byId(d2, 'l1').status, LessonStatus.cancelled);
+      expect(byId(d2, 'l2').status, LessonStatus.changed);
+    });
+
+    test('nghỉ buổi thắng học bù trong buổi đó, không ảnh hưởng buổi khác', () {
+      final d = both(partOff(), makeup());
+      expect(d.lessons.where((l) => l.status == LessonStatus.makeup), isEmpty);
+      final d2 = both(partOff(), makeup(part: DayPart.afternoon, period: 2));
+      expect(
+        d2.lessons.where((l) => l.status == LessonStatus.makeup).length,
+        1,
+      );
+    });
+
+    test('nghỉ một tiết và học bù ở tiết khác cùng tồn tại', () {
+      final d = both(lessonOff('l1'), makeup());
+      expect(byId(d, 'l1').status, LessonStatus.cancelled);
+      expect(d.lessons.where((l) => l.status == LessonStatus.makeup).length, 1);
+    });
+
+    test('mẫu lịch gốc không bị sửa dù có đủ năm loại ngoại lệ', () {
+      final p = _profile(
+        lessons: lessons,
+        exceptions: [
+          dayOff(),
+          partOff(),
+          lessonOff('l1'),
+          changed('l1'),
+          makeup(),
+        ],
+      );
+      final d = ScheduleEngine(p).resolve(monday);
+      expect(d.dayOff, isTrue);
+      expect(d.lessons.every((l) => l.isCancelled), isTrue);
+      expect(d.lessons.where((l) => l.status == LessonStatus.makeup), isEmpty);
+      expect(p.lessons.length, 2);
+      expect(p.lessons.first.subjectId, 's-math');
+    });
+
+    test('không có nghỉ cả ngày thì bốn loại còn lại cùng áp dụng', () {
+      final d = ScheduleEngine(
+        _profile(
+          lessons: lessons,
+          exceptions: [
+            makeup(part: DayPart.afternoon, period: 3),
+            changed('l2'),
+            lessonOff('l1'),
+            partOff(DayPart.evening),
+          ],
+        ),
+      ).resolve(monday);
+      expect(d.dayOff, isFalse);
+      expect(byId(d, 'l1').status, LessonStatus.cancelled);
+      expect(byId(d, 'l2').status, LessonStatus.changed);
+      expect(d.lessons.where((l) => l.status == LessonStatus.makeup).length, 1);
+    });
   });
 
   group('tiện ích tuần và ngày học tiếp theo', () {

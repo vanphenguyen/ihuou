@@ -51,8 +51,12 @@ dependencies:
   clock: ^1.1.2
 
   # Nhắc tiết học, bài tập, kiểm tra (BR-07). Chỉ nhắc trên máy.
-  flutter_local_notifications: ^18.0.1
-  timezone: ^0.10.0
+  #
+  # Cùng bản với MemoMate (app của chủ dự án đã phát hành, nhắc chạy tốt trên
+  # iPhone). Bản 23 có `cancelAllPendingNotifications`: hủy các lời nhắc chưa nổ
+  # mà không xóa thông báo đã hiện nhưng người dùng chưa đọc.
+  flutter_local_notifications: ^23.0.2
+  timezone: ^0.11.2
 
   # Widget ngoài màn hình chính (BR-08): KHÔNG có trong bản 1. Gói
   # `home_widget` đã gỡ vì thiếu PrivacyInfo.xcprivacy. Thêm lại ở bản sau,
@@ -69,7 +73,6 @@ flutter:
   generate: true
 
   assets:
-    - assets/subjects/
     # Linh vật theo theme (1..7 là các tư thế, xem lib/style/mascot.dart).
     - assets/mascot/bloom/
     - assets/mascot/explorer/

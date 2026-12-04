@@ -424,6 +424,197 @@ void main() {
     });
   });
 
+  group('ReminderPlanner mặc định (không truyền maxSlots)', () {
+    const all = ReminderSettings(
+      nextLesson: true,
+      nextLessonMinutesBefore: 10,
+      tomorrowSchedule: true,
+      homeworkDue: true,
+      homeworkDaysBefore: 1,
+      exams: true,
+      examDaysBefore: 2,
+      scheduleChanges: true,
+    );
+
+    /// Thứ tự ưu tiên ghi trong CLAUDE.md và reminder_plan.dart.
+    const priority = [
+      ReminderKind.change,
+      ReminderKind.exam,
+      ReminderKind.homework,
+      ReminderKind.tomorrow,
+      ReminderKind.lesson,
+    ];
+
+    // Thứ Hai đến Chủ nhật, mỗi ngày 5 tiết sáng có khung giờ.
+    List<Lesson> weekLessons() => [
+      for (var d = 1; d <= 7; d++)
+        for (var p = 1; p <= 5; p++) _lesson(weekday: d, period: p),
+    ];
+
+    ScheduleException dayOff(String id, DateKey date) => ScheduleException(
+      id: id,
+      kind: ScheduleExceptionKind.dayOff,
+      date: date,
+    );
+
+    Set<int> idsOf(List<PlannedReminder> list, ReminderKind kind) => {
+      for (final r in list)
+        if (r.kind == kind) r.id,
+    };
+
+    test('giá trị mặc định là 60 chỗ và nhìn trước 14 ngày', () {
+      const planner = ReminderPlanner();
+      expect(planner.maxSlots, 60);
+      expect(planner.horizonDays, 14);
+      // iPhone giữ tối đa 64: mặc định phải thấp hơn.
+      expect(planner.maxSlots, lessThan(64));
+    });
+
+    test('cả 5 nhóm bật: tối đa 60, nhóm cao lấy chỗ trước nhóm thấp', () {
+      final profile = _profile(
+        reminders: all,
+        lessons: weekLessons(),
+        homework: [
+          for (var i = 0; i < 4; i++)
+            Homework(
+              id: 'h$i',
+              subjectId: 's1',
+              title: 'Bài $i',
+              due: DateKey(2026, 11, 26 + i),
+            ),
+        ],
+        exams: [
+          Exam(
+            id: 'e1',
+            subjectId: 's1',
+            date: const DateKey(2026, 11, 30),
+            kind: ExamKind.midterm,
+          ),
+          Exam(
+            id: 'e2',
+            subjectId: 's1',
+            date: const DateKey(2026, 12, 2),
+            kind: ExamKind.quiz,
+          ),
+        ],
+        exceptions: [
+          dayOff('x1', const DateKey(2026, 11, 25)),
+          dayOff('x2', const DateKey(2026, 12, 1)),
+        ],
+      );
+
+      final plan = const ReminderPlanner().plan(profile, now: now);
+      // Bản không giới hạn: mã số lời nhắc không đổi theo maxSlots nên dùng
+      // để biết lời nhắc nào đã bị cắt.
+      final full = const ReminderPlanner(maxSlots: 1000).plan(profile, now: now);
+
+      // Dữ liệu phải đủ để việc cắt có nghĩa: cả 5 nhóm có mặt, tổng vượt 60.
+      for (final kind in ReminderKind.values) {
+        expect(idsOf(full, kind), isNotEmpty, reason: 'thiếu nhóm $kind');
+      }
+      expect(full.length, greaterThan(60));
+
+      expect(plan.length, 60);
+      expect(plan.map((r) => r.id).toSet().length, 60, reason: 'mã trùng');
+      for (final r in plan) {
+        expect(idsOf(full, r.kind), contains(r.id));
+      }
+
+      // Đếm từng nhóm. Bốn nhóm cao đủ chỗ (2 + 2 + 4 + 11 = 19), phần còn
+      // lại (41) dành cho các tiết học.
+      int count(ReminderKind k) => idsOf(plan, k).length;
+      expect(count(ReminderKind.change), 2);
+      expect(count(ReminderKind.exam), 2);
+      expect(count(ReminderKind.homework), 4);
+      expect(count(ReminderKind.tomorrow), 11);
+      expect(count(ReminderKind.lesson), 41);
+
+      // Quy tắc tổng quát: khi một nhóm bị cắt thì mọi nhóm thấp hơn trống,
+      // còn mọi nhóm cao hơn còn nguyên.
+      var cut = false;
+      for (final kind in priority) {
+        final inFull = idsOf(full, kind);
+        final inPlan = idsOf(plan, kind);
+        if (cut) {
+          expect(inPlan, isEmpty, reason: '$kind không được có chỗ');
+        } else if (inPlan.length < inFull.length) {
+          cut = true;
+          // Trong nhóm bị cắt, giữ những lời nhắc sớm nhất.
+          final kept = plan.where((r) => r.kind == kind).map((r) => r.when);
+          final dropped = full
+              .where((r) => r.kind == kind && !inPlan.contains(r.id))
+              .map((r) => r.when);
+          final lastKept = kept.reduce((a, b) => a.isAfter(b) ? a : b);
+          for (final when in dropped) {
+            expect(when.isBefore(lastKept), isFalse, reason: 'cắt nhầm $when');
+          }
+        } else {
+          expect(inPlan, inFull, reason: '$kind phải còn đủ');
+        }
+      }
+      expect(cut, isTrue, reason: 'việc cắt phải rơi vào một nhóm');
+
+      // Kết quả cuối cùng sắp theo thời gian.
+      for (var i = 1; i < plan.length; i++) {
+        expect(plan[i].when.isBefore(plan[i - 1].when), isFalse);
+      }
+    });
+
+    test('nhóm cao chiếm hết chỗ thì nhóm thấp không được xếp nữa', () {
+      // 1 lịch đổi + 1 kiểm tra + 70 bài tập: bài tập cắt ở 58, ngày mai và
+      // tiết học không còn chỗ dù cả hai đều bật.
+      final profile = _profile(
+        reminders: all,
+        lessons: weekLessons(),
+        homework: [
+          for (var i = 0; i < 70; i++)
+            Homework(
+              id: 'h$i',
+              subjectId: 's1',
+              title: 'Bài $i',
+              due: const DateKey(2026, 11, 30),
+            ),
+        ],
+        exams: [
+          Exam(
+            id: 'e1',
+            subjectId: 's1',
+            date: const DateKey(2026, 11, 30),
+            kind: ExamKind.midterm,
+          ),
+        ],
+        exceptions: [dayOff('x1', const DateKey(2026, 11, 25))],
+      );
+      final plan = const ReminderPlanner().plan(profile, now: now);
+      expect(plan.length, 60);
+      int count(ReminderKind k) => plan.where((r) => r.kind == k).length;
+      expect(count(ReminderKind.change), 1);
+      expect(count(ReminderKind.exam), 1);
+      expect(count(ReminderKind.homework), 58);
+      expect(count(ReminderKind.tomorrow), 0);
+      expect(count(ReminderKind.lesson), 0);
+    });
+
+    test('bật đủ 5 nhóm mà ít việc thì không bị cắt', () {
+      final profile = _profile(
+        reminders: all,
+        lessons: [_lesson(period: 1)],
+        homework: [
+          Homework(
+            id: 'h1',
+            subjectId: 's1',
+            title: 'Bài',
+            due: const DateKey(2026, 11, 27),
+          ),
+        ],
+      );
+      final plan = const ReminderPlanner().plan(profile, now: now);
+      final full = const ReminderPlanner(maxSlots: 1000).plan(profile, now: now);
+      expect(plan.length, lessThan(60));
+      expect(plan.map((r) => r.id).toList(), full.map((r) => r.id).toList());
+    });
+  });
+
   group('tiết đã nghỉ thì không nhắc', () {
     test('không nhắc tiết bị nghỉ', () {
       const s = ReminderSettings(

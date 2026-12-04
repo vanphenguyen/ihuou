@@ -94,13 +94,20 @@ class Homework {
     final due = DateKey.tryParse(json['due']);
     // Bài tập không có nội dung hoặc không có hạn thì không dùng được.
     if (title.isEmpty || due == null) return null;
+    // Trạng thái có khóa mà giá trị lạ thì bỏ bản ghi: đổi thành "chưa làm" sẽ
+    // làm bài đã xong hiện lại như chưa làm. Thiếu khóa là dữ liệu cũ: chưa làm.
+    final rawState = json['state'];
+    final state = rawState == null
+        ? HomeworkState.todo
+        : enumFromNameOrNull(HomeworkState.values, rawState);
+    if (state == null) return null;
     final id = asString(json['id']);
     return Homework(
       id: id.isEmpty ? IdGen.next() : id,
       subjectId: asString(json['subject']),
       title: title,
       due: due,
-      state: enumFromName(HomeworkState.values, json['state'], HomeworkState.todo),
+      state: state,
       assigned: DateKey.tryParse(json['assigned']),
       detail: asStringOrNull(json['detail']),
     );
@@ -198,11 +205,18 @@ class Exam {
     if (date == null) return null;
     final id = asString(json['id']);
     final remind = json['remind'];
+    // Loại bài kiểm tra có khóa mà giá trị lạ thì bỏ bản ghi, không đổi thành
+    // "khác". Thiếu khóa là dữ liệu cũ: "khác".
+    final rawKind = json['kind'];
+    final kind = rawKind == null
+        ? ExamKind.other
+        : enumFromNameOrNull(ExamKind.values, rawKind);
+    if (kind == null) return null;
     return Exam(
       id: id.isEmpty ? IdGen.next() : id,
       subjectId: asString(json['subject']),
       date: date,
-      kind: enumFromName(ExamKind.values, json['kind'], ExamKind.other),
+      kind: kind,
       start: MinuteOfDay.tryParse(json['start']),
       room: asStringOrNull(json['room']),
       scope: asStringOrNull(json['scope']),
@@ -332,11 +346,13 @@ class PersonalEvent {
     final start = MinuteOfDay.tryParse(json['start']);
     final end = MinuteOfDay.tryParse(json['end']);
     if (title.isEmpty || start == null || end == null) return null;
-    final mode = enumFromName(
-      RecurrenceMode.values,
-      json['mode'],
-      RecurrenceMode.once,
-    );
+    // Kiểu lặp có khóa mà giá trị lạ thì bỏ bản ghi: đổi thành "một lần" sẽ biến
+    // hoạt động hằng tuần thành hoạt động một ngày. Thiếu khóa: một lần.
+    final rawMode = json['mode'];
+    final mode = rawMode == null
+        ? RecurrenceMode.once
+        : enumFromNameOrNull(RecurrenceMode.values, rawMode);
+    if (mode == null) return null;
     final date = DateKey.tryParse(json['date']);
     // Thứ sai khoảng coi như không khai báo, không kẹp về 7.
     final weekdayValue = asInt(json['weekday'], fallback: 0);

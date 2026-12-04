@@ -92,10 +92,10 @@ Chữ đầy đủ để sao chép: [listing.md](listing.md).
 |---|---|---|---|---|
 | Name | 30 | `iHuou: School Planner` (21) | `iHuou: Lịch học của em` (22) | App Information > Localizable Information |
 | Subtitle | 30 | `Timetable, Homework & Exams` (27) | `Lịch học, bài tập & kiểm tra` (28) | App Information > Localizable Information |
-| Promotional Text | 170 | 140 ký tự, xem listing.md | 164 ký tự, xem listing.md | Trang phiên bản (1.0.0) > Promotional Text. Sửa được bất cứ lúc nào, không cần duyệt lại |
-| Description | 4000 | 1786 ký tự | 1676 ký tự | Trang phiên bản > Description |
-| Keywords | 100 | 98 ký tự | 99 ký tự | Trang phiên bản > Keywords. Dấu phẩy, không dấu cách. Người dùng không thấy ô này |
-| What's New in This Version | 4000 | 444 ký tự | 407 ký tự | Trang phiên bản. Bản 1.0.0 thường không hiện ô này; nếu hiện thì dán nội dung "First release" |
+| Promotional Text | 170 | 137 ký tự, xem listing.md | 148 ký tự, xem listing.md | Trang phiên bản (1.0.0) > Promotional Text. Sửa được bất cứ lúc nào, không cần duyệt lại |
+| Description | 4000 | 1916 ký tự | 1836 ký tự | Trang phiên bản > Description |
+| Keywords | 100 | 91 ký tự | 99 ký tự | Trang phiên bản > Keywords. Dấu phẩy, không dấu cách. Người dùng không thấy ô này |
+| What's New in This Version | 4000 | 423 ký tự | 399 ký tự | Trang phiên bản. Bản 1.0.0 thường không hiện ô này; nếu hiện thì dán nội dung "First release" |
 | Support URL | — | `https://github.com/vanphenguyen/iHuou/issues` | cùng giá trị | Trang phiên bản > Support URL. Bắt buộc |
 | Marketing URL | — | **để trống** | **để trống** | Trang phiên bản > Marketing URL. Không bắt buộc |
 
@@ -127,9 +127,10 @@ Mở: trang phiên bản, kéo xuống mục **App Review Information**.
 | Attachment | **Không có.** Không cần gửi file, ảnh hay video kèm theo |
 
 Phần Notes nói rõ ba việc, nên đừng cắt ngắn: app chạy hoàn toàn ngoại tuyến và không cần tài khoản;
-có dữ liệu mẫu nạp được ở lần mở đầu (Hoàng Thu Hương, 10I, THPT Triệu Quang Phục); và hai chức năng
-**chưa có** trong bản này (quét thời khóa biểu từ ảnh bằng OCR, và website Smart Share kèm Universal
-Links) để người duyệt không đi tìm rồi kết luận app chưa làm xong.
+cách nạp dữ liệu mẫu ở màn hình đầu (nút "Look around with sample data": Hoàng Thu Hương, 10I, THPT
+Triệu Quang Phục); và đường bấm để thử từng chức năng qua 4 thẻ Home, Schedule, To do, More, kể cả
+chia sẻ bằng chuỗi mã/file, lúc iPhone hỏi quyền thông báo (ngay sau khi tạo hồ sơ) và cách đặt ảnh đại diện
+bằng bộ chọn ảnh của hệ thống (app không xin quyền Thư viện ảnh). Notes chỉ nói những gì app đang có.
 
 ## 8. Export Compliance và IDFA
 
@@ -137,7 +138,7 @@ Links) để người duyệt không đi tìm rồi kết luận app chưa làm 
 |---|---|---|
 | "Does your app use encryption?" | **No** | Hỏi khi chọn build, hoặc ở TestFlight > bản build > Export Compliance |
 | Export Compliance Documentation | **Không cần** | Không phải tải lên gì |
-| Cách đã xử lý sẵn | Khóa `ITSAppUsesNonExemptEncryption` đặt `false` trong `ios/Runner/Info.plist` | Nhờ khóa này, App Store Connect thường **không hỏi** câu trên nữa. Nếu vẫn hỏi, trả lời **No** |
+| Cách đã xử lý sẵn | Khóa `ITSAppUsesNonExemptEncryption` = `false` (kiểu boolean) đã có trong `ios/Runner/Info.plist` (thêm ngày 01/12/2026) | Nhờ khóa này, App Store Connect thường **không hỏi** câu trên nữa. Nếu vẫn hỏi, trả lời **No** |
 | "Does this app use the Advertising Identifier (IDFA)?" | **No** | Hỏi lúc gửi duyệt (Submit for Review). App không có quảng cáo, không có SDK quảng cáo, không đọc IDFA |
 
 ## 9. Những mục không áp dụng cho app này
@@ -175,7 +176,7 @@ Links) để người duyệt không đi tìm rồi kết luận app chưa làm 
 
 | Ô | Giá trị |
 |---|---|
-| Test Information > What to Test | `Check the week view on both iPhone and iPad, confirm that a homework reminder arrives while the app is closed, then export a backup file and restore it. Switch the app between English and Vietnamese.` |
+| Test Information > What to Test | `Check the week view on both iPhone and iPad, confirm that a homework reminder arrives while the app is closed, then export a backup file and restore it. Set a profile picture (More > profile card > pencil Edit > Profile photo; the system photo picker opens and no Photo Library permission is requested). Switch the app between English and Vietnamese.` |
 | Beta App Description | Dùng lại đoạn đầu phần Description tiếng Anh |
 | Beta App Feedback Email | `<điền email của bạn>` |
 | Beta App Review | Không cần, nếu chỉ phát cho **Internal Testing** (tối đa 100 người trong tài khoản của bạn) |

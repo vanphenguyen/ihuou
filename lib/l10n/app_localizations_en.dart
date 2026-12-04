@@ -345,7 +345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subjectsShortNameHelp =>
-      'Used in narrow timetable cells. Leave empty and the app shortens it for you.';
+      'Used in narrow timetable cells, for example Phys, Lit, PE. Leave empty to show the full name.';
 
   @override
   String get subjectsColor => 'Colour';
@@ -788,7 +788,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsResetBody =>
-      'Only display options, reminders and period times go back to their defaults. Your timetable, homework and exams stay.';
+      'Display options, reminders and period times go back to their defaults. Every schedule you created or edited in \"School bell schedule\" is deleted, including season dates and weekday schedules. Your timetable, homework and exams stay.';
 
   @override
   String get settingsReset => 'Reset to defaults';
@@ -971,7 +971,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareIntro =>
-      'Send your timetable to a classmate or to another device. What you share holds only subjects and times, no name and no school.';
+      'Send your timetable to a classmate or to another device.';
 
   @override
   String get shareByCode => 'Text code';
@@ -997,7 +997,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharePrivacyNote =>
-      'What you share carries no student name, no school and none of your private notes.';
+      'A shared timetable never includes the student\'s name, school, private notes or profile picture. Teacher names are sent only if you turn on the switch below.';
 
   @override
   String get receiveTitle => 'Receive a timetable';
@@ -1561,4 +1561,580 @@ class AppLocalizationsEn extends AppLocalizations {
   String subjectsDuplicateName(String name) {
     return 'You already have a subject called $name. Please use another name.';
   }
+
+  @override
+  String get avatarTitle => 'Profile photo';
+
+  @override
+  String get avatarChoose => 'Choose photo';
+
+  @override
+  String get avatarChange => 'Change photo';
+
+  @override
+  String get avatarRemove => 'Remove photo';
+
+  @override
+  String get avatarRemoveTitle => 'Remove the profile photo?';
+
+  @override
+  String get avatarRemoveBody =>
+      'This profile will go back to the default mascot picture. The photo on this device will be deleted.';
+
+  @override
+  String get avatarHelp =>
+      'The photo stays on this device. iHuou never asks to see your photo library: it only receives the one photo you pick.';
+
+  @override
+  String get avatarCropTitle => 'Crop photo';
+
+  @override
+  String get avatarCropHint => 'Drag to move the photo, pinch to zoom.';
+
+  @override
+  String get avatarShapeCircle => 'Circle';
+
+  @override
+  String get avatarShapeSquare => 'Square';
+
+  @override
+  String get avatarZoom => 'Zoom';
+
+  @override
+  String get avatarPickFailed =>
+      'Couldn\'t open this photo. Please pick another one.';
+
+  @override
+  String get avatarSaveFailed => 'Couldn\'t save the profile photo.';
+
+  @override
+  String get backupIncludeAvatars => 'Include profile photos';
+
+  @override
+  String get backupIncludeAvatarsHelp =>
+      'Photos are stored inside the backup file. Don\'t send this file to other people.';
+
+  @override
+  String get subjectLocalEdu => 'Local education';
+
+  @override
+  String get subjectFlagCeremony => 'Flag ceremony';
+
+  @override
+  String get subjectHomeroom => 'Homeroom';
+
+  @override
+  String get editionsTitle => 'Timetable versions';
+
+  @override
+  String get editionsIntro =>
+      'Schools often change the timetable a few times a year. Each version starts on a date, and earlier weeks keep the old schedule.';
+
+  @override
+  String editionFromDate(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String get editionFromStart => 'From the beginning';
+
+  @override
+  String editionLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+      zero: 'No lessons yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editionInUse => 'In use';
+
+  @override
+  String get editionUpcoming => 'Upcoming';
+
+  @override
+  String get editionPast => 'Past';
+
+  @override
+  String get editionAdd => 'Add a version';
+
+  @override
+  String get editionStartDate => 'Start date';
+
+  @override
+  String get editionCopyCurrent => 'Copy the timetable in use';
+
+  @override
+  String get editionStartEmpty => 'Start with an empty timetable';
+
+  @override
+  String get editionChangeDate => 'Change start date';
+
+  @override
+  String get editionDelete => 'Delete this version';
+
+  @override
+  String get editionDeleteTitle => 'Delete this timetable version?';
+
+  @override
+  String editionDeleteBody(int count) {
+    return 'This version has $count lessons and will be deleted. Its days will use the version before it.';
+  }
+
+  @override
+  String get editionDateTaken =>
+      'A version already starts on this date. Please pick another date.';
+
+  @override
+  String timetableStartsOn(String date) {
+    return 'Your timetable starts on $date.';
+  }
+
+  @override
+  String get lessonTeacherSuggest => 'Teachers who usually teach this subject';
+
+  @override
+  String get lessonTeacherHint => 'For example: Ms. Anh';
+
+  @override
+  String get shareIncludeTeachers => 'Include teacher names';
+
+  @override
+  String get shareIncludeTeachersHelp =>
+      'Classmates usually share teachers, so this is handy. Teacher names are other people\'s details, so it is off by default.';
+
+  @override
+  String get periodTemplatesTitle => 'Break patterns';
+
+  @override
+  String get periodTemplatesHelp =>
+      'Move and resize the breaks in a common style, keeping the start time and number of periods. These are suggestions from a small survey, not a rule. You can still edit each period.';
+
+  @override
+  String get periodTemplateStandard =>
+      'Default: 20 minute break in the morning, 15 in the afternoon, after period 2';
+
+  @override
+  String get periodTemplate15After2 => '15 minute break after period 2';
+
+  @override
+  String get periodTemplate30After2 => '30 minute break after period 2';
+
+  @override
+  String get periodTemplate15After3 => '15 minute break after period 3';
+
+  @override
+  String get periodTemplateNone =>
+      'No long break, only 5 minutes between periods';
+
+  @override
+  String get periodTemplateConfirmTitle => 'Apply this break pattern?';
+
+  @override
+  String periodTemplateConfirmBody(String name) {
+    return 'The morning and afternoon period times will be recalculated using \"$name\". Lessons you already placed are not affected.';
+  }
+
+  @override
+  String get periodTemplateApplied => 'Break pattern applied';
+
+  @override
+  String get receivePreviewTeachers => 'Includes teacher names';
+
+  @override
+  String get noticeSaveFailed =>
+      'Couldn\'t save your last change. Your device may be out of space. Please try again.';
+
+  @override
+  String get noticeDataRecovered =>
+      'Your saved data couldn\'t be read, so the app opened empty. The original is still kept on this device. Please don\'t delete the app before asking for help.';
+
+  @override
+  String get noticeBellDropped =>
+      'A bell schedule was damaged, so it was removed. Please check School bell schedule.';
+
+  @override
+  String get noticeImportTooBig =>
+      'This file is far larger than an iHuou backup or timetable, so it was not read. You may have picked the wrong file.';
+
+  @override
+  String notifTitleForProfile(String name, String title) {
+    return '$name: $title';
+  }
+
+  @override
+  String get notifTestTitle => 'iHuou test notification';
+
+  @override
+  String get notifTestNow =>
+      'This one appears right away. If you can see it, the app can send notifications.';
+
+  @override
+  String get notifTestLater =>
+      'A timed notification, sent one minute later. If you can see it, timed reminders work too.';
+
+  @override
+  String get remindersTestButton => 'Send a test notification';
+
+  @override
+  String get remindersTestHelp =>
+      'Sends one notification right away and one a minute later. Go back to the Home Screen to see the second one.';
+
+  @override
+  String get remindersTestSent => 'Sent. The second one arrives in a minute.';
+
+  @override
+  String get remindersTestDenied =>
+      'Notifications are not allowed. Turn them on in Settings and try again.';
+
+  @override
+  String get remindersTestUnavailable =>
+      'This device can\'t send notifications (for example in a web browser).';
+
+  @override
+  String remindersAllProfilesNote(int count, String name) {
+    return 'Reminders go out for all $count profiles on this device. Each profile uses its own reminder settings, and notifications show the profile name. You are editing the settings of $name.';
+  }
+
+  @override
+  String remindersIssueSome(int failed, int total, String message) {
+    return 'The last reminder setup failed: $failed of $total reminders could not be set. Error: $message';
+  }
+
+  @override
+  String remindersIssueSetup(String message) {
+    return 'Reminders could not be set. Error: $message';
+  }
+
+  @override
+  String homeNowUntil(String subject, String time) {
+    return 'Now: $subject, until $time';
+  }
+
+  @override
+  String get timetableWeekScrollHint => 'Swipe sideways to see the other days';
+
+  @override
+  String get timetableCopyDayShort => 'Copy day';
+
+  @override
+  String get examsAddShort => 'Add exam';
+
+  @override
+  String get shareCopyCode => 'Copy code';
+
+  @override
+  String get shareShowFullCode => 'Show the whole code';
+
+  @override
+  String get shareHideFullCode => 'Show less';
+
+  @override
+  String get themeFollowsSystem =>
+      'The Light and Dark boxes are previews only. The app switches between light and dark with your iPhone settings.';
+
+  @override
+  String get themeDefaultTag => 'Default';
+
+  @override
+  String a11yItemState(String name, String state) {
+    return '$name, $state';
+  }
+
+  @override
+  String get bellTitle => 'School bell schedule';
+
+  @override
+  String get bellMenuHelp =>
+      'Templates by level, region and season, switching by date';
+
+  @override
+  String get bellIntro =>
+      'Pick a schedule close to your school, then adjust it. The times in the templates are only a reference, not a rule.';
+
+  @override
+  String get bellNone =>
+      'No school schedule yet. The app is using the times from Period times.';
+
+  @override
+  String get bellPickTemplate => 'Pick by level, region, season';
+
+  @override
+  String get bellTemplateNote =>
+      'The times are a reference only. You can change everything.';
+
+  @override
+  String get bellLevel => 'Level';
+
+  @override
+  String get bellRegion => 'Region';
+
+  @override
+  String get bellSeason => 'Season';
+
+  @override
+  String get bellAny => 'Any';
+
+  @override
+  String get bellRegionNorth => 'North';
+
+  @override
+  String get bellRegionCentral => 'Central';
+
+  @override
+  String get bellRegionSouth => 'South';
+
+  @override
+  String get bellSeasonSummer => 'Summer';
+
+  @override
+  String get bellSeasonWinter => 'Winter';
+
+  @override
+  String get bellSeasonNone => 'No seasons';
+
+  @override
+  String get bellNoTemplate => 'No template matches. Try removing a filter.';
+
+  @override
+  String get bellUseTemplate => 'Use this template';
+
+  @override
+  String get bellCustomize => 'Customize';
+
+  @override
+  String get bellPreview => 'Preview';
+
+  @override
+  String get bellApplied => 'Schedule applied.';
+
+  @override
+  String bellLessonsLoseTime(int count) {
+    return 'This schedule has no time for $count lessons already in your timetable. They are kept, but have no time until you add periods.';
+  }
+
+  @override
+  String get bellYourSchedules => 'Your schedules';
+
+  @override
+  String get bellActive => 'In use';
+
+  @override
+  String get bellSetActive => 'Use this schedule';
+
+  @override
+  String get bellEdit => 'Edit';
+
+  @override
+  String get bellDuplicate => 'Duplicate';
+
+  @override
+  String bellCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get bellDelete => 'Delete';
+
+  @override
+  String bellDeleteTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String bellDeleteBody(int count) {
+    return 'This schedule is used in $count places (season dates or weekdays). They will be removed. Your lessons are not affected.';
+  }
+
+  @override
+  String get bellDeleteSimple => 'Your lessons are not affected.';
+
+  @override
+  String bellMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String bellTransition(int n) {
+    return 'Change $n min';
+  }
+
+  @override
+  String bellRecessMinutes(int n) {
+    return 'Break $n min';
+  }
+
+  @override
+  String bellLunch(String start, String end) {
+    return 'Lunch $start to $end';
+  }
+
+  @override
+  String bellDayEnd(String time) {
+    return 'School ends at $time';
+  }
+
+  @override
+  String get bellName => 'Schedule name';
+
+  @override
+  String get bellStart => 'Start time';
+
+  @override
+  String get bellPeriodLength => 'Period length';
+
+  @override
+  String get bellGapAfter => 'Gap after';
+
+  @override
+  String get bellGapKindRecess => 'Break';
+
+  @override
+  String get bellGapKindTransition => 'Change';
+
+  @override
+  String get bellAddPeriod => 'Add period';
+
+  @override
+  String bellMaxPeriods(int max) {
+    return 'Each part of the day can have at most $max periods.';
+  }
+
+  @override
+  String get bellRemovePeriod => 'Remove period';
+
+  @override
+  String bellAddSession(String part) {
+    return 'Add $part';
+  }
+
+  @override
+  String get bellRemoveSession => 'Remove this part';
+
+  @override
+  String get bellSetFirstStart => 'Choose the start time';
+
+  @override
+  String get bellIssuesTitle => 'Fix before saving';
+
+  @override
+  String bellIssueOverlap(String part, int n) {
+    return '$part, period $n overlaps the one before.';
+  }
+
+  @override
+  String bellIssueOutOfDay(String part, int n) {
+    return '$part, period $n falls outside the day (00:00 to 23:59).';
+  }
+
+  @override
+  String bellIssueInvalidLength(String part, int n) {
+    return '$part, period $n has an invalid length.';
+  }
+
+  @override
+  String bellIssueSessionOverlap(String part) {
+    return '$part starts before the previous part ends.';
+  }
+
+  @override
+  String get bellIssueEmpty => 'At least one part with periods is needed.';
+
+  @override
+  String bellIssuePrepOutOfDay(String part) {
+    return '$part: pre-class review starts before 00:00.';
+  }
+
+  @override
+  String get bellPrepTitle => 'Pre-class review';
+
+  @override
+  String get bellPrepNone => 'No pre-class review';
+
+  @override
+  String get bellPrepField => 'Pre-class review minutes (0 for none)';
+
+  @override
+  String bellPrepRange(String start, String end) {
+    return 'Pre-class review $start to $end';
+  }
+
+  @override
+  String get bellDefaultName => 'Default schedule';
+
+  @override
+  String get bellPeriodStart => 'Start time';
+
+  @override
+  String bellPeriodStartAuto(String time) {
+    return 'Follows the previous period: $time';
+  }
+
+  @override
+  String bellPeriodStartManual(String time) {
+    return 'Set by hand: $time';
+  }
+
+  @override
+  String get bellPeriodStartReset => 'Calculate automatically';
+
+  @override
+  String bellNumberRange(int min, int max) {
+    return 'Enter a whole number from $min to $max.';
+  }
+
+  @override
+  String bellChangeLoseTime(int count) {
+    return 'After this change, $count lessons in the next 7 days will have no time: they won\'t show on Home and won\'t get reminders. The lessons are not deleted; add the period back and their times return.';
+  }
+
+  @override
+  String get bellChangeTitle => 'Some lessons will lose their time';
+
+  @override
+  String get bellSeasonSection => 'Seasons';
+
+  @override
+  String get bellSeasonAuto => 'Switch by date';
+
+  @override
+  String get bellSeasonAutoHelp =>
+      'When on, the app uses the schedule of the latest date that has passed. The app never uses your location.';
+
+  @override
+  String get bellRuleAdd => 'Add a switch date';
+
+  @override
+  String bellRuleLine(int day, int month, String name) {
+    return 'From $day/$month: $name';
+  }
+
+  @override
+  String get bellRuleDelete => 'Remove date';
+
+  @override
+  String get bellRuleNeedSchedule =>
+      'You need at least one schedule to set a date.';
+
+  @override
+  String get bellWeekdaySection => 'By weekday';
+
+  @override
+  String get bellWeekdayHelp =>
+      'Pick a separate schedule for a weekday that has different times.';
+
+  @override
+  String get bellWeekdayFollow => 'Follow the general setting';
+
+  @override
+  String get bellOpenFromPeriods =>
+      'School bell schedule: templates by region and season';
+
+  @override
+  String get bellOldPeriodsNote =>
+      'This profile uses School bell schedule, so Break patterns is hidden. The times below are view only. Edit times and breaks in the schedule editor.';
 }

@@ -33,6 +33,19 @@ class _HomeShellState extends State<HomeShell> {
 
   void _select(int i) => setState(() => _tab = i);
 
+  /// Chiều cao thanh thẻ ở dưới (iPhone), tính theo cỡ chữ của máy (F-36).
+  ///
+  /// Trước đây là số cố định 72, trái luật "không đặt chiều cao cố định cho
+  /// widget có chữ": chữ to thì nhãn tiếng Việt dài ("Việc cần làm") có thể bị
+  /// cắt. Nay cao 72pt ở cỡ chữ thường và cao thêm khi chữ to. Dừng ở 1,3 lần
+  /// vì nhãn của thanh này cũng chỉ phóng tới 1,3 lần (xem `clamp` trong
+  /// [build]), nên cao hơn nữa chỉ thừa chỗ trống.
+  double _tabBarHeight(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final shown = scale.clamp(1.0, 1.3).toDouble();
+    return 72 + (shown - 1) * 48;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -118,7 +131,9 @@ class _HomeShellState extends State<HomeShell> {
           child: NavigationBar(
             selectedIndex: _tab,
             onDestinationSelected: _select,
-            height: 72,
+            // Chiều cao KHÔNG cố định: lớn dần theo cỡ chữ của máy, để nhãn tiếng
+            // Việt dài không bị cắt khi chữ to trên iPhone SE (F-36).
+            height: _tabBarHeight(context),
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: [
               for (final (icon, selected, label) in items)

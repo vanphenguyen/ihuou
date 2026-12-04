@@ -105,6 +105,8 @@ void main() {
         'shareByFile',
         // Chỉ gồm chỗ điền, không có chữ nào để dịch.
         'notifHomeworkBody',
+        // Nhãn VoiceOver "{tên mục}, {trạng thái}": chỉ có chỗ điền và dấu phẩy.
+        'a11yItemState',
       };
       final identical = <String>[];
       for (final key in vi.keys) {

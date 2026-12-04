@@ -5,6 +5,8 @@ import 'l10n/app_localizations.dart';
 import 'screens/home_shell.dart';
 import 'screens/welcome_screen.dart';
 import 'style/themes.dart';
+import 'widgets/clock_watcher.dart';
+import 'widgets/notice_host.dart';
 
 /// Gốc của ứng dụng.
 ///
@@ -17,6 +19,14 @@ class IHuouApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ClockWatcher đứng ngoài cùng để không bị dựng lại mỗi lần dữ liệu đổi.
+    return ClockWatcher(
+      controller: controller,
+      child: _build(),
+    );
+  }
+
+  Widget _build() {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -51,9 +61,13 @@ class IHuouApp extends StatelessWidget {
           // Null nghĩa là theo ngôn ngữ của máy (BRD 8.6: có quy tắc dự phòng
           // rõ ràng; máy dùng ngôn ngữ app không hỗ trợ thì về tiếng Anh).
           locale: lang == null ? null : Locale(lang),
-          home: controller.isReady
-              ? HomeShell(controller: controller)
-              : WelcomeScreen(controller: controller),
+          // NoticeHost hiện dòng báo khi lưu lỗi hoặc dữ liệu cũ không đọc được.
+          home: NoticeHost(
+            controller: controller,
+            child: controller.isReady
+                ? HomeShell(controller: controller)
+                : WelcomeScreen(controller: controller),
+          ),
         );
       },
     );

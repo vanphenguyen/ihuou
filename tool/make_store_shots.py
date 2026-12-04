@@ -22,8 +22,20 @@ import pathlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-RAW = ROOT / 'tool' / 'screenshots' / 'raw'
-OUT = ROOT / 'docs' / 'app-store' / 'screenshots'
+# Mac dinh: anh tho trong tool/screenshots/raw (da bi .gitignore), anh dich
+# trong docs/app-store/screenshots (duoc theo doi). Hai bien moi truong cho
+# phep ghi ra NGOAI repo, dung khi thu ban anh co khuon mat that lam avatar:
+#   STORE_SHOTS_RAW=<thu muc anh tho>  STORE_SHOTS_OUT=<thu muc dich>
+_raw_env = os.environ.get('STORE_SHOTS_RAW')
+_out_env = os.environ.get('STORE_SHOTS_OUT')
+RAW = pathlib.Path(_raw_env) if _raw_env else ROOT / 'tool' / 'screenshots' / 'raw'
+OUT = (
+    pathlib.Path(_out_env)
+    if _out_env
+    else ROOT / 'docs' / 'app-store' / 'screenshots'
+)
+# Anh gop de xem nhanh: canh thu muc dich khi dung thu muc rieng.
+SHEETS = OUT.parent if _out_env else ROOT / 'tool' / 'screenshots'
 
 HEAD_FONT = str(ROOT / 'assets' / 'fonts' / 'Nunito-900.ttf')
 STATUS_FONT = str(ROOT / 'assets' / 'fonts' / 'Nunito-800.ttf')
@@ -71,6 +83,22 @@ HEADLINES = {
         'Three looks.\nPick your favourite.',
     ],
 }
+
+# Anh 3 tren iPhone: bang tuan rong hon man hinh, cac cot cuoi (sau thu Nam)
+# phai vuot ngang moi thay. Cau "ca tuan gon trong mot trang" chi dung tren
+# iPad, nen iPhone dung cau khac. Chi so la vi tri anh trong SHOTS (0-based).
+IPHONE_HEADLINES = {
+    'vi': {2: 'Cả tuần học,\nvuốt là thấy'},
+    'en': {2: 'Your whole week,\njust swipe'},
+}
+
+
+def iphone_heads(lang: str) -> list[str]:
+    """Cau tieu de cua iPhone: nhu HEADLINES, tru cac anh co cau rieng."""
+    heads = list(HEADLINES[lang])
+    for i, text in IPHONE_HEADLINES.get(lang, {}).items():
+        heads[i] = text
+    return heads
 
 
 def gradient(w: int, h: int) -> Image.Image:
@@ -360,8 +388,9 @@ def clear_folder(folder: pathlib.Path) -> None:
 def main() -> None:
     made = 0
 
-    # iPhone.
-    for lang, heads in HEADLINES.items():
+    # iPhone: ảnh 3 dùng câu riêng (bảng tuần phải vuốt ngang mới thấy hết).
+    for lang in HEADLINES:
+        heads = iphone_heads(lang)
         screens = [
             iphone_status_bar(
                 _need(
@@ -401,7 +430,7 @@ def main() -> None:
 
     # Anh gop de xem nhanh, moi co mot tam: hang tren vi, hang duoi en.
     # Khong gui len store.
-    sheets = ROOT / 'tool' / 'screenshots'
+    sheets = SHEETS
     for old in glob.glob(str(sheets / 'sheet_*.png')):
         os.remove(old)
     n, gap, th = len(SHOTS), 20, 900

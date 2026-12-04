@@ -165,7 +165,7 @@
   "subjectsEdit": "Sửa môn học",
   "subjectsName": "Tên môn",
   "subjectsShortName": "Tên viết tắt",
-  "subjectsShortNameHelp": "Dùng cho ô lịch hẹp. Để trống thì app tự rút gọn.",
+  "subjectsShortNameHelp": "Dùng cho ô lịch hẹp, ví dụ Lý, Văn, GDTC. Để trống thì ô lịch hiện tên đầy đủ.",
   "subjectsColor": "Màu nhận diện",
   "subjectsSuggested": "Môn thường học ở {level}",
   "@subjectsSuggested": {
@@ -363,7 +363,7 @@
   "settingsPrivacy": "Quyền riêng tư",
   "settingsPrivacyBody": "iHuou không thu thập dữ liệu, không có tài khoản và không gửi gì ra ngoài. Mọi thứ bạn nhập chỉ nằm trên máy này.",
   "settingsResetTitle": "Khôi phục cài đặt mặc định?",
-  "settingsResetBody": "Chỉ các lựa chọn hiển thị, nhắc nhở và khung giờ trở về như ban đầu. Thời khóa biểu, bài tập và lịch kiểm tra vẫn còn.",
+  "settingsResetBody": "Các lựa chọn hiển thị, nhắc nhở và khung giờ trở về như ban đầu. Mọi khung giờ bạn đã tạo hoặc sửa trong \"Khung giờ theo trường\" sẽ bị xóa, kể cả mốc đổi mùa và khung giờ theo thứ. Thời khóa biểu, bài tập và lịch kiểm tra vẫn còn.",
   "settingsReset": "Khôi phục cài đặt mặc định",
   "themeGroupCalm": "Nhẹ nhàng",
   "themeGroupPlayful": "Tươi vui",
@@ -436,14 +436,14 @@
   "remindersPermissionDenied": "Bạn đã tắt thông báo cho iHuou. Mở Cài đặt của máy để bật lại.",
   "remindersOpenSettings": "Mở Cài đặt",
   "shareTitle": "Chia sẻ thời khóa biểu",
-  "shareIntro": "Gửi thời khóa biểu cho bạn bè hoặc sang máy khác. Bản chia sẻ chỉ có môn học và giờ học, không có tên hay tên trường.",
+  "shareIntro": "Gửi thời khóa biểu cho bạn bè hoặc sang máy khác.",
   "shareByCode": "Chuỗi mã",
   "shareByFile": "File",
   "shareQrHelp": "Người nhận mở iHuou, vào Khác > Nhận thời khóa biểu rồi dán mã chia sẻ.",
   "shareCodeHelp": "Sao chép chuỗi này rồi gửi qua tin nhắn. Người nhận dán vào Khác > Nhận thời khóa biểu.",
   "shareFileHelp": "Gửi file qua AirDrop, Zalo, email hay bất cứ cách nào bạn muốn.",
   "shareNothingToShare": "Thời khóa biểu còn trống, chưa có gì để chia sẻ.",
-  "sharePrivacyNote": "Bản chia sẻ không mang tên học sinh, tên trường hay ghi chú riêng.",
+  "sharePrivacyNote": "Bản chia sẻ không mang tên học sinh, tên trường, ghi chú riêng hay ảnh đại diện. Tên giáo viên chỉ được gửi khi bạn bật công tắc bên dưới.",
   "receiveTitle": "Nhận thời khóa biểu",
   "receiveIntro": "Dán chuỗi mã hoặc chọn file người khác gửi cho bạn. App cho xem trước, bạn đồng ý thì mới nhập.",
   "receivePasteCode": "Dán chuỗi mã",
@@ -781,5 +781,436 @@
         "type": "String"
       }
     }
-  }
+  },
+  "avatarTitle": "Ảnh đại diện",
+  "avatarChoose": "Chọn ảnh",
+  "avatarChange": "Đổi ảnh",
+  "avatarRemove": "Xóa ảnh",
+  "avatarRemoveTitle": "Xóa ảnh đại diện?",
+  "avatarRemoveBody": "Hồ sơ sẽ dùng lại hình linh vật mặc định. Ảnh trên máy này sẽ bị xóa.",
+  "avatarHelp": "Ảnh chỉ lưu trên máy này. iHuou không xin quyền xem thư viện ảnh: app chỉ nhận đúng một ảnh bạn chọn.",
+  "avatarCropTitle": "Cắt ảnh",
+  "avatarCropHint": "Kéo để di chuyển ảnh, chụm hai ngón để phóng to.",
+  "avatarShapeCircle": "Tròn",
+  "avatarShapeSquare": "Vuông",
+  "avatarZoom": "Phóng to",
+  "avatarPickFailed": "Không mở được ảnh này. Hãy chọn ảnh khác.",
+  "avatarSaveFailed": "Không lưu được ảnh đại diện.",
+  "backupIncludeAvatars": "Kèm ảnh đại diện",
+  "backupIncludeAvatarsHelp": "Ảnh nằm ngay trong file sao lưu. Đừng gửi file này cho người khác.",
+  "subjectLocalEdu": "Giáo dục địa phương",
+  "subjectFlagCeremony": "Chào cờ",
+  "subjectHomeroom": "Sinh hoạt lớp",
+  "editionsTitle": "Đợt thời khóa biểu",
+  "editionsIntro": "Trường thường đổi thời khóa biểu vài lần trong năm. Mỗi đợt có một ngày bắt đầu áp dụng, các tuần trước đó vẫn giữ lịch cũ.",
+  "editionFromDate": "Áp dụng từ {date}",
+  "@editionFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editionFromStart": "Áp dụng từ đầu",
+  "editionLessonCount": "{count, plural, =0{Chưa có tiết nào} other{{count} tiết}}",
+  "@editionLessonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editionInUse": "Đang dùng",
+  "editionUpcoming": "Sắp áp dụng",
+  "editionPast": "Đã qua",
+  "editionAdd": "Thêm đợt mới",
+  "editionStartDate": "Ngày bắt đầu áp dụng",
+  "editionCopyCurrent": "Chép từ thời khóa biểu đang dùng",
+  "editionStartEmpty": "Bắt đầu với bảng trống",
+  "editionChangeDate": "Đổi ngày áp dụng",
+  "editionDelete": "Xóa đợt này",
+  "editionDeleteTitle": "Xóa đợt thời khóa biểu?",
+  "editionDeleteBody": "Đợt này có {count} tiết và sẽ bị xóa. Các ngày thuộc đợt này sẽ dùng đợt đứng trước nó.",
+  "@editionDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editionDateTaken": "Đã có một đợt bắt đầu từ ngày này. Hãy chọn ngày khác.",
+  "timetableStartsOn": "Thời khóa biểu bắt đầu áp dụng từ {date}.",
+  "@timetableStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonTeacherSuggest": "Giáo viên thường dạy môn này",
+  "lessonTeacherHint": "Ví dụ: P.Anh hoặc cô Lan",
+  "shareIncludeTeachers": "Kèm tên giáo viên",
+  "shareIncludeTeachersHelp": "Cả lớp thường chung thầy cô nên gửi kèm rất tiện. Tên giáo viên là thông tin của người khác nên mặc định tắt.",
+  "periodTemplatesTitle": "Kiểu ra chơi",
+  "periodTemplatesHelp": "Đổi chỗ và độ dài ra chơi theo kiểu hay gặp ở trường, giữ giờ vào học và số tiết. Đây chỉ là gợi ý từ một khảo sát nhỏ, không phải quy định. Bạn vẫn sửa được từng tiết.",
+  "periodTemplateStandard": "Mặc định: ra chơi 20 phút buổi sáng, 15 phút buổi chiều, sau tiết 2",
+  "periodTemplate15After2": "Ra chơi 15 phút sau tiết 2",
+  "periodTemplate30After2": "Ra chơi 30 phút sau tiết 2",
+  "periodTemplate15After3": "Ra chơi 15 phút sau tiết 3",
+  "periodTemplateNone": "Không ra chơi lớn, chỉ nghỉ 5 phút giữa các tiết",
+  "periodTemplateConfirmTitle": "Áp kiểu ra chơi này?",
+  "periodTemplateConfirmBody": "Giờ của các tiết buổi sáng và buổi chiều sẽ được tính lại theo kiểu \"{name}\". Tiết học đã xếp không bị ảnh hưởng.",
+  "@periodTemplateConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "periodTemplateApplied": "Đã áp kiểu ra chơi",
+  "receivePreviewTeachers": "Có kèm tên giáo viên",
+  "noticeSaveFailed": "Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống. Hãy thử lại.",
+  "noticeDataRecovered": "Không đọc được dữ liệu đã lưu nên app mở với dữ liệu trống. Bản gốc vẫn được giữ lại trong máy. Đừng xóa app trước khi hỏi người hỗ trợ.",
+  "noticeBellDropped": "Một khung giờ bị lỗi nên đã bỏ. Kiểm tra lại Khung giờ theo trường.",
+  "noticeImportTooBig": "File này quá lớn so với một bản sao lưu hay một thời khóa biểu của iHuou nên không được đọc. Có thể bạn chọn nhầm file.",
+  "notifTitleForProfile": "{name} · {title}",
+  "@notifTitleForProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTestTitle": "Thông báo thử của iHuou",
+  "notifTestNow": "Thông báo này hiện ngay. Thấy nó nghĩa là app gửi được thông báo.",
+  "notifTestLater": "Thông báo hẹn giờ, đến sau 1 phút. Thấy nó nghĩa là lời nhắc xếp giờ cũng chạy.",
+  "remindersTestButton": "Gửi thông báo thử",
+  "remindersTestHelp": "Gửi một thông báo hiện ngay và một thông báo hẹn sau 1 phút. Hãy vuốt về màn hình chính để thấy cái thứ hai.",
+  "remindersTestSent": "Đã gửi. Thông báo thứ hai sẽ đến sau 1 phút.",
+  "remindersTestDenied": "iPhone chưa cho phép thông báo. Hãy bật trong Cài đặt rồi thử lại.",
+  "remindersTestUnavailable": "Máy này không gửi được thông báo (ví dụ khi chạy trên trình duyệt web).",
+  "remindersAllProfilesNote": "Lời nhắc được gửi cho cả {count} hồ sơ trên máy này. Mỗi hồ sơ dùng cài đặt nhắc riêng và thông báo ghi tên hồ sơ. Bạn đang sửa cài đặt của hồ sơ {name}.",
+  "@remindersAllProfilesNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersIssueSome": "Lần đặt nhắc gần nhất lỗi: {failed}/{total} lời nhắc không đặt được. Lỗi: {message}",
+  "@remindersIssueSome": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersIssueSetup": "Không đặt được lời nhắc. Lỗi: {message}",
+  "@remindersIssueSetup": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNowUntil": "Đang học: {subject}, đến {time}",
+  "@homeNowUntil": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableWeekScrollHint": "Vuốt ngang để xem các ngày còn lại",
+  "timetableCopyDayShort": "Chép ngày",
+  "examsAddShort": "Lịch thi",
+  "shareCopyCode": "Sao chép mã",
+  "shareShowFullCode": "Xem toàn bộ mã",
+  "shareHideFullCode": "Thu gọn",
+  "themeFollowsSystem": "Hai ô Sáng và Tối chỉ để xem trước. App tự sáng hay tối theo cài đặt của iPhone.",
+  "themeDefaultTag": "Mặc định",
+  "a11yItemState": "{name}, {state}",
+  "@a11yItemState": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "bellTitle": "Khung giờ theo trường",
+  "bellMenuHelp": "Mẫu theo cấp học, miền và mùa, đổi mùa theo ngày",
+  "bellIntro": "Chọn một khung giờ gần với trường của bạn rồi sửa cho khớp. Giờ trong các mẫu chỉ để tham khảo, không phải quy định.",
+  "bellNone": "Chưa dùng khung giờ theo trường. App đang dùng giờ trong mục Khung giờ các tiết.",
+  "bellPickTemplate": "Chọn mẫu theo cấp, miền, mùa",
+  "bellTemplateNote": "Giờ chỉ là mẫu tham khảo. Bạn sửa được toàn bộ.",
+  "bellLevel": "Cấp học",
+  "bellRegion": "Miền",
+  "bellSeason": "Mùa",
+  "bellAny": "Không chọn",
+  "bellRegionNorth": "Miền Bắc",
+  "bellRegionCentral": "Miền Trung",
+  "bellRegionSouth": "Miền Nam",
+  "bellSeasonSummer": "Mùa hè",
+  "bellSeasonWinter": "Mùa đông",
+  "bellSeasonNone": "Không phân mùa",
+  "bellNoTemplate": "Không có mẫu nào khớp. Thử bỏ bớt lựa chọn.",
+  "bellUseTemplate": "Dùng mẫu này",
+  "bellCustomize": "Tùy chỉnh",
+  "bellPreview": "Xem trước",
+  "bellApplied": "Đã áp khung giờ.",
+  "bellLessonsLoseTime": "Khung giờ này không có giờ cho {count} tiết học đã xếp. Các tiết đó vẫn còn, nhưng chưa có giờ cho tới khi bạn thêm tiết.",
+  "@bellLessonsLoseTime": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bellYourSchedules": "Khung giờ của bạn",
+  "bellActive": "Đang dùng",
+  "bellSetActive": "Dùng khung giờ này",
+  "bellEdit": "Sửa",
+  "bellDuplicate": "Nhân bản",
+  "bellCopyName": "{name} (bản sao)",
+  "@bellCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDelete": "Xóa",
+  "bellDeleteTitle": "Xóa \"{name}\"?",
+  "@bellDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDeleteBody": "Khung giờ này đang được dùng ở {count} chỗ (mốc đổi mùa hoặc thứ riêng). Các chỗ đó sẽ được gỡ. Tiết học không bị ảnh hưởng.",
+  "@bellDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bellDeleteSimple": "Tiết học không bị ảnh hưởng.",
+  "bellMinutes": "{n} phút",
+  "@bellMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellTransition": "Chuyển tiết {n} phút",
+  "@bellTransition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellRecessMinutes": "Ra chơi {n} phút",
+  "@bellRecessMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellLunch": "Nghỉ trưa {start} đến {end}",
+  "@bellLunch": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDayEnd": "Tan học lúc {time}",
+  "@bellDayEnd": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bellName": "Tên khung giờ",
+  "bellStart": "Giờ vào học",
+  "bellPeriodLength": "Thời lượng tiết",
+  "bellGapAfter": "Nghỉ sau tiết",
+  "bellGapKindRecess": "Ra chơi",
+  "bellGapKindTransition": "Chuyển tiết",
+  "bellAddPeriod": "Thêm tiết",
+  "bellMaxPeriods": "Mỗi buổi có tối đa {max} tiết.",
+  "@bellMaxPeriods": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bellRemovePeriod": "Xóa tiết",
+  "bellAddSession": "Thêm buổi {part}",
+  "@bellAddSession": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "bellRemoveSession": "Bỏ buổi này",
+  "bellSetFirstStart": "Chọn giờ vào học",
+  "bellIssuesTitle": "Cần sửa trước khi lưu",
+  "bellIssueOverlap": "{part}, tiết {n} chồng giờ với tiết trước.",
+  "@bellIssueOverlap": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellIssueOutOfDay": "{part}, tiết {n} nằm ngoài ngày (từ 00:00 đến 23:59).",
+  "@bellIssueOutOfDay": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellIssueInvalidLength": "{part}, tiết {n} có thời lượng không hợp lệ.",
+  "@bellIssueInvalidLength": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bellIssueSessionOverlap": "{part} bắt đầu trước khi buổi trước kết thúc.",
+  "@bellIssueSessionOverlap": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "bellIssueEmpty": "Cần ít nhất một buổi có tiết.",
+  "bellIssuePrepOutOfDay": "{part}: truy bài bắt đầu trước 00:00.",
+  "@bellIssuePrepOutOfDay": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "bellPrepTitle": "Truy bài",
+  "bellPrepNone": "Không có truy bài",
+  "bellPrepField": "Số phút truy bài (0 là không có)",
+  "bellPrepRange": "Truy bài {start} đến {end}",
+  "@bellPrepRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bellDefaultName": "Khung giờ mặc định",
+  "bellPeriodStart": "Giờ bắt đầu",
+  "bellPeriodStartAuto": "Tự tính theo tiết trước: {time}",
+  "@bellPeriodStartAuto": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bellPeriodStartManual": "Sửa tay: {time}",
+  "@bellPeriodStartManual": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bellPeriodStartReset": "Tính lại tự động",
+  "bellNumberRange": "Nhập số nguyên từ {min} đến {max}.",
+  "@bellNumberRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bellChangeLoseTime": "Sau thay đổi này, {count} tiết học trong 7 ngày tới sẽ không có giờ: không hiện ở Trang chủ và không được nhắc. Tiết học không bị xóa; thêm lại tiết vào khung giờ thì giờ trở lại.",
+  "@bellChangeLoseTime": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bellChangeTitle": "Một số tiết sẽ mất giờ",
+  "bellSeasonSection": "Đổi mùa",
+  "bellSeasonAuto": "Tự đổi theo ngày",
+  "bellSeasonAutoHelp": "Bật thì app dùng khung giờ của mốc gần nhất đã qua. App không dùng vị trí của máy.",
+  "bellRuleAdd": "Thêm mốc đổi mùa",
+  "bellRuleLine": "Từ {day}/{month}: {name}",
+  "@bellRuleLine": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bellRuleDelete": "Xóa mốc",
+  "bellRuleNeedSchedule": "Cần có ít nhất một khung giờ để đặt mốc.",
+  "bellWeekdaySection": "Theo thứ",
+  "bellWeekdayHelp": "Thứ nào có giờ khác thì chọn khung giờ riêng cho thứ đó.",
+  "bellWeekdayFollow": "Theo cấu hình chung",
+  "bellOpenFromPeriods": "Khung giờ theo trường: mẫu theo miền và mùa",
+  "bellOldPeriodsNote": "Hồ sơ này dùng Khung giờ theo trường, nên mục Kiểu ra chơi được ẩn. Giờ dưới đây chỉ để xem. Sửa giờ và ra chơi trong màn sửa khung giờ."
 }

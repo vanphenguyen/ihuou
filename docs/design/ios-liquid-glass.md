@@ -1,3 +1,7 @@
+> **TÀI LIỆU LƯU TRỮ: thiết kế kính mờ đã bị bỏ ở bản 1; nền đặc hiện hành xem
+> `docs/ui-ux/UI_UX_GUIDELINES.md` và `lib/style/glass.dart`.**
+> Nội dung bên dưới giữ nguyên để tham khảo, không phải quy chuẩn đang áp dụng.
+
 # iOS 27 "Liquid Glass" design spec for a Flutter app
 
 Research date: **2026-11-29**. Every number below is either (a) quoted from Apple's

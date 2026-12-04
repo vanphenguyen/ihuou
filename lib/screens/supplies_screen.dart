@@ -354,7 +354,9 @@ class _PackRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = context.glass;
     final text = Theme.of(context).textTheme;
-    final green = t.isDark ? AppleColors.greenDark : AppleColors.greenLight;
+    // Icon "đã soạn" dùng màu chính của theme, giống màn Hôm nay (F-35). Trước
+    // đây dùng xanh lá cố định, tương phản chỉ khoảng 2,2:1 trên nền trắng.
+    final green = t.accent;
     final quantity = item.quantity;
     final subjectName = subject?.name;
 
@@ -374,7 +376,9 @@ class _PackRow extends StatelessWidget {
             Semantics(
               button: true,
               checked: packed,
-              label: l10n.suppliesPacked,
+              // Nhãn có TÊN đồ dùng (F-38); trạng thái đã/chưa soạn do `checked`
+              // báo cho VoiceOver.
+              label: l10n.a11yItemState(item.name, l10n.suppliesPacked),
               child: InkWell(
                 onTap: onToggle,
                 customBorder: const CircleBorder(),

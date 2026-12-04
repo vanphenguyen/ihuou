@@ -8,6 +8,7 @@ class _LessonForm extends StatefulWidget {
     required this.part,
     required this.period,
     this.lesson,
+    this.edition,
   });
 
   final AppController controller;
@@ -15,6 +16,10 @@ class _LessonForm extends StatefulWidget {
   final int weekday;
   final DayPart part;
   final int period;
+
+  /// Đợt thời khóa biểu đang sửa (BR-22). Null là đợt đầu tiên. Tiết mới thuộc
+  /// đợt này; tiết có sẵn giữ đợt của nó.
+  final DateKey? edition;
 
   @override
   State<_LessonForm> createState() => _LessonFormState();
@@ -66,12 +71,12 @@ class _LessonFormState extends State<_LessonForm> {
     if (profile == null) return const SizedBox.shrink();
 
     final cycleOn = profile.settings.weekCycle.mode != WeekCycleMode.none;
-    final slots = profile.periodsOf(_part);
-    // Buổi chưa khai báo khung giờ thì vẫn cho chọn vài tiết đầu, nếu không
-    // biểu mẫu sẽ bế tắc.
-    final indices = slots.isEmpty
-        ? const [1, 2, 3, 4, 5]
-        : [for (final s in slots) s.index];
+    // Số tiết lấy từ MỌI khung giờ của hồ sơ, không chỉ khung đang dùng: thứ
+    // có khung giờ riêng 6 tiết thì vẫn chọn được tiết 6 (F25-04). Buổi chưa
+    // khai báo khung giờ thì vẫn cho chọn vài tiết đầu, nếu không biểu mẫu sẽ
+    // bế tắc.
+    final known = profile.periodIndicesAnyDay(_part);
+    final indices = known.isEmpty ? const [1, 2, 3, 4, 5] : known;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,7 +197,15 @@ class _LessonFormState extends State<_LessonForm> {
           ),
           const SizedBox(height: Insets.md),
         ],
-        AppField(controller: _teacher, label: l10n.lessonTeacher),
+        AppField(
+          controller: _teacher,
+          label: l10n.lessonTeacher,
+          hint: l10n.lessonTeacherHint,
+          // Tên giáo viên viết tắt như trên bảng của trường: giữ nguyên chữ hoa.
+          textCapitalization: TextCapitalization.words,
+          onChanged: (_) => setState(() {}),
+        ),
+        _teacherSuggestions(context, profile),
         AppField(controller: _room, label: l10n.lessonRoom),
         AppField(controller: _note, label: l10n.lessonNote, maxLines: 3),
         const SizedBox(height: Insets.sm),
@@ -217,6 +230,69 @@ class _LessonFormState extends State<_LessonForm> {
     child: Text(title, style: Theme.of(context).textTheme.titleSmall),
   );
 
+  /// Giáo viên gợi ý cho môn đang chọn (BR-23): giáo viên mặc định của môn và
+  /// những người đã dạy môn này ở các tiết khác. Một môn có thể do nhiều thầy cô
+  /// dạy trong cùng một lớp, nên gợi ý lấy theo từng tiết chứ không chỉ theo môn.
+  List<String> _suggestedTeachers(StudentProfile profile) {
+    final id = _subjectId;
+    if (id == null) return const [];
+    final seen = <String>{};
+    final out = <String>[];
+    void add(String? name) {
+      final n = name?.trim() ?? '';
+      if (n.isNotEmpty && seen.add(n)) out.add(n);
+    }
+
+    add(profile.subjectById(id)?.teacher);
+    for (final l in profile.lessons) {
+      if (l.subjectId == id) add(l.teacher);
+    }
+    return out;
+  }
+
+  Widget _teacherSuggestions(BuildContext context, StudentProfile profile) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final t = context.glass;
+    final current = _teacher.text.trim();
+    // Không gợi ý lại đúng tên đang gõ.
+    final names = _suggestedTeachers(profile)
+        .where((n) => n != current)
+        .toList();
+    if (names.isEmpty) return const SizedBox(height: Insets.md);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Insets.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.xs, left: 2),
+            child: Text(
+              l10n.lessonTeacherSuggest,
+              style: text.bodySmall?.copyWith(color: t.secondaryLabel),
+            ),
+          ),
+          Wrap(
+            spacing: Insets.sm,
+            runSpacing: Insets.sm,
+            children: [
+              for (final name in names)
+                ActionChip(
+                  label: Text(name),
+                  onPressed: () => setState(() {
+                    _teacher.text = name;
+                    _teacher.selection = TextSelection.collapsed(
+                      offset: name.length,
+                    );
+                  }),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   void _goToSubjects() {
     final navigator = Navigator.of(context);
     navigator.pop();
@@ -235,12 +311,15 @@ class _LessonFormState extends State<_LessonForm> {
     final noSubject = subjectId == null || subjectId.isEmpty;
 
     // Không xếp hai môn vào cùng một tiết: hỏi lõi trước khi lưu.
+    // Chỉ xét các tiết cùng đợt: hai đợt khác nhau được phép trùng chỗ.
+    final edition = widget.lesson?.effectiveFrom ?? widget.edition;
     final clash = widget.controller.lessonAt(
       weekday: _weekday,
       part: _part,
       period: _period,
       pattern: _pattern,
       ignoreId: widget.lesson?.id,
+      edition: edition,
     );
     // Báo mọi lỗi cùng một lượt (F-09); lỗi trùng tiết nói rõ môn nào đang
     // chiếm chỗ (F-05).
@@ -275,6 +354,7 @@ class _LessonFormState extends State<_LessonForm> {
           teacher: teacher.isEmpty ? null : teacher,
           room: room.isEmpty ? null : room,
           note: note.isEmpty ? null : note,
+          effectiveFrom: edition,
         ),
       );
     } else {
@@ -319,9 +399,12 @@ class _LessonFormState extends State<_LessonForm> {
 
 /// Biểu mẫu chép lịch của một thứ sang thứ khác.
 class _CopyDayForm extends StatefulWidget {
-  const _CopyDayForm({required this.controller});
+  const _CopyDayForm({required this.controller, this.edition});
 
   final AppController controller;
+
+  /// Đợt thời khóa biểu đang sửa (BR-22). Chỉ chép trong đợt này.
+  final DateKey? edition;
 
   @override
   State<_CopyDayForm> createState() => _CopyDayFormState();
@@ -397,7 +480,9 @@ class _CopyDayFormState extends State<_CopyDayForm> {
     final navigator = Navigator.of(context);
     // Ngày nguồn không có tiết thì chép chỉ làm mất sạch lịch ngày đích.
     final lessons = widget.controller.activeProfile?.lessons ?? const [];
-    if (!lessons.any((l) => l.weekday == _from)) {
+    if (!lessons.any(
+      (l) => l.weekday == _from && l.effectiveFrom == widget.edition,
+    )) {
       setState(() => _error = l10n.timetableCopyEmptySource);
       return;
     }
@@ -410,7 +495,11 @@ class _CopyDayFormState extends State<_CopyDayForm> {
       cancelLabel: l10n.actionCancel,
     );
     if (!ok) return;
-    await widget.controller.copyDay(fromWeekday: _from, toWeekday: _to);
+    await widget.controller.copyDay(
+      fromWeekday: _from,
+      toWeekday: _to,
+      edition: widget.edition,
+    );
     if (!mounted) return;
     navigator.pop();
     messenger.showSnackBar(

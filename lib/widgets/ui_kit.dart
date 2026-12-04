@@ -75,6 +75,12 @@ class PageHeader extends StatelessWidget {
 }
 
 /// Nút tròn 44pt: nút Thêm (đặc) hoặc nút mũi tên (viền).
+///
+/// Có [label] thì nút thành viên thuốc "icon + chữ ngắn", để người dùng khỏi
+/// phải đoán hai tờ giấy hay hình lịch nghĩa là gì (B5). Chữ ngắn chỉ hiện khi
+/// cỡ chữ của máy dưới 1,5 lần: chữ to thì quay về nút tròn chỉ có icon, để
+/// thanh tiêu đề không tràn. Dù hiện chữ hay không, [tooltip] vẫn là nhãn đầy đủ
+/// cho VoiceOver.
 class RoundButton extends StatelessWidget {
   const RoundButton({
     super.key,
@@ -82,6 +88,7 @@ class RoundButton extends StatelessWidget {
     this.tooltip,
     this.onPressed,
     this.filled = false,
+    this.label,
   });
 
   final IconData icon;
@@ -89,9 +96,62 @@ class RoundButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool filled;
 
+  /// Chữ ngắn cạnh icon, ví dụ "Chép ngày". Null thì nút chỉ có icon.
+  final String? label;
+
+  /// Từ cỡ chữ này trở lên thì bỏ chữ ngắn, chỉ giữ icon.
+  static const double hideLabelFromScale = 1.5;
+
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
+    final showLabel =
+        label != null &&
+        MediaQuery.textScalerOf(context).scale(10) <
+            10 * hideLabelFromScale;
+    if (showLabel) {
+      final pill = Material(
+        color: filled ? t.accent : t.card,
+        shape: StadiumBorder(
+          side: filled ? BorderSide.none : BorderSide(color: t.separator),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Insets.minTouch),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 22, color: filled ? t.onAccent : t.label),
+                  const SizedBox(width: 6),
+                  Text(
+                    label!,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: uiText(
+                      15,
+                      FontWeight.w800,
+                      filled ? t.onAccent : t.label,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      // VoiceOver đọc nhãn đầy đủ (tooltip), không đọc chữ ngắn.
+      return Semantics(
+        button: true,
+        label: tooltip ?? label,
+        excludeSemantics: true,
+        onTap: onPressed,
+        child: Tooltip(message: tooltip ?? label!, child: pill),
+      );
+    }
     final button = Material(
       color: filled ? t.accent : t.card,
       shape: CircleBorder(

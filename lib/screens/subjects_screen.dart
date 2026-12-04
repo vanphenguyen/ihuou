@@ -368,7 +368,14 @@ class _SubjectFormState extends State<_SubjectForm> {
                         width: 30,
                         height: 30,
                         child: c.toARGB32() == _color
-                            ? Icon(Icons.check, size: 16, color: t.onAccent)
+                            // Màu dấu tích phải đọc được trên chính ô màu môn
+                            // (ô vàng với dấu tích hồng nhạt chỉ đạt khoảng
+                            // 1,3:1), nên chỉnh theo màu ô, không dùng cứng.
+                            ? Icon(
+                                Icons.check,
+                                size: 16,
+                                color: readableOn(t.onAccent, c, min: 3),
+                              )
                             : null,
                       ),
                     ),

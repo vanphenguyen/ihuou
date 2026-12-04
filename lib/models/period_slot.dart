@@ -55,52 +55,181 @@ class PeriodSlot {
     if (start == null || end == null) return null;
     // Tiết kết thúc trước lúc bắt đầu là dữ liệu hỏng: bỏ qua bản ghi.
     if (end.minutes <= start.minutes) return null;
+    // Thiếu khóa `part` thì mặc định buổi sáng (file cũ). Có khóa mà giá trị
+    // không nhận ra thì bỏ bản ghi, không đoán thành buổi sáng.
+    final rawPart = json['part'];
+    final dayPart = rawPart == null
+        ? DayPart.morning
+        : enumFromNameOrNull(DayPart.values, rawPart);
+    if (dayPart == null) return null;
     return PeriodSlot(
       index: index,
-      dayPart: enumFromName(DayPart.values, json['part'], DayPart.morning),
+      dayPart: dayPart,
       start: start,
       end: end,
     );
   }
 
+  /// Nghỉ giữa hai tiết liền nhau (phút).
+  static const int shortBreakMinutes = 5;
+
+  /// Số phút một tiết theo cấp học: tiểu học 35, THCS và THPT 45 (Chương trình
+  /// giáo dục phổ thông 2018, Thông tư 32/2018/TT-BGDĐT, Phần IV).
+  static int lengthFor(EducationLevel level) =>
+      level == EducationLevel.primary ? 35 : 45;
+
   /// Khung giờ mặc định cho trường học hai buổi ở Việt Nam.
   ///
-  /// Chỉ là điểm bắt đầu để người dùng sửa, không phải khung chuẩn của mọi
-  /// trường. Sáng 5 tiết, chiều 4 tiết, mỗi tiết 45 phút, nghỉ 5 phút giữa các
-  /// tiết và nghỉ dài hơn sau tiết thứ hai của mỗi buổi.
+  /// Chỉ là điểm bắt đầu để người dùng sửa, KHÔNG phải quy định. Chưa thấy văn
+  /// bản nào quy định số phút ra chơi. Mẫu này nằm trong khoảng 15 đến 30 phút
+  /// thấy ở các trường công lập đã khảo sát (xem docs/TKB_THUC_TE_DANH_GIA.md).
+  /// Sáng 5 tiết, chiều 4 tiết (tiểu học 4 và 3), nghỉ 5 phút giữa các tiết và
+  /// nghỉ dài hơn sau tiết thứ hai của mỗi buổi.
   static List<PeriodSlot> defaultsFor(EducationLevel level) {
     // Tiểu học vào học muộn hơn một chút và học ít tiết buổi chiều hơn.
-    final morningStart = level == EducationLevel.primary ? 7 * 60 + 30 : 7 * 60;
-    final morningCount = level == EducationLevel.primary ? 4 : 5;
-    final afternoonCount = level == EducationLevel.primary ? 3 : 4;
+    final primary = level == EducationLevel.primary;
+    return layout(
+      template: PeriodTemplate.standard,
+      lengthMinutes: lengthFor(level),
+      morningStart: primary ? 7 * 60 + 30 : 7 * 60,
+      morningCount: primary ? 4 : 5,
+      afternoonStart: 13 * 60 + 30,
+      afternoonCount: primary ? 3 : 4,
+    );
+  }
 
+  /// Dựng khung giờ hai buổi theo một [template].
+  ///
+  /// Mỗi buổi bắt đầu từ giờ cho trước, các tiết dài [lengthMinutes] phút, nghỉ
+  /// [shortBreakMinutes] phút giữa hai tiết, riêng chỗ ra chơi lớn thì theo mẫu.
+  /// Tiết nào kết thúc sau 23:59 thì bỏ, để không tạo giờ không hợp lệ.
+  static List<PeriodSlot> layout({
+    required PeriodTemplate template,
+    required int lengthMinutes,
+    required int morningStart,
+    required int morningCount,
+    required int afternoonStart,
+    required int afternoonCount,
+  }) {
     final slots = <PeriodSlot>[];
-    var cursor = morningStart;
-    for (var i = 1; i <= morningCount; i++) {
-      slots.add(
-        PeriodSlot(
-          index: i,
-          dayPart: DayPart.morning,
-          start: MinuteOfDay(cursor),
-          end: MinuteOfDay(cursor + 45),
-        ),
-      );
-      cursor += 45 + (i == 2 ? 20 : 5);
+    void fill(DayPart part, int start, int count, int breakAfter, int longBreak) {
+      var cursor = start;
+      for (var i = 1; i <= count; i++) {
+        final end = cursor + lengthMinutes;
+        if (cursor < 0 || end > 24 * 60 - 1) break;
+        slots.add(
+          PeriodSlot(
+            index: i,
+            dayPart: part,
+            start: MinuteOfDay(cursor),
+            end: MinuteOfDay(end),
+          ),
+        );
+        cursor = end + (i == breakAfter ? longBreak : shortBreakMinutes);
+      }
     }
-    cursor = 13 * 60 + 30;
-    for (var i = 1; i <= afternoonCount; i++) {
-      slots.add(
-        PeriodSlot(
-          index: i,
-          dayPart: DayPart.afternoon,
-          start: MinuteOfDay(cursor),
-          end: MinuteOfDay(cursor + 45),
-        ),
-      );
-      cursor += 45 + (i == 2 ? 15 : 5);
-    }
+
+    fill(
+      DayPart.morning,
+      morningStart,
+      morningCount,
+      template.morningAfter,
+      template.morningMinutes,
+    );
+    fill(
+      DayPart.afternoon,
+      afternoonStart,
+      afternoonCount,
+      template.afternoonAfter,
+      template.afternoonMinutes,
+    );
     return slots;
   }
+
+  /// Áp một mẫu giờ học lên khung giờ hiện có (BR-24).
+  ///
+  /// Giữ giờ bắt đầu và số tiết của mỗi buổi đang có (số tiết là số thứ tự lớn
+  /// nhất), nên các tiết học đã xếp vẫn trúng ô cũ: tiết gắn với buổi và số
+  /// tiết, không gắn với giờ. Chiều dài tiết theo cấp học. Buổi tối giữ nguyên.
+  /// Buổi chưa có tiết nào thì lấy giờ bắt đầu và số tiết của khung mặc định.
+  static List<PeriodSlot> applyTemplate(
+    List<PeriodSlot> current,
+    EducationLevel level,
+    PeriodTemplate template,
+  ) {
+    final defaults = defaultsFor(level);
+
+    int startOf(DayPart part) {
+      PeriodSlot? first;
+      for (final s in current) {
+        if (s.dayPart == part && (first == null || s.index < first.index)) {
+          first = s;
+        }
+      }
+      first ??= defaults.firstWhere((s) => s.dayPart == part);
+      return first.start.minutes;
+    }
+
+    int countOf(DayPart part) {
+      var max = 0;
+      for (final s in current) {
+        if (s.dayPart == part && s.index > max) max = s.index;
+      }
+      if (max > 0) return max;
+      return defaults.where((s) => s.dayPart == part).length;
+    }
+
+    final built = layout(
+      template: template,
+      lengthMinutes: lengthFor(level),
+      morningStart: startOf(DayPart.morning),
+      morningCount: countOf(DayPart.morning),
+      afternoonStart: startOf(DayPart.afternoon),
+      afternoonCount: countOf(DayPart.afternoon),
+    );
+    return [
+      ...built,
+      for (final s in current)
+        if (s.dayPart == DayPart.evening) s,
+    ];
+  }
+}
+
+/// Mẫu giờ học để chọn nhanh (BR-24).
+///
+/// Các mẫu lấy từ một khảo sát nhỏ ở vài trường (không phải mẫu ngẫu nhiên và
+/// không phải quy định của Bộ Giáo dục và Đào tạo). Mẫu chỉ điền sẵn giờ; người
+/// dùng vẫn sửa được từng tiết. Không lưu vào dữ liệu, nên đổi tên được.
+enum PeriodTemplate {
+  /// Mặc định của app: ra chơi 20 phút buổi sáng, 15 phút buổi chiều, sau tiết 2.
+  standard(2, 20, 2, 15),
+
+  /// Ra chơi 15 phút sau tiết 2, cả hai buổi.
+  recess15After2(2, 15, 2, 15),
+
+  /// Ra chơi 30 phút sau tiết 2, cả hai buổi.
+  recess30After2(2, 30, 2, 30),
+
+  /// Ra chơi 15 phút sau tiết 3, cả hai buổi.
+  recess15After3(3, 15, 3, 15),
+
+  /// Không có ra chơi lớn, chỉ nghỉ 5 phút giữa các tiết.
+  noLongRecess(0, 0, 0, 0);
+
+  const PeriodTemplate(
+    this.morningAfter,
+    this.morningMinutes,
+    this.afternoonAfter,
+    this.afternoonMinutes,
+  );
+
+  /// Ra chơi lớn buổi sáng sau tiết này (0 là không có) và dài bao nhiêu phút.
+  final int morningAfter;
+  final int morningMinutes;
+
+  /// Như trên, cho buổi chiều.
+  final int afternoonAfter;
+  final int afternoonMinutes;
 }
 
 /// Học kỳ trong một năm học (BR-14).
@@ -208,6 +337,10 @@ class SchoolYear {
     final start = DateKey.tryParse(json['start']);
     final end = DateKey.tryParse(json['end']);
     if (start == null || end == null) return null;
+    // Năm học kết thúc trước ngày bắt đầu là dữ liệu hỏng: bỏ bản ghi, giống
+    // [Term]. Giữ lại thì không ngày nào "nằm trong" năm học, nên số tuần học
+    // không bao giờ hiện (F-17).
+    if (end.isBefore(start)) return null;
     final id = asString(json['id']);
     return SchoolYear(
       id: id.isEmpty ? IdGen.next() : id,

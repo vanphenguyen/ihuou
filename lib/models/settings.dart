@@ -137,6 +137,10 @@ class WeekCycle {
   final WeekCycleMode mode;
   final DateKey? cycleAnchor;
 
+  /// Mốc của chế độ chẵn/lẻ: thứ Hai 29/12/2025, đầu tuần ISO 1 của năm 2026,
+  /// là tuần A (tuần lẻ). Đổi mốc này sẽ đổi tuần A/B của mọi người dùng.
+  static const DateKey _oddEvenAnchor = DateKey(2025, 12, 29);
+
   /// Tuần chứa [day] đang áp dụng mẫu lịch nào.
   WeekPattern patternOn(DateKey day, {int firstWeekday = DateTime.monday}) {
     switch (mode) {
@@ -153,9 +157,15 @@ class WeekCycle {
         final parity = ((weeks % 2) + 2) % 2;
         return parity == 0 ? WeekPattern.weekA : WeekPattern.weekB;
       case WeekCycleMode.oddEven:
-        return isoWeekNumber(day).isOdd
-            ? WeekPattern.weekA
-            : WeekPattern.weekB;
+        // Luân phiên liên tục từ mốc cố định, cùng cách tính với abWeeks. Không
+        // dùng số tuần ISO: năm có tuần 53 sẽ ra hai tuần A liên tiếp.
+        final anchorWeek = _oddEvenAnchor.startOfWeek(
+          firstWeekday: firstWeekday,
+        );
+        final thisWeek = day.startOfWeek(firstWeekday: firstWeekday);
+        final weeks = thisWeek.daysSince(anchorWeek) ~/ 7;
+        final parity = ((weeks % 2) + 2) % 2;
+        return parity == 0 ? WeekPattern.weekA : WeekPattern.weekB;
     }
   }
 
@@ -237,11 +247,18 @@ class ProfileSettings {
     'weekCycle': weekCycle.toJson(),
   };
 
+  /// Ngày đầu tuần ngoài 1..7 thì dùng mặc định thứ Hai. Không kẹp: 99 mà kẹp
+  /// thành 7 thì tuần bắt đầu từ Chủ nhật, tức là tự bịa dữ liệu.
+  static int _firstWeekdayFrom(Object? value) {
+    final v = asInt(value, fallback: DateTime.monday);
+    return (v < DateTime.monday || v > DateTime.sunday) ? DateTime.monday : v;
+  }
+
   static ProfileSettings fromJson(Map<String, Object?> json) {
     final remindersRaw = json['reminders'];
     final cycleRaw = json['weekCycle'];
     return ProfileSettings(
-      firstWeekday: asInt(json['firstWeekday'], fallback: 1, min: 1, max: 7),
+      firstWeekday: _firstWeekdayFrom(json['firstWeekday']),
       showEveningPart: asBool(json['evening']),
       themeId: asString(json['theme'], fallback: 'default'),
       reminders: remindersRaw is Map

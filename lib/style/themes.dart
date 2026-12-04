@@ -101,6 +101,13 @@ class ThemeSpec {
       isDark: dark,
       highlight: p.accent,
       onHighlight: p.onAccent,
+      // Màu riêng của bài kiểm tra (B8), dùng chung một tông cho mọi theme như
+      // [warning]: tím nhạt khi sáng, chàm đậm khi tối. Không trùng với vàng
+      // "đang học" (highlight) ở bất kỳ theme nào.
+      // Tím nhạt đủ đậm để khác rõ hồng nhạt của Sweet Bloom (khoảng cách màu
+      // trên 30), vẫn cho chữ 4A2C85 đạt khoảng 7:1.
+      exam: dark ? const Color(0xFF2B2A57) : const Color(0xFFDCD3F5),
+      onExam: dark ? const Color(0xFFD6D3FF) : const Color(0xFF4A2C85),
       deco: p.deco,
       warning: dark ? const Color(0xFFFF9466) : const Color(0xFFC2410C),
       danger: dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E),

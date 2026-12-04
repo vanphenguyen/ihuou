@@ -14,6 +14,7 @@ import 'package:ihuou/app_controller.dart';
 import 'package:ihuou/l10n/app_localizations.dart';
 import 'package:ihuou/screens/home_shell.dart';
 import 'package:ihuou/screens/theme_picker_screen.dart';
+import 'package:ihuou/services/avatar_store.dart';
 import 'package:ihuou/services/notifications.dart';
 import 'package:ihuou/services/store.dart';
 import 'package:ihuou/services/widget_bridge.dart';
@@ -52,6 +53,7 @@ Future<AppController> _sample() async {
     store: AppStore(prefs: SharedPreferencesAsync()),
     notifications: NotificationService(enabled: false),
     widgets: const WidgetBridge(enabled: false),
+    avatarStorage: MemoryAvatarStorage(),
   );
   await c.loadSample();
   return c;

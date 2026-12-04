@@ -5,8 +5,10 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../models/profile.dart';
 import '../style/tokens.dart';
+import '../widgets/avatar_editor.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/ui_kit.dart';
 
 /// Quản lý hồ sơ học sinh (BR-01).
@@ -50,7 +52,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     final result = await showFormSheet<_ProfileDraft>(
       context,
       title: l10n.actionEdit,
-      builder: (_) => _ProfileForm(initial: profile),
+      builder: (_) => _ProfileForm(initial: profile, controller: _c),
     );
     if (result == null) return;
     await _c.updateProfile(
@@ -137,11 +139,24 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                         p.classLabel,
                         if (p.schoolName != null) p.schoolName!,
                       ].join(' · '),
-                      leading: Icon(
-                        p.id == activeId
-                            ? Icons.check_circle
-                            : Icons.circle_outlined,
-                        color: p.id == activeId ? t.accent : t.tertiaryLabel,
+                      leading: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            p.id == activeId
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
+                            color: p.id == activeId
+                                ? t.accent
+                                : t.tertiaryLabel,
+                          ),
+                          const SizedBox(width: Insets.sm),
+                          ProfileAvatar(
+                            controller: _c,
+                            profileId: p.id,
+                            size: 40,
+                          ),
+                        ],
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -229,9 +244,13 @@ class _ProfileDraft {
 
 /// Biểu mẫu thêm hoặc sửa hồ sơ, cùng các ô như màn hình chào mừng.
 class _ProfileForm extends StatefulWidget {
-  const _ProfileForm({this.initial});
+  const _ProfileForm({this.initial, this.controller});
 
   final StudentProfile? initial;
+
+  /// Cần khi sửa hồ sơ có sẵn, để đổi ảnh đại diện (BR-21). Hồ sơ đang tạo
+  /// chưa có mã nên chưa đặt ảnh được: đặt sau khi tạo xong.
+  final AppController? controller;
 
   @override
   State<_ProfileForm> createState() => _ProfileFormState();
@@ -285,9 +304,14 @@ class _ProfileFormState extends State<_ProfileForm> {
     final l10n = AppLocalizations.of(context);
     final t = context.glass;
 
+    final editing = widget.initial;
+    final controller = widget.controller;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (editing != null && controller != null)
+          AvatarEditor(controller: controller, profileId: editing.id),
         AppField(
           controller: _name,
           label: l10n.profileName,
