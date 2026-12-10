@@ -12,6 +12,7 @@ import '../l10n/labels.dart' show Fmt;
 import '../logic/reminder_plan.dart';
 import '../models/date_key.dart' show MinuteOfDay;
 import '../models/profile.dart';
+import 'reminder_sound.dart';
 
 /// Chữ hiển thị của một thông báo, đã dịch sẵn.
 @immutable
@@ -153,6 +154,21 @@ class NotificationService {
 
   bool _ready = false;
 
+  /// File âm vui nhộn đã nằm trong `Library/Sounds` chưa. Chưa thì dùng âm
+  /// mặc định của iPhone, lời nhắc vẫn tới.
+  bool _soundInstalled = false;
+
+  /// Người dùng chọn âm của iHuou (true) hay âm mặc định của iPhone (false).
+  /// [AppController] gán trước mỗi lần đặt nhắc. Dùng thuộc tính thay vì thêm
+  /// tham số vào [reschedule] để không đổi chữ ký mà các lớp giả trong test
+  /// đang override.
+  bool useCustomSound = true;
+
+  /// Tên file âm sẽ gắn vào thông báo, hoặc null nếu dùng âm mặc định.
+  @visibleForTesting
+  String? get soundFileName =>
+      (useCustomSound && _soundInstalled) ? ReminderSound.fileName : null;
+
   ReminderIssue? _issue;
 
   /// Lỗi của lần đặt lời nhắc gần nhất, hoặc null nếu lần đó trót lọt.
@@ -176,6 +192,8 @@ class NotificationService {
         ),
       );
       _ready = true;
+      // Chép âm sang Library/Sounds. Lỗi thì chỉ mất âm riêng, không mất nhắc.
+      _soundInstalled = await ReminderSound.install();
     } catch (e) {
       // Không có nền tảng (web, test): coi như không có nhắc nhở, và đó là
       // chuyện bình thường nên không ghi là lỗi. Mọi lỗi khác (iPhone thật mà
@@ -326,11 +344,14 @@ class NotificationService {
   }
 
   /// Cách hiện thông báo trên iPhone: có chữ, có tiếng, có số trên biểu tượng.
-  static const NotificationDetails _details = NotificationDetails(
+  /// Tiếng là âm vui nhộn của iHuou nếu đã cài được và người dùng chọn; không
+  /// thì là âm mặc định của iPhone (`sound` null).
+  NotificationDetails get _details => NotificationDetails(
     iOS: DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
+      sound: soundFileName,
     ),
   );
 

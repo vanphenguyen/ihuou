@@ -44,21 +44,7 @@ class PageHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
-              // Chữ lớn (2,0): thu nhỏ cho vừa một dòng thay vì gãy giữa
-              // chữ "Schedul / e" (L-07).
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: uiText(30, FontWeight.w900, t.label),
-                ),
-              ),
-            ),
+            child: Semantics(header: true, child: _PageTitle(title, t.label)),
           ),
           ?trailing,
           if (actionIcon != null)
@@ -70,6 +56,141 @@ class PageHeader extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Chữ tiêu đề trang: xuống tối đa 2 dòng, ngắt theo từ.
+///
+/// Trước đây tiêu đề bị ép vào một dòng bằng FittedBox, nên ở cỡ chữ hệ thống
+/// lớn nó bị thu nhỏ quá tay: đo thật với phông Nunito, "Việc cần làm" ở chữ
+/// x3 trên iPhone 375pt chỉ còn khoảng 39pt trong khi chữ thân bài là 51pt
+/// (Apple HIG, Typography: giữ thứ bậc thông tin ở mọi cỡ chữ).
+///
+/// Cách làm, theo thứ tự: (1) 30pt nếu vừa một dòng; (2) một dòng nếu chỉ cần
+/// thu nhẹ, không dưới [_oneLineFloor] (giữ cách cũ ở chữ thường); (3) hai
+/// dòng, giữ 30pt nếu vừa, không thì thu nhỏ nhưng không dưới [_floorSize]
+/// (lớn hơn rõ chữ thân bài 17pt); (4) dưới mức đó thì cho thêm dòng thay vì
+/// thu nhỏ tiếp. Chỉ khi một từ đơn vẫn không vừa chiều ngang thì mới thu nhỏ
+/// dưới sàn, vì không được gãy giữa chữ ("Schedul / e", L-07).
+class _PageTitle extends StatelessWidget {
+  const _PageTitle(this.title, this.color);
+
+  final String title;
+  final Color color;
+
+  static const double _size = 30;
+
+  /// Cỡ nhỏ nhất khi chỉ cần thu nhẹ để giữ một dòng (khoảng 87% của 30pt).
+  static const double _oneLineFloor = 26;
+
+  /// Cỡ nhỏ nhất khi chỉ cần thu cho vừa 2 dòng (cỡ Title 3 của iOS).
+  static const double _floorSize = 20;
+
+  /// Cỡ nhỏ nhất tuyệt đối, khi một từ đơn không vừa ngay cả ở [_floorSize].
+  static const double _minSize = 10;
+
+  static const int _maxLines = 2;
+
+  /// Chọn cỡ chữ (trước khi nhân hệ số chữ hệ thống) và có giới hạn 2 dòng hay
+  /// không. Đo bằng [TextPainter] với đúng bộ phóng chữ của máy.
+  static ({double size, bool limitLines}) fit(
+    String title,
+    double width,
+    TextScaler scaler,
+    TextDirection dir,
+    TextStyle base,
+  ) {
+    if (!width.isFinite) return (size: _size, limitLines: false);
+    final words = title.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+
+    // Đo bằng đúng kiểu chữ sẽ vẽ: chữ thật thừa hưởng DefaultTextStyle (có
+    // thể có letterSpacing), nên đo thiếu phần đó thì từ vừa sát mép sẽ bị gãy.
+    TextPainter painter(String text, double size, {int? maxLines}) =>
+        TextPainter(
+          text: TextSpan(
+            text: text,
+            style: base.merge(
+              uiText(size, FontWeight.w900, const Color(0xFF000000)),
+            ),
+          ),
+          textDirection: dir,
+          textScaler: scaler,
+          maxLines: maxLines,
+        );
+
+    bool wordsFit(double size) {
+      for (final w in words) {
+        final p = painter(w, size)..layout();
+        final wide = p.width;
+        p.dispose();
+        if (wide > width) return false;
+      }
+      return true;
+    }
+
+    bool fits(double size, int lines) {
+      final p = painter(title, size, maxLines: lines)..layout(maxWidth: width);
+      final ok = !p.didExceedMaxLines;
+      p.dispose();
+      return ok;
+    }
+
+    bool oneLine(double size) => wordsFit(size) && fits(size, 1);
+    bool ok(double size) => wordsFit(size) && fits(size, _maxLines);
+
+    // Cỡ lớn nhất trong [lo, hi] thỏa [test], biết test(lo) đúng.
+    double largest(double lo, double hi, bool Function(double) test) {
+      for (var i = 0; i < 10; i++) {
+        final mid = (lo + hi) / 2;
+        if (test(mid)) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      return lo;
+    }
+
+    // 1) Vừa một dòng ở cỡ đầy đủ.
+    if (oneLine(_size)) return (size: _size, limitLines: true);
+    // 2) Một dòng nếu chỉ cần thu nhẹ. Giữ cách cũ ở chữ thường, để tiêu đề
+    //    ngắn không bị ngắt dòng vô cớ trên iPhone 375pt (nút "Lịch thi" cạnh
+    //    tiêu đề "Việc cần làm" chỉ làm tiêu đề thu còn khoảng 28pt).
+    if (oneLine(_oneLineFloor)) {
+      return (size: largest(_oneLineFloor, _size, oneLine), limitLines: true);
+    }
+    // 3) Chữ hệ thống lớn: xuống 2 dòng thay vì thu nhỏ nhiều.
+    if (ok(_size)) return (size: _size, limitLines: true);
+    if (ok(_floorSize)) {
+      return (size: largest(_floorSize, _size, ok), limitLines: true);
+    }
+    // Hai dòng không đủ ở cỡ sàn: giữ cỡ sàn, cho thêm dòng nếu cần.
+    if (wordsFit(_floorSize)) return (size: _floorSize, limitLines: false);
+    // Một từ đơn không vừa: thu nhỏ vừa đủ để từ đó nằm gọn một dòng.
+    if (!wordsFit(_minSize)) return (size: _minSize, limitLines: false);
+    return (size: largest(_minSize, _floorSize, wordsFit), limitLines: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final dir = Directionality.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final f = fit(
+          title,
+          box.maxWidth,
+          scaler,
+          dir,
+          DefaultTextStyle.of(context).style,
+        );
+        return Text(
+          title,
+          maxLines: f.limitLines ? _maxLines : null,
+          style: uiText(f.size, FontWeight.w900, color),
+        );
+      },
     );
   }
 }
@@ -107,15 +228,17 @@ class RoundButton extends StatelessWidget {
     final t = context.glass;
     final showLabel =
         label != null &&
-        MediaQuery.textScalerOf(context).scale(10) <
-            10 * hideLabelFromScale;
+        MediaQuery.textScalerOf(context).scale(10) < 10 * hideLabelFromScale;
+    // Nút đặc: theme cũ dùng màu nhấn như trước; Pixel Pop dùng khối xanh lá
+    // có viền dày và bóng đặc (ảnh mẫu bản 2, nút "+").
+    final bg = filled ? (t.shape.fillNow ?? t.accent) : t.card;
+    final fg = filled ? (t.shape.onFill ?? t.onAccent) : t.label;
+    final side = filled ? BorderSide.none : BorderSide(color: t.separator);
     if (showLabel) {
       final pill = Material(
-        color: filled ? t.accent : t.card,
-        shape: StadiumBorder(
-          side: filled ? BorderSide.none : BorderSide(color: t.separator),
-        ),
-        clipBehavior: Clip.antiAlias,
+        color: bg,
+        shape: t.pill(side: side, raised: filled),
+        clipBehavior: t.clip,
         child: InkWell(
           onTap: onPressed,
           child: ConstrainedBox(
@@ -125,17 +248,13 @@ class RoundButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 22, color: filled ? t.onAccent : t.label),
+                  Icon(icon, size: 22, color: fg),
                   const SizedBox(width: 6),
                   Text(
                     label!,
                     maxLines: 1,
                     softWrap: false,
-                    style: uiText(
-                      15,
-                      FontWeight.w800,
-                      filled ? t.onAccent : t.label,
-                    ),
+                    style: uiText(15, FontWeight.w800, fg),
                   ),
                 ],
               ),
@@ -153,17 +272,15 @@ class RoundButton extends StatelessWidget {
       );
     }
     final button = Material(
-      color: filled ? t.accent : t.card,
-      shape: CircleBorder(
-        side: filled ? BorderSide.none : BorderSide(color: t.separator),
-      ),
-      clipBehavior: Clip.antiAlias,
+      color: bg,
+      shape: t.circle(side: side, raised: filled),
+      clipBehavior: t.clip,
       child: InkWell(
         onTap: onPressed,
         child: SizedBox(
           width: Insets.minTouch,
           height: Insets.minTouch,
-          child: Icon(icon, size: 26, color: filled ? t.onAccent : t.label),
+          child: Icon(icon, size: 26, color: fg),
         ),
       ),
     );
@@ -188,11 +305,14 @@ class PillSegments<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
+    // Theme cũ: đúng viên thuốc như trước (t.pill trả về StadiumBorder).
+    // Pixel Pop: khung vuông viền mảnh, mục đang chọn là khối vàng viền dày có
+    // bóng đặc, nhãn viết hoa bằng phông pixel.
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: ShapeDecoration(
         color: t.card,
-        shape: StadiumBorder(side: BorderSide(color: t.separator)),
+        shape: t.pill(side: BorderSide(color: t.separator)),
       ),
       child: Row(
         children: [
@@ -202,9 +322,9 @@ class PillSegments<T> extends StatelessWidget {
                 selected: value == selected,
                 button: true,
                 child: Material(
-                  color: value == selected ? t.accent : Colors.transparent,
-                  shape: const StadiumBorder(),
-                  clipBehavior: Clip.antiAlias,
+                  color: value == selected ? t.blockFill : Colors.transparent,
+                  shape: t.pill(raised: value == selected),
+                  clipBehavior: t.clip,
                   child: InkWell(
                     onTap: () => onChanged(value),
                     child: ConstrainedBox(
@@ -221,16 +341,19 @@ class PillSegments<T> extends StatelessWidget {
                         // ("Home / work", L-16).
                         child: _FitLabel(
                           child: Text(
-                            label,
+                            t.caps(label),
+                            semanticsLabel: t.capsSemantics(label),
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             softWrap: false,
-                            style: uiText(
-                              15,
-                              FontWeight.w800,
-                              value == selected
-                                  ? t.onAccent
-                                  : t.secondaryLabel,
+                            style: t.pixelLabel(
+                              uiText(
+                                15,
+                                FontWeight.w800,
+                                value == selected
+                                    ? t.onBlockFill
+                                    : t.secondaryLabel,
+                              ),
                             ),
                           ),
                         ),
@@ -264,7 +387,16 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: uiText(20, FontWeight.w800, t.label)),
+              // Pixel Pop: "LỊCH HÔM NAY" viết hoa bằng phông pixel (ảnh mẫu
+              // bản 2). Theme cũ: đúng Nunito 20 như trước.
+              child: Text(
+                t.caps(title),
+                semanticsLabel: t.capsSemantics(title),
+                style: t.pixelLabel(
+                  uiText(20, FontWeight.w800, t.label),
+                  size: 18,
+                ),
+              ),
             ),
           ),
           if (action != null)
@@ -273,7 +405,11 @@ class SectionTitle extends StatelessWidget {
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
               ),
-              child: Text(action!, style: uiText(15, FontWeight.w700, t.accent)),
+              child: Text(
+                t.caps(action!),
+                semanticsLabel: t.capsSemantics(action!),
+                style: t.pixelLabel(uiText(15, FontWeight.w700, t.accent)),
+              ),
             ),
         ],
       ),
@@ -294,11 +430,20 @@ class GroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
+    // Pixel Pop: "BUỔI SÁNG" viết hoa bằng phông pixel, màu chữ chính (ảnh
+    // mẫu bản 2). Theme cũ: đúng như trước.
     final text = Semantics(
       header: true,
       child: Text(
-        label,
-        style: uiText(15, FontWeight.w800, color ?? t.secondaryLabel),
+        t.caps(label),
+        semanticsLabel: t.capsSemantics(label),
+        style: t.pixelLabel(
+          uiText(
+            15,
+            FontWeight.w800,
+            color ?? (t.square ? t.label : t.secondaryLabel),
+          ),
+        ),
       ),
     );
     return Padding(
@@ -325,16 +470,30 @@ class TagChip extends StatelessWidget {
   final Color fg;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      child: Text(
-        label,
-        style: uiText(13, FontWeight.w800, readableOn(fg, bg)),
+  Widget build(BuildContext context) {
+    final t = context.glass;
+    // Theme cũ: đúng viên thuốc không viền như trước. Pixel Pop: nhãn vuông
+    // viền mảnh, chữ pixel viết hoa ("ĐANG HỌC").
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: bg,
+        shape: t.pill(
+          side: t.square ? BorderSide(color: t.label) : BorderSide.none,
+        ),
       ),
-    ),
-  );
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        child: Text(
+          t.caps(label),
+          semanticsLabel: t.capsSemantics(label),
+          style: t.pixelLabel(
+            uiText(13, FontWeight.w800, readableOn(fg, bg)),
+            size: 14,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Ô vuông icon môn học: icon màu môn trên nền màu môn pha nhạt.
@@ -355,6 +514,26 @@ class SubjectTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.glass;
     final c = colorValue;
+    // Pixel Pop: khối màu môn ĐẶC (màu người dùng chọn, không đổi) có viền,
+    // icon đen hoặc trắng tự chọn cho đủ tương phản ([inkOnColor]).
+    if (t.shape.solidSubjects) {
+      final fill = c == null ? t.background : Color(c).withAlpha(255);
+      return ExcludeSemantics(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: ShapeDecoration(
+            color: fill,
+            shape: t.box(0, side: t.thin(t.label)),
+          ),
+          child: Icon(
+            subjectIcon(name),
+            color: c == null ? t.secondaryLabel : inkOnColor(fill),
+            size: size * 0.55,
+          ),
+        ),
+      );
+    }
     final ink = c == null ? t.secondaryLabel : t.subjectTileInk(c);
     final fill = c == null ? t.background : t.subjectFill(c);
     return ExcludeSemantics(

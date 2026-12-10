@@ -48,9 +48,9 @@ class MoreScreen extends StatelessWidget {
     final profile = controller.activeProfile;
     final c = controller;
 
-    void go(Widget screen) => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    void go(Widget screen) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => screen));
 
     String? cycleValue() {
       if (profile == null) return null;
@@ -78,24 +78,56 @@ class MoreScreen extends StatelessWidget {
       if (profile != null) ...[
         GroupLabel(l10n.moreStudy),
         _group(context, [
-          _row(context, Icons.menu_book_outlined, l10n.subjectsTitle,
-              onTap: () => go(SubjectsScreen(controller: c))),
-          _row(context, Icons.school_outlined, l10n.settingsSchoolYear,
-              value: profile.activeYear?.name,
-              onTap: () => go(SchoolYearScreen(controller: c))),
-          _row(context, Icons.event_note_outlined, l10n.editionsTitle,
-              onTap: () => go(EditionsScreen(controller: c))),
-          _row(context, Icons.schedule_outlined, l10n.settingsPeriods,
-              onTap: () => go(PeriodsScreen(controller: c))),
-          _row(context, Icons.view_week_outlined, l10n.settingsWeekCycle,
-              value: cycleValue(),
-              onTap: () => go(WeekCycleScreen(controller: c))),
-          _row(context, Icons.beach_access_outlined, l10n.exceptionsTitle,
-              onTap: () => go(ExceptionsScreen(controller: c))),
-          _row(context, Icons.event_outlined, l10n.eventsTitle,
-              onTap: () => go(EventsScreen(controller: c))),
-          _row(context, Icons.backpack_outlined, l10n.suppliesTitle,
-              onTap: () => go(SuppliesScreen(controller: c))),
+          _row(
+            context,
+            Icons.menu_book_outlined,
+            l10n.subjectsTitle,
+            onTap: () => go(SubjectsScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.school_outlined,
+            l10n.settingsSchoolYear,
+            value: profile.activeYear?.name,
+            onTap: () => go(SchoolYearScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.event_note_outlined,
+            l10n.editionsTitle,
+            onTap: () => go(EditionsScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.schedule_outlined,
+            l10n.settingsPeriods,
+            onTap: () => go(PeriodsScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.view_week_outlined,
+            l10n.settingsWeekCycle,
+            value: cycleValue(),
+            onTap: () => go(WeekCycleScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.beach_access_outlined,
+            l10n.exceptionsTitle,
+            onTap: () => go(ExceptionsScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.event_outlined,
+            l10n.eventsTitle,
+            onTap: () => go(EventsScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.backpack_outlined,
+            l10n.suppliesTitle,
+            onTap: () => go(SuppliesScreen(controller: c)),
+          ),
         ]),
       ],
     ];
@@ -103,31 +135,63 @@ class MoreScreen extends StatelessWidget {
       if (profile != null) ...[
         GroupLabel(l10n.moreShareData),
         _group(context, [
-          _row(context, Icons.ios_share, l10n.shareTitle,
-              onTap: () => go(ShareScreen(controller: c))),
-          _row(context, Icons.download_outlined, l10n.receiveTitle,
-              onTap: () => go(ReceiveScreen(controller: c))),
-          _row(context, Icons.picture_as_pdf_outlined, l10n.exportTitle,
-              onTap: () => go(ExportScreen(controller: c))),
-          _row(context, Icons.cloud_upload_outlined, l10n.backupTitle,
-              onTap: () => go(BackupScreen(controller: c))),
+          _row(
+            context,
+            Icons.ios_share,
+            l10n.shareTitle,
+            onTap: () => go(ShareScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.download_outlined,
+            l10n.receiveTitle,
+            onTap: () => go(ReceiveScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.picture_as_pdf_outlined,
+            l10n.exportTitle,
+            onTap: () => go(ExportScreen(controller: c)),
+          ),
+          _row(
+            context,
+            Icons.cloud_upload_outlined,
+            l10n.backupTitle,
+            onTap: () => go(BackupScreen(controller: c)),
+          ),
         ]),
       ],
       GroupLabel(l10n.settingsTitle),
       _group(context, [
         if (profile != null)
-          _row(context, Icons.palette_outlined, l10n.settingsTheme,
-              value: l10n.themeName(profile.settings.themeId),
-              onTap: () => go(ThemePickerScreen(controller: c))),
-        _row(context, Icons.translate, l10n.settingsLanguage,
-            value: languageLabel(l10n, c.settings.languageCode ?? 'system'),
-            onTap: () => pickLanguage(context, c)),
+          _row(
+            context,
+            Icons.palette_outlined,
+            l10n.settingsTheme,
+            value: l10n.themeName(profile.settings.themeId),
+            onTap: () => go(ThemePickerScreen(controller: c)),
+          ),
+        _row(
+          context,
+          Icons.translate,
+          l10n.settingsLanguage,
+          value: languageLabel(l10n, c.settings.languageCode ?? 'system'),
+          onTap: () => pickLanguage(context, c),
+        ),
         if (profile != null)
-          _row(context, Icons.notifications_outlined, l10n.settingsReminders,
-              value: remindersOn ? l10n.statusOn : l10n.statusOff,
-              onTap: () => go(RemindersScreen(controller: c))),
-        _row(context, Icons.tune, l10n.moreOtherSettings,
-            onTap: () => go(SettingsScreen(controller: c))),
+          _row(
+            context,
+            Icons.notifications_outlined,
+            l10n.settingsReminders,
+            value: remindersOn ? l10n.statusOn : l10n.statusOff,
+            onTap: () => go(RemindersScreen(controller: c)),
+          ),
+        _row(
+          context,
+          Icons.tune,
+          l10n.moreOtherSettings,
+          onTap: () => go(SettingsScreen(controller: c)),
+        ),
       ]),
     ];
 
@@ -199,9 +263,15 @@ class MoreScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.displayName, style: uiText(19, FontWeight.w800, t.label)),
+                Text(
+                  p.displayName,
+                  style: uiText(19, FontWeight.w800, t.label),
+                ),
                 if (who.isNotEmpty)
-                  Text(who, style: uiText(15, FontWeight.w600, t.secondaryLabel)),
+                  Text(
+                    who,
+                    style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                  ),
                 const SizedBox(height: 6),
                 Text(
                   l10n.moreProfileActions,
@@ -253,10 +323,15 @@ class MoreScreen extends StatelessWidget {
               Container(
                 width: 34,
                 height: 34,
+                // Theme cũ: đúng squircle như trước. Pixel Pop: khối vuông
+                // viền mảnh màu mực.
                 decoration: ShapeDecoration(
                   color: t.highlight,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  shape: t.box(
+                    Radii.chip,
+                    side: t.square
+                        ? t.thin(const Color(0xFF111111))
+                        : BorderSide.none,
                   ),
                 ),
                 child: Icon(icon, size: 20, color: t.onHighlight),

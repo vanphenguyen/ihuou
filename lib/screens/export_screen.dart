@@ -1,27 +1,27 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
-import '../logic/day_schedule.dart';
+import '../logic/export_table.dart';
 import '../logic/share_codec.dart';
 import '../models/date_key.dart';
-import '../models/enums.dart';
-import '../models/profile.dart';
+import '../services/export_pdf.dart';
 import '../services/temp_files.dart';
 import '../style/glass.dart';
+import '../style/themes.dart';
 import '../style/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/export_sheet.dart';
 import '../widgets/layout.dart';
 
 /// Phạm vi thời khóa biểu đem xuất.
@@ -55,6 +55,9 @@ class _ExportScreenState extends State<ExportScreen> {
   ///
   /// Chỉ cố định bề NGANG; chiều cao vẫn tự giãn theo cỡ chữ của người dùng.
   static const double _sheetWidth = 640;
+
+  /// Bản một ngày chỉ có một cột nên hẹp lại thành khổ dọc, đỡ thừa bề ngang.
+  static const double _daySheetWidth = 380;
 
   @override
   void initState() {
@@ -142,6 +145,11 @@ class _ExportScreenState extends State<ExportScreen> {
     }
   }
 
+  String _header(AppLocalizations l10n, Fmt fmt, List<DateKey> days) =>
+      days.length == 1
+      ? fmt.weekdayAndDate(days.first)
+      : l10n.timetableWeekOf(fmt.dayMonth(days.first), fmt.dayMonth(days.last));
+
   Future<void> _exportPdf() async {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
@@ -149,10 +157,15 @@ class _ExportScreenState extends State<ExportScreen> {
     final profile = widget.controller.activeProfile;
     final engine = widget.controller.engine;
     if (profile == null || engine == null) return;
+    final ink = exportInkFor(profile.settings.themeId);
 
     final days = _days;
-    final rows = _buildRows(l10n, fmt, profile, engine, days);
+    final rows = buildExportRows(l10n, fmt, profile, engine, days);
     final withQr = _includeQr && _qrUsable;
+    final dayHeads = [
+      for (final day in days)
+        exportDayHead(l10n, fmt, day, single: days.length == 1),
+    ];
 
     setState(() => _busy = true);
     try {
@@ -163,105 +176,53 @@ class _ExportScreenState extends State<ExportScreen> {
       final bold = pw.Font.ttf(
         await rootBundle.load('assets/fonts/Nunito-700.ttf'),
       );
-
-      final doc = pw.Document(
-        theme: pw.ThemeData.withFont(base: base, bold: bold),
-      );
-      final header = days.length == 1
-          ? fmt.weekdayAndDate(days.first)
-          : l10n.timetableWeekOf(
-              fmt.dayMonth(days.first),
-              fmt.dayMonth(days.last),
-            );
-
-      doc.addPage(
-        pw.Page(
-          pageFormat: days.length == 1
-              ? PdfPageFormat.a4
-              : PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.all(24),
-          build: (context) => pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Text(
-                l10n.tabTimetable,
-                style: pw.TextStyle(fontSize: 20, font: bold),
-              ),
-              pw.SizedBox(height: 4),
-              // Chỉ ghi lớp, không ghi tên học sinh: bản in hay bị dán ở nơi
-              // nhiều người thấy.
-              pw.Text(
-                '${profile.classLabel} · $header',
-                style: const pw.TextStyle(fontSize: 11),
-              ),
-              pw.SizedBox(height: 12),
-              pw.Table(
-                border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-                columnWidths: {
-                  0: const pw.IntrinsicColumnWidth(),
-                  for (var i = 1; i <= days.length; i++)
-                    i: const pw.FlexColumnWidth(),
-                },
-                children: [
-                  pw.TableRow(
-                    repeat: true,
-                    decoration: const pw.BoxDecoration(
-                      color: PdfColors.grey200,
-                    ),
-                    children: [
-                      _pdfCell(l10n.lessonPeriod, font: bold),
-                      for (final day in days)
-                        _pdfCell(
-                          days.length == 1
-                              ? fmt.weekdayAndDate(day)
-                              : '${l10n.weekdayShort(day.weekday)}\n'
-                                    '${fmt.dayMonth(day)}',
-                          font: bold,
-                        ),
-                    ],
-                  ),
-                  for (final row in rows)
-                    pw.TableRow(
-                      decoration: row.isPartHeader
-                          ? const pw.BoxDecoration(color: PdfColors.grey100)
-                          : null,
-                      children: [
-                        _pdfCell(row.label, font: row.isPartHeader ? bold : null),
-                        for (final cell in row.cells) _pdfCell(cell.asText),
-                      ],
-                    ),
-                ],
-              ),
-              if (withQr) ...[
-                pw.SizedBox(height: 16),
-                pw.Row(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.BarcodeWidget(
-                      barcode: pw.Barcode.qrCode(),
-                      data: _payload,
-                      drawText: false,
-                      width: 96,
-                      height: 96,
-                    ),
-                    pw.SizedBox(width: 12),
-                    pw.Expanded(
-                      child: pw.Text(
-                        l10n.shareQrHelp,
-                        style: const pw.TextStyle(fontSize: 9),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
+      // Kiểu khối (Pixel Pop): thêm phông pixel có đủ dấu tiếng Việt và ảnh
+      // linh vật của theme cho góc tờ. Không bao giờ dùng ảnh đại diện (BR-21).
+      pw.Font? label;
+      Uint8List? corner;
+      if (ink.block) {
+        label = pw.Font.ttf(
+          await rootBundle.load('assets/fonts/Tiny5-Regular.ttf'),
+        );
+        final set = ThemeCatalog.byId(profile.settings.themeId).mascotSet;
+        try {
+          final data = await rootBundle.load(
+            MascotArt.path(set, MascotPose.backpack),
+          );
+          corner = data.buffer.asUint8List();
+        } catch (_) {
+          // Thiếu ảnh linh vật thì in không có ảnh, không báo lỗi.
+          corner = null;
+        }
+      }
+      final bytes = await buildTimetablePdf(
+        base: base,
+        bold: bold,
+        title: l10n.tabTimetable,
+        // Chỉ ghi lớp, không ghi tên học sinh: bản in hay bị dán ở nơi nhiều
+        // người thấy.
+        subtitle: '${profile.classLabel} · ${_header(l10n, fmt, days)}',
+        periodHeader: l10n.lessonPeriod,
+        dayHeads: dayHeads,
+        rows: rows,
+        // Giấy luôn trắng: dùng bảng màu Sáng của theme, dù máy ở chế độ Tối.
+        accentArgb: ink.accent.toARGB32(),
+        onAccentArgb: ink.onAccent.toARGB32(),
+        landscape: days.length > 1,
+        qrData: withQr ? _payload : null,
+        qrHelp: withQr ? l10n.shareQrHelp : null,
+        // Theme cũ: block = false, các tham số dưới đây bị bỏ qua.
+        block: ink.block,
+        partFillArgb: ink.partFill?.toARGB32(),
+        onPartFillArgb: ink.onPartFill?.toARGB32(),
+        paperArgb: ink.paper?.toARGB32(),
+        labelFont: label,
+        cornerImage: corner,
       );
 
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/ihuou-tkb-${DateKey.today().iso}.pdf');
-      await file.writeAsBytes(await doc.save());
+      await file.writeAsBytes(bytes);
       if (!mounted) return;
       if (await _shareFile(file)) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.exportDone)));
@@ -272,11 +233,6 @@ class _ExportScreenState extends State<ExportScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  pw.Widget _pdfCell(String text, {pw.Font? font}) => pw.Padding(
-    padding: const pw.EdgeInsets.all(4),
-    child: pw.Text(text, style: pw.TextStyle(fontSize: 9, font: font)),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +251,7 @@ class _ExportScreenState extends State<ExportScreen> {
       );
     } else {
       final days = _days;
-      final rows = _buildRows(l10n, fmt, profile, engine, days);
+      final rows = buildExportRows(l10n, fmt, profile, engine, days);
 
       body = ListView(
         padding: const EdgeInsets.all(Insets.screen),
@@ -327,7 +283,7 @@ class _ExportScreenState extends State<ExportScreen> {
                 AppRow(
                   title: l10n.exportIncludeQr,
                   subtitle: l10n.shareQrHelp,
-                  trailing: Switch(
+                  trailing: Switch.adaptive(
                     value: _includeQr,
                     onChanged: (v) => setState(() => _includeQr = v),
                   ),
@@ -344,22 +300,21 @@ class _ExportScreenState extends State<ExportScreen> {
             scrollDirection: Axis.horizontal,
             child: RepaintBoundary(
               key: _previewKey,
-              child: _Sheet(
-                width: _sheetWidth,
-                title: l10n.tabTimetable,
-                subtitle: [
-                  profile.classLabel,
-                  days.length == 1
-                      ? fmt.weekdayAndDate(days.first)
-                      : l10n.timetableWeekOf(
-                          fmt.dayMonth(days.first),
-                          fmt.dayMonth(days.last),
-                        ),
-                ].join(' · '),
-                days: days,
-                rows: rows,
-                qrData: _includeQr && _qrUsable ? _payload : null,
-                qrHelp: l10n.shareQrHelp,
+              // Tờ để in và gửi người khác nên luôn nền sáng, dù máy ở chế độ
+              // Tối (màu nhấn bản Tối quá nhạt trên nền trắng).
+              child: Theme(
+                data: buildAppTheme(
+                  ThemeCatalog.byId(profile.settings.themeId),
+                  dark: false,
+                ),
+                child: ExportSheet(
+                  width: days.length == 1 ? _daySheetWidth : _sheetWidth,
+                  title: l10n.tabTimetable,
+                  subtitle:
+                      '${profile.classLabel} · ${_header(l10n, fmt, days)}',
+                  days: days,
+                  rows: rows,
+                ),
               ),
             ),
           ),
@@ -384,9 +339,8 @@ class _ExportScreenState extends State<ExportScreen> {
           const SizedBox(height: Insets.md),
           Text(
             l10n.settingsPrivacyBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: t.secondaryLabel),
           ),
           const SizedBox(height: Insets.xl),
         ],
@@ -396,320 +350,6 @@ class _ExportScreenState extends State<ExportScreen> {
     return Scaffold(
       appBar: ContentAppBar(title: Text(l10n.exportTitle)),
       body: GlassBackdrop(child: _constrain(context, body)),
-    );
-  }
-}
-
-/// Một dòng của bảng xuất: hoặc tiêu đề buổi, hoặc một tiết.
-class _ExportRow {
-  const _ExportRow({
-    required this.label,
-    required this.cells,
-    this.isPartHeader = false,
-  });
-
-  final String label;
-  final List<_ExportCell> cells;
-  final bool isPartHeader;
-}
-
-/// Một ô của bảng xuất.
-class _ExportCell {
-  const _ExportCell({
-    this.subject = '',
-    this.marker,
-    this.cancelled = false,
-    this.time,
-  });
-
-  final String subject;
-
-  /// Nhãn trạng thái đã dịch: nghỉ, đã đổi, học bù.
-  final String? marker;
-
-  final bool cancelled;
-
-  /// Giờ của tiết vào riêng ngày này. Chỉ có khi các ngày trong bảng khác giờ
-  /// nhau (khung giờ theo thứ, theo mùa); cùng giờ thì giờ nằm ở cột đầu.
-  final String? time;
-
-  /// Chữ cho bản PDF: trạng thái ghi thành chữ chứ không dựa vào màu.
-  String get asText {
-    final lines = <String>[
-      if (subject.isNotEmpty) subject,
-      if (marker != null) '($marker)',
-      if (time != null && subject.isNotEmpty) time!,
-    ];
-    return lines.join('\n');
-  }
-}
-
-/// Dựng dữ liệu bảng dùng chung cho bản xem trước, bản PNG và bản PDF.
-List<_ExportRow> _buildRows(
-  AppLocalizations l10n,
-  Fmt fmt,
-  StudentProfile profile,
-  ScheduleEngine engine,
-  List<DateKey> days,
-) {
-  final resolved = [for (final day in days) engine.resolve(day)];
-  final rows = <_ExportRow>[];
-
-  for (final part in DayPart.values) {
-    // Buổi tối chỉ hiện khi hồ sơ bật, để bảng không có dòng trống vô ích.
-    if (part == DayPart.evening && !profile.settings.showEveningPart) continue;
-
-    // Số tiết lấy từ MỌI khung giờ của hồ sơ và mọi tiết thật của các ngày được
-    // xuất, không chỉ khung giờ đang dùng: thứ có khung giờ riêng nhiều tiết
-    // hơn vẫn đủ tiết trong file (F25-01).
-    final indices = <int>{
-      ...profile.periodIndicesAnyDay(part),
-      for (final d in resolved)
-        for (final l in d.lessons)
-          if (l.dayPart == part) l.periodIndex,
-    }.toList()..sort();
-
-    final partRows = <_ExportRow>[];
-    for (final index in indices) {
-      // Giờ của tiết này vào TỪNG ngày, theo khung giờ có hiệu lực ngày đó.
-      final times = <String?>[
-        for (final d in resolved)
-          () {
-            final slot = engine.slotFor(d.date, part, index);
-            return slot == null ? null : fmt.timeRange(slot.start, slot.end);
-          }(),
-      ];
-      final known = {for (final x in times) ?x};
-      final hasLesson = resolved.any(
-        (d) => d.lessons.any((l) => l.dayPart == part && l.periodIndex == index),
-      );
-      if (known.isEmpty && !hasLesson) continue;
-      // Mọi ngày cùng giờ thì ghi giờ ở cột đầu như trước. Giờ khác nhau giữa
-      // các ngày thì ghi giờ trong từng ô, để không ngày nào mang giờ sai.
-      final uniform = known.length <= 1;
-
-      final cells = <_ExportCell>[];
-      for (var i = 0; i < resolved.length; i++) {
-        final day = resolved[i];
-        final time = uniform ? null : times[i];
-        ResolvedLesson? found;
-        for (final lesson in day.lessons) {
-          if (lesson.dayPart == part && lesson.periodIndex == index) {
-            found = lesson;
-            break;
-          }
-        }
-        if (found == null) {
-          cells.add(_ExportCell(time: time));
-          continue;
-        }
-        final marker = switch (found.status) {
-          LessonStatus.cancelled => l10n.lessonStatusCancelled,
-          LessonStatus.changed => l10n.lessonStatusChanged,
-          LessonStatus.makeup => l10n.lessonStatusMakeup,
-          LessonStatus.normal => null,
-        };
-        final subject = found.subject ?? found.originalSubject;
-        cells.add(
-          _ExportCell(
-            subject: subject?.compactLabel ?? '',
-            marker: marker,
-            cancelled: found.isCancelled,
-            time: time,
-          ),
-        );
-      }
-      partRows.add(
-        _ExportRow(
-          label: uniform && known.isNotEmpty
-              ? '${l10n.periodShort(index)}\n${known.first}'
-              : l10n.periodShort(index),
-          cells: cells,
-        ),
-      );
-    }
-    if (partRows.isEmpty) continue;
-
-    rows.add(
-      _ExportRow(
-        label: l10n.dayPart(part),
-        cells: [for (var i = 0; i < days.length; i++) const _ExportCell()],
-        isPartHeader: true,
-      ),
-    );
-    rows.addAll(partRows);
-  }
-
-  return rows;
-}
-
-/// Tờ thời khóa biểu đem xuất, vẽ bằng widget thường để chụp được thành ảnh.
-///
-/// Nền đặc vì ảnh PNG không có nền phía sau để làm mờ.
-class _Sheet extends StatelessWidget {
-  const _Sheet({
-    required this.width,
-    required this.title,
-    required this.subtitle,
-    required this.days,
-    required this.rows,
-    required this.qrHelp,
-    this.qrData,
-  });
-
-  final double width;
-  final String title;
-  final String subtitle;
-  final List<DateKey> days;
-  final List<_ExportRow> rows;
-  final String qrHelp;
-  final String? qrData;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final fmt = Fmt.of(context);
-    final t = context.glass;
-    final data = qrData;
-
-    return Container(
-      width: width,
-      color: t.card,
-      padding: const EdgeInsets.all(Insets.screen),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall),
-          Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: Insets.md),
-            child: Text(
-              subtitle,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
-            ),
-          ),
-          Table(
-            border: TableBorder.all(color: t.separator, width: 0.5),
-            columnWidths: {
-              0: const IntrinsicColumnWidth(),
-              for (var i = 1; i <= days.length; i++)
-                i: const FlexColumnWidth(),
-            },
-            children: [
-              TableRow(
-                decoration: BoxDecoration(
-                  color: t.accent.withValues(alpha: 0.12),
-                ),
-                children: [
-                  _cell(context, l10n.lessonPeriod, bold: true),
-                  for (final day in days)
-                    _cell(
-                      context,
-                      days.length == 1
-                          ? fmt.weekdayAndDate(day)
-                          : '${l10n.weekdayShort(day.weekday)}\n'
-                                '${fmt.dayMonth(day)}',
-                      bold: true,
-                    ),
-                ],
-              ),
-              for (final row in rows)
-                TableRow(
-                  decoration: row.isPartHeader
-                      ? BoxDecoration(color: t.separator.withValues(alpha: 0.2))
-                      : null,
-                  children: [
-                    _cell(context, row.label, bold: row.isPartHeader),
-                    for (final cell in row.cells) _cellBody(context, cell),
-                  ],
-                ),
-            ],
-          ),
-          if (data != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Insets.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Mã QR cần đen trên trắng mới quét được.
-                  ColoredBox(
-                    color: AppleColors.cardLight,
-                    child: QrImageView(
-                      data: data,
-                      size: 96,
-                      backgroundColor: AppleColors.cardLight,
-                      eyeStyle: const QrEyeStyle(
-                        eyeShape: QrEyeShape.square,
-                        color: AppleColors.labelLight,
-                      ),
-                      dataModuleStyle: const QrDataModuleStyle(
-                        dataModuleShape: QrDataModuleShape.square,
-                        color: AppleColors.labelLight,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: Insets.md),
-                  Expanded(
-                    child: Text(
-                      qrHelp,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: t.secondaryLabel,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _cell(BuildContext context, String text, {bool bold = false}) =>
-      Padding(
-        padding: const EdgeInsets.all(Insets.xs),
-        child: Text(
-          text,
-          style: bold
-              ? Theme.of(context).textTheme.labelMedium
-              : Theme.of(context).textTheme.labelSmall,
-        ),
-      );
-
-  Widget _cellBody(BuildContext context, _ExportCell cell) {
-    final t = context.glass;
-    return Padding(
-      padding: const EdgeInsets.all(Insets.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (cell.subject.isNotEmpty)
-            Text(
-              cell.subject,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                // Tiết nghỉ vẫn đọc được, chỉ nhạt hơn; chữ "Nghỉ" ở dưới mới
-                // là tín hiệu chính (BRD 8.7).
-                color: cell.cancelled ? t.secondaryLabel : t.label,
-                decoration: cell.cancelled ? TextDecoration.lineThrough : null,
-              ),
-            ),
-          if (cell.marker != null)
-            Text(
-              cell.marker!,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: t.secondaryLabel),
-            ),
-          if (cell.time != null && cell.subject.isNotEmpty)
-            Text(
-              cell.time!,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: t.secondaryLabel),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -12,7 +12,7 @@ import '../widgets/ui_kit.dart';
 
 /// Chọn giao diện (BR-20).
 ///
-/// Chỉ có ba theme trong [ThemeCatalog.all]. Mỗi theme hiện một ô xem trước
+/// Có bốn theme trong [ThemeCatalog.all]. Mỗi theme hiện một ô xem trước
 /// thật: linh vật của theme và màu nền, thẻ, nút của chính theme đó, ở cả bản
 /// sáng và bản tối. Theme lưu theo từng hồ sơ.
 class ThemePickerScreen extends StatefulWidget {
@@ -117,16 +117,19 @@ class _ThemeCard extends StatelessWidget {
       button: true,
       selected: selected,
       label: name,
+      // Theme cũ: đúng squircle như trước. Pixel Pop: góc vuông; thẻ đang
+      // dùng viền dày có bóng đặc.
       child: Material(
         color: t.card,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(Radii.card),
+        shape: t.box(
+          Radii.card,
           side: BorderSide(
             color: selected ? t.accent : t.separator,
             width: selected ? 2.5 : 1,
           ),
+          raised: selected,
         ),
-        clipBehavior: Clip.antiAlias,
+        clipBehavior: t.clip,
         child: InkWell(
           onTap: onTap,
           child: Padding(
@@ -153,6 +156,14 @@ class _ThemeCard extends StatelessWidget {
                       TagChip(l10n.themeInUse, bg: t.accent, fg: t.onAccent),
                   ],
                 ),
+                // Mô tả ngắn: chỉ theme mới có, theme cũ không thêm dòng nào.
+                if (l10n.themeNote(spec.id) case final note?) ...[
+                  const SizedBox(height: Insets.xs),
+                  Text(
+                    note,
+                    style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                  ),
+                ],
                 const SizedBox(height: Insets.md),
                 Row(
                   children: [
@@ -161,6 +172,7 @@ class _ThemeCard extends StatelessWidget {
                         palette: spec.light,
                         mascotSet: spec.mascotSet,
                         label: l10n.themeLight,
+                        square: spec.shape.radiusScale == 0,
                       ),
                     ),
                     const SizedBox(width: Insets.md),
@@ -169,6 +181,7 @@ class _ThemeCard extends StatelessWidget {
                         palette: spec.dark,
                         mascotSet: spec.mascotSet,
                         label: l10n.themeDark,
+                        square: spec.shape.radiusScale == 0,
                       ),
                     ),
                   ],
@@ -189,11 +202,15 @@ class _Preview extends StatelessWidget {
     required this.palette,
     required this.mascotSet,
     required this.label,
+    this.square = false,
   });
 
   final ThemePalette palette;
   final String mascotSet;
   final String label;
+
+  /// Theme góc vuông (Pixel Pop): ô xem trước cũng góc vuông.
+  final bool square;
 
   @override
   Widget build(BuildContext context) {
@@ -201,10 +218,12 @@ class _Preview extends StatelessWidget {
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: p.bg,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: p.line),
-        ),
+        shape: square
+            ? RoundedRectangleBorder(side: BorderSide(color: p.line))
+            : RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: p.line),
+              ),
       ),
       // Trang chủ thu nhỏ (hướng dẫn mục 4.3): đầu trang có linh vật, thẻ
       // thời khóa biểu 2 tiết, thẻ bài tập, thanh 4 thẻ. Chỉ để nhìn, không

@@ -37,14 +37,13 @@ class AvatarView extends StatelessWidget {
           width: size,
           height: size,
           clipBehavior: Clip.antiAlias,
+          // Khung tròn giữ tròn ở mọi theme (người dùng tự chọn). Khung vuông:
+          // theme cũ bo góc squircle như trước, Pixel Pop góc vuông.
           decoration: ShapeDecoration(
             color: t.highlight,
             shape: shape == AvatarShape.circle
                 ? CircleBorder(side: side)
-                : RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(size * 0.28),
-                    side: side,
-                  ),
+                : t.box(size * 0.28, side: side),
           ),
           child: Image.memory(
             bytes,

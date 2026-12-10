@@ -147,8 +147,7 @@ class _HomeworkFormState extends State<_HomeworkForm> {
           help: subjects.isEmpty ? l10n.lessonNoSubjectYet : null,
           options: ['', ...subjects.map((s) => s.id)],
           selected: _subjectId,
-          labelOf: (id) =>
-              profile?.subjectById(id)?.name ?? l10n.subjectNone,
+          labelOf: (id) => profile?.subjectById(id)?.name ?? l10n.subjectNone,
           colorOf: (id) {
             final s = profile?.subjectById(id);
             return s == null ? null : Color(s.colorValue);
@@ -173,11 +172,7 @@ class _HomeworkFormState extends State<_HomeworkForm> {
                 }),
         ),
         if (_assignedError != null) _ErrorText(_assignedError!),
-        AppField(
-          controller: _detail,
-          label: l10n.homeworkDetail,
-          maxLines: 4,
-        ),
+        AppField(controller: _detail, label: l10n.homeworkDetail, maxLines: 4),
         Padding(
           padding: const EdgeInsets.only(top: Insets.sm),
           child: Row(
@@ -245,14 +240,12 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.glass;
     final dot = dotColor;
+    // Theme cũ: giống hệt trước. Pixel Pop: khối vàng góc vuông, viền mảnh.
     return Material(
-      color: selected ? t.accent : Colors.transparent,
-      clipBehavior: Clip.antiAlias,
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: selected ? t.accent : t.separator,
-          width: 0.5,
-        ),
+      color: selected ? t.blockFill : Colors.transparent,
+      clipBehavior: t.clip,
+      shape: t.pill(
+        side: BorderSide(color: selected ? t.accent : t.separator, width: 0.5),
       ),
       child: InkWell(
         onTap: onTap,
@@ -276,9 +269,8 @@ class _Chip extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: selected ? t.onAccent : t.label,
-                    ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(color: selected ? t.onBlockFill : t.label),
                   ),
                 ),
               ],
@@ -341,9 +333,8 @@ class _ChoiceWrap<T> extends StatelessWidget {
               padding: const EdgeInsets.only(top: Insets.sm, left: 2),
               child: Text(
                 helpText,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: t.secondaryLabel),
               ),
             ),
         ],
@@ -385,9 +376,9 @@ class _PickerRow extends StatelessWidget {
               Expanded(
                 child: Material(
                   color: Colors.transparent,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(Radii.control),
+                  clipBehavior: t.clip,
+                  shape: t.box(
+                    Radii.control,
                     side: BorderSide(color: t.separator, width: 0.5),
                   ),
                   child: InkWell(
@@ -441,18 +432,13 @@ class _ErrorText extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.error_outline,
-            size: 16,
-            color: t.danger,
-          ),
+          Icon(Icons.error_outline, size: 16, color: t.danger),
           const SizedBox(width: Insets.xs),
           Expanded(
             child: Text(
               message,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: t.danger,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: t.danger),
             ),
           ),
         ],

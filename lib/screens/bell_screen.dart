@@ -70,7 +70,11 @@ class BellScreen extends StatelessWidget {
     if (picked == null || !context.mounted) return;
     final id = await _pickSchedule(context, l10n, bell, null);
     if (id == null) return;
-    final rule = SeasonRule(month: picked.month, day: picked.day, scheduleId: id);
+    final rule = SeasonRule(
+      month: picked.month,
+      day: picked.day,
+      scheduleId: id,
+    );
     // Cùng ngày tháng thì thay mốc cũ, không để hai mốc trùng nhau.
     final next = [
       for (final r in bell.rules)
@@ -125,7 +129,7 @@ class BellScreen extends StatelessWidget {
           AppRow(
             title: l10n.bellSeasonAuto,
             subtitle: l10n.bellSeasonAutoHelp,
-            trailing: Switch(
+            trailing: Switch.adaptive(
               value: bell.seasonAuto,
               onChanged: controller.setBellSeasonAuto,
             ),
@@ -175,7 +179,10 @@ class BellScreen extends StatelessWidget {
               title: l10n.weekdayShort(day),
               subtitle: bell.scheduleById(bell.weekdays[day]) == null
                   ? l10n.bellWeekdayFollow
-                  : bellDisplayName(l10n, bell.scheduleById(bell.weekdays[day])),
+                  : bellDisplayName(
+                      l10n,
+                      bell.scheduleById(bell.weekdays[day]),
+                    ),
               leading: Icon(Icons.calendar_today_outlined, color: t.accent),
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
@@ -284,20 +291,23 @@ class BellScreen extends StatelessWidget {
               children: [
                 Text(
                   l10n.bellIntro,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: t.secondaryLabel),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: t.secondaryLabel),
                 ),
                 const SizedBox(height: Insets.lg),
                 RowGroup(
                   children: [
                     AppRow(
                       title: l10n.bellPickTemplate,
-                      leading: Icon(Icons.auto_awesome_outlined, color: t.accent),
+                      leading: Icon(
+                        Icons.auto_awesome_outlined,
+                        color: t.accent,
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => BellTemplateScreen(controller: controller),
+                          builder: (_) =>
+                              BellTemplateScreen(controller: controller),
                         ),
                       ),
                     ),

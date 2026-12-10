@@ -20,11 +20,17 @@ trang app.
   tiếng Anh không nhắc lại mấy từ đó nữa.
 - Ô Keywords: cách nhau bằng **dấu phẩy, không có dấu cách**. Không dùng tên app khác, không dùng tên
   thương hiệu của người khác (Apple từ chối).
-- Bản tiếng Việt để **từ không dấu lên trước** (`thoi khoa bieu`, `bai tap`), vì rất nhiều người gõ
-  tìm kiếm không dấu. App Store không tự bỏ dấu giúp.
+- Bản tiếng Việt: **Tên và Phụ đề viết có dấu**, **ô Keywords viết không dấu** và không lặp lại từ nào
+  đã có ở Tên hay Phụ đề. Bộ cũ lãng phí 35 ký tự cho các từ bài, tập, kiểm, tra, lịch, học đã nằm sẵn
+  ở Tên và Phụ đề. Phép thử trên App Store Việt Nam ngày 09/12/2026: gõ có dấu hay không dấu đều ra
+  app có tên tiếng Việt, chỉ khác thứ tự một chút; gõ "khóa" hay "khoá" ra cùng kết quả.
+- Khách hàng là **phụ huynh và học sinh lớp 1 đến 12**. Cụm có trong gợi ý tìm kiếm của Apple là
+  "thời khóa biểu" (kèm "học sinh", "tkb"), nên cụm này nằm trong Tên. "Nhắc nhở" nằm trong Phụ đề.
+  "Phụ huynh", "tiểu" (ghép với "học" ở Phụ đề thành "tiểu học"), "thcs", "thpt" và "lớp" nằm trong
+  Keywords. Chi tiết và bằng chứng: [aso-review.md](aso-review.md).
 - `tkb` là cách viết tắt học sinh dùng thật, đáng để trong Keywords.
-- Các từ dưới đây chọn theo suy luận về cách học sinh và phụ huynh tìm app, **chưa dựa trên số liệu
-  lượt tìm kiếm thật**. Sau khi app lên store vài tuần, vào App Store Connect > **App Analytics** >
+- Các từ dưới đây dựa trên gợi ý tìm kiếm của Apple và danh sách app đứng đầu ở App Store Việt Nam ngày
+  09/12/2026, **chưa dựa trên số liệu lượt tìm kiếm thật** (app chưa có trên store). Sau khi app lên store vài tuần, vào App Store Connect > **App Analytics** >
   **Search terms** xem người ta gõ gì rồi chỉnh lại. Keywords sửa được ở bản cập nhật sau.
 
 ## Thông tin chung (không theo ngôn ngữ)
@@ -94,7 +100,7 @@ STEP BY STEP
 6. More > Receive a timetable: tap "Paste the code" (paste the code copied in step 5) or "Choose a file". A preview is shown, and nothing is saved until you confirm.
 7. More > Export and print: save the timetable as an image or a PDF through the iOS share sheet.
 8. More > Back up and restore: "Save a backup file" (share sheet) and "Restore from a file" (system file picker). A switch decides whether profile pictures go into the backup.
-9. More > Appearance: 3 looks (Little Forest by default, Sweet Bloom, Brave Explorer), each in light and dark following the iPhone setting. Mascot pictures are bundled with the app.
+9. More > Appearance: 4 looks (Little Forest by default, Sweet Bloom, Brave Explorer, Pixel Pop), each in light and dark following the iPhone setting. Mascot pictures are bundled with the app.
 10. More > Language: Same as device, Tiếng Việt or English. Both languages are complete.
 11. Reminders: all types are on from the moment a profile is created. After "Create my profile", iOS shows the notification permission prompt; please tap Allow. It is not shown at launch. (The same prompt appears after "Look around with sample data", once, for the first profile.) Reminders are local notifications; no push is used.
 12. The profile card at the top of More: switch profile or add a second student profile. Each profile keeps its own timetable, subjects and settings.
@@ -119,9 +125,9 @@ Ngôn ngữ chính. Bảng dưới đây là giới hạn ký tự của Apple v
 |---|---|---|---|
 | Name | Tên app | 30 ký tự | 21 |
 | Subtitle | Phụ đề | 30 ký tự | 27 |
-| Promotional Text | Dòng quảng bá | 170 ký tự | 137 |
-| Description | Mô tả | 4000 ký tự | 1916 |
-| Keywords | Từ khóa | 100 ký tự | 91 |
+| Promotional Text | Dòng quảng bá | 170 ký tự | 132 |
+| Description | Mô tả | 4000 ký tự | 2369 |
+| Keywords | Từ khóa | 100 ký tự | 99 |
 | What's New | Có gì mới | 4000 ký tự | 423 |
 
 ### Name
@@ -145,7 +151,7 @@ Timetable, Homework & Exams
 Nơi nhập: trang phiên bản. Ô này sửa được bất cứ lúc nào, không cần gửi duyệt lại.
 
 ```
-Today's timetable, tomorrow's homework and the next test on one screen. No account, no internet, no ads. Everything stays on your device.
+Timetable, homework and exams for students in grades 1 to 12, and their parents. Reminders on time. No account, no internet, no ads.
 ```
 
 ### Description
@@ -155,7 +161,7 @@ Nơi nhập: trang phiên bản.
 ```
 A school week is simple until it is not. Period 4 on Thursday became a different subject, the maths homework is due tomorrow, the physics test is next week, and the English book is still in the desk drawer.
 
-iHuou keeps all of it in one place, on the phone, with no account and no internet.
+iHuou keeps all of it in one place, on the phone, for students in grades 1 to 12 and for the parents who keep track of the week. No account, no internet.
 
 THE TIMETABLE, THE WAY SCHOOLS ACTUALLY RUN
 • Day view and week view, with morning and afternoon sessions
@@ -163,6 +169,7 @@ THE TIMETABLE, THE WAY SCHOOLS ACTUALLY RUN
 • Each subject gets a colour, a teacher and a room
 • A/B weeks and odd/even week cycles
 • School years and terms, with last year's timetable still there to look at
+• Starting templates for primary, lower secondary and upper secondary school hours, all editable
 
 WHEN THE WEEK CHANGES
 A day off, a single period off, two periods swapped, a make-up class. Record the change and the original timetable stays untouched underneath, ready to come back to.
@@ -177,12 +184,17 @@ THE HOURS OUTSIDE CLASS
 • A checklist of books and supplies to pack for tomorrow
 • More than one student profile on the same phone, for a family with two children
 
+FOR PARENTS
+• One profile per child on the same phone, each with its own timetable, homework, tests and look
+• See at a glance what tomorrow's lessons are, what to pack and which homework is due
+• No account and no link to the school. A child's name can be just a nickname
+
 YOUR DATA STAYS YOURS
 • Back up to a file and restore it on a new phone
 • A profile picture for each student, or keep the mascot face. It stays on the phone and is never shared
 • Share a timetable with a classmate by text code or file, no internet needed. Names and school are never included
 • Export the timetable as an image or a PDF to print and pin up
-• 3 looks with friendly mascots: Little Forest, Sweet Bloom and Brave Explorer, each in light and dark
+• 4 looks with friendly mascots: Little Forest, Sweet Bloom, Brave Explorer and Pixel Pop, each in light and dark
 • Full English and Vietnamese
 
 PRIVATE BY DESIGN
@@ -194,7 +206,7 @@ No account. No internet. No ads. No tracking. Nothing collected. The student nam
 Nơi nhập: trang phiên bản. Cách nhau bằng dấu phẩy, không có dấu cách.
 
 ```
-class schedule,student,study,lesson,period,subject,teacher,reminder,offline,bilingual,pupil
+class schedule,student,parent,study,lesson,period,subject,reminder,offline,calendar,week,test,grade
 ```
 
 ### What's New in This Version
@@ -211,7 +223,7 @@ First release.
 • A/B and odd/even week cycles, school years and terms
 • Supplies checklist, personal events, several student profiles
 • Backup to a file, sharing by text code or file, export to image or PDF
-• 3 looks in light and dark, English and Vietnamese
+• 4 looks in light and dark, English and Vietnamese
 ```
 
 ---
@@ -222,10 +234,10 @@ Chọn ngôn ngữ **Vietnamese** ở góc trên bên phải trang app rồi dá
 
 | Ô trên App Store Connect | Nghĩa | Giới hạn | Đang dùng |
 |---|---|---|---|
-| Name | Tên app | 30 ký tự | 22 |
-| Subtitle | Phụ đề | 30 ký tự | 28 |
-| Promotional Text | Dòng quảng bá | 170 ký tự | 148 |
-| Description | Mô tả | 4000 ký tự | 1836 |
+| Name | Tên app | 30 ký tự | 30 |
+| Subtitle | Phụ đề | 30 ký tự | 27 |
+| Promotional Text | Dòng quảng bá | 170 ký tự | 143 |
+| Description | Mô tả | 4000 ký tự | 2275 |
 | Keywords | Từ khóa | 100 ký tự | 99 |
 | What's New | Có gì mới | 4000 ký tự | 399 |
 
@@ -234,7 +246,7 @@ Chọn ngôn ngữ **Vietnamese** ở góc trên bên phải trang app rồi dá
 Nơi nhập: trang **App Information**, sau khi đã chọn ngôn ngữ Vietnamese.
 
 ```
-iHuou: Lịch học của em
+iHuou: Thời khóa biểu học sinh
 ```
 
 ### Subtitle
@@ -242,7 +254,7 @@ iHuou: Lịch học của em
 Nơi nhập: trang **App Information**.
 
 ```
-Lịch học, bài tập & kiểm tra
+Lịch học, bài tập, nhắc nhở
 ```
 
 ### Promotional Text
@@ -250,7 +262,7 @@ Lịch học, bài tập & kiểm tra
 Nơi nhập: trang phiên bản. Sửa được bất cứ lúc nào, không cần duyệt lại.
 
 ```
-Thời khóa biểu cả tuần, bài tập về nhà và lịch kiểm tra nằm chung một chỗ. Không cần mạng, không cần đăng nhập. Mọi dữ liệu ở ngay trên máy của bạn.
+Thời khóa biểu, bài tập, lịch kiểm tra cho học sinh lớp 1 đến 12 và phụ huynh. Nhắc đúng lúc. Không cần mạng, không đăng nhập, không quảng cáo.
 ```
 
 ### Description
@@ -260,7 +272,7 @@ Nơi nhập: trang phiên bản.
 ```
 Tuần học tưởng đơn giản, cho đến khi tiết 4 thứ Năm bị đổi môn, bài tập Toán mai phải nộp, tuần sau kiểm tra Lý, mà quyển vở tiếng Anh thì vẫn nằm trong ngăn bàn.
 
-iHuou gom hết những thứ đó vào một chỗ, ngay trên điện thoại, không cần đăng nhập, không cần mạng.
+iHuou gom hết những thứ đó vào một chỗ, ngay trên điện thoại, cho học sinh lớp 1 đến 12 và cho phụ huynh theo dõi lịch học của con. Không cần đăng nhập, không cần mạng.
 
 THỜI KHÓA BIỂU ĐÚNG NHƯ TRƯỜNG ĐANG HỌC
 • Xem theo ngày và theo tuần, có buổi sáng và buổi chiều
@@ -268,6 +280,7 @@ THỜI KHÓA BIỂU ĐÚNG NHƯ TRƯỜNG ĐANG HỌC
 • Mỗi môn học một màu, ghi được tên thầy cô và phòng học
 • Tuần A/B và chu kỳ tuần chẵn/lẻ
 • Năm học và học kỳ; lịch năm trước vẫn xem lại được
+• Có sẵn mẫu giờ học tham khảo cho tiểu học, THCS, THPT, sửa lại được theo trường của bạn
 
 KHI LỊCH THAY ĐỔI GIỮA TUẦN
 Nghỉ cả ngày, nghỉ một tiết, đổi tiết, học bù. Ghi lại thay đổi mà lịch gốc vẫn còn nguyên bên dưới, lúc nào cần là xem lại được.
@@ -282,12 +295,17 @@ CẢ NHỮNG GIỜ NGOÀI LỚP
 • Danh sách sách vở và đồ dùng cần soạn cho ngày mai
 • Nhiều hồ sơ học sinh trên cùng một máy, nhà có hai con vẫn dùng chung một app
 
+DÀNH CHO PHỤ HUYNH
+• Mỗi con một hồ sơ riêng trên cùng một điện thoại: lịch học, bài tập, kiểm tra và giao diện riêng
+• Biết ngay ngày mai con học gì, cần mang gì, bài nào đến hạn
+• Không cần tài khoản, không cần nhà trường kết nối. Tên con có thể chỉ là biệt danh
+
 DỮ LIỆU LÀ CỦA BẠN
 • Sao lưu ra file, đổi máy thì khôi phục lại
 • Ảnh đại diện riêng cho từng hồ sơ, hoặc giữ khuôn mặt linh vật. Ảnh chỉ nằm trên máy và không bao giờ được gửi đi cùng bản chia sẻ
 • Gửi thời khóa biểu cho bạn cùng lớp bằng chuỗi mã hoặc file, không cần mạng. Bản gửi đi không có tên và tên trường
 • Xuất thời khóa biểu ra ảnh hoặc PDF để in dán ở góc học tập
-• 3 giao diện có linh vật đáng yêu: Khu rừng nhỏ, Vườn hoa xinh, Nhà thám hiểm, đều có bản sáng và tối
+• 4 giao diện có linh vật đáng yêu: Khu rừng nhỏ, Vườn hoa xinh, Nhà thám hiểm và Pixel Pop, đều có bản sáng và tối
 • Đầy đủ tiếng Việt và tiếng Anh
 
 RIÊNG TƯ
@@ -299,7 +317,7 @@ Không tài khoản. Không cần mạng. Không quảng cáo. Không theo dõi.
 Nơi nhập: trang phiên bản. Cách nhau bằng dấu phẩy, không có dấu cách. Để từ không dấu lên trước.
 
 ```
-thoi khoa bieu,tkb,bai tap,kiem tra,lich hoc,hoc sinh,mon hoc,tiet hoc,sach vo,hoc bu,nhac hoc,thpt
+tkb,phu huynh,tieu,thcs,thpt,lop,kiem tra,thi,ca nhan,quan ly,ke hoach,sach vo,mon,tiet,xep,sap,tao
 ```
 
 ### What's New in This Version
@@ -313,21 +331,21 @@ Bản đầu tiên.
 • Tuần A/B, tuần chẵn/lẻ, năm học và học kỳ
 • Danh sách sách vở, lịch cá nhân, nhiều hồ sơ học sinh
 • Sao lưu ra file, chia sẻ bằng chuỗi mã hoặc file, xuất ảnh và PDF
-• 3 giao diện có bản sáng và tối, tiếng Việt và tiếng Anh
+• 4 giao diện có bản sáng và tối, tiếng Việt và tiếng Anh
 ```
 
 ---
 
 ## Ảnh chụp màn hình
 
-**Đã tạo xong 36 ảnh RGB, không nền trong suốt.** Có 6 ảnh cho mỗi ngôn ngữ ở ba kích thước. Chỉ cần
-chọn một ngôn ngữ phù hợp với trang App Store Connect đang điền rồi tải đủ 6 ảnh theo thứ tự số.
+**Đã tạo xong 42 ảnh RGB, không nền trong suốt.** Có 7 ảnh cho mỗi ngôn ngữ ở ba kích thước. Chỉ cần
+chọn một ngôn ngữ phù hợp với trang App Store Connect đang điền rồi tải đủ 7 ảnh theo thứ tự số.
 
 | Ô trên App Store Connect | Kích thước | Tiếng Việt | English |
 |---|---:|---|---|
-| **iPhone 6.9" Display** | 1290 × 2796 | `docs/app-store/screenshots/1290x2796/vi/1..6.png` | `docs/app-store/screenshots/1290x2796/en/1..6.png` |
-| iPhone 6.3" Display (nếu Store hỏi) | 1206 × 2622 | `docs/app-store/screenshots/1206x2622/vi/1..6.png` | `docs/app-store/screenshots/1206x2622/en/1..6.png` |
-| **iPad 13" Display** | 2064 × 2752 | `docs/app-store/screenshots/2064x2752/vi/1..6.png` | `docs/app-store/screenshots/2064x2752/en/1..6.png` |
+| **iPhone 6.9" Display** | 1290 × 2796 | `docs/app-store/screenshots/1290x2796/vi/1..7.png` | `docs/app-store/screenshots/1290x2796/en/1..7.png` |
+| iPhone 6.3" Display (nếu Store hỏi) | 1206 × 2622 | `docs/app-store/screenshots/1206x2622/vi/1..7.png` | `docs/app-store/screenshots/1206x2622/en/1..7.png` |
+| **iPad 13" Display** | 2064 × 2752 | `docs/app-store/screenshots/2064x2752/vi/1..7.png` | `docs/app-store/screenshots/2064x2752/en/1..7.png` |
 
 **Ô iPad là bắt buộc**, không bỏ qua được. App khai báo chạy được trên cả iPhone và iPad
 (`TARGETED_DEVICE_FAMILY = 1,2`), nên App Store Connect đòi đủ cả hai ô ảnh.
@@ -338,14 +356,23 @@ hai ngôn ngữ trong cùng một bộ.
 | Thứ tự | File | Nội dung |
 |---:|---|---|
 | 1 | `1.png` | Trang chủ: hồ sơ Hoàng Thu Hương, lớp 10I, THPT Triệu Quang Phục |
-| 2 | `2.png` | Lịch học theo ngày, tiết đang học được đánh dấu |
-| 3 | `3.png` | Lịch tuần, có buổi sáng và buổi chiều |
-| 4 | `4.png` | Việc cần làm: bài tập và kiểm tra trong một danh sách |
-| 5 | `5.png` | Chia sẻ thời khóa biểu bằng chuỗi mã hoặc file |
-| 6 | `6.png` | Ba giao diện, mỗi cái có bản sáng và tối |
+| 2 | `2.png` | Mỗi con một hồ sơ: hai hồ sơ học sinh trên cùng một máy (dành cho phụ huynh) |
+| 3 | `3.png` | Lịch học theo ngày, tiết đang học được đánh dấu |
+| 4 | `4.png` | Lịch tuần, có buổi sáng và buổi chiều |
+| 5 | `5.png` | Việc cần làm: bài tập và kiểm tra trong một danh sách |
+| 6 | `6.png` | Chia sẻ thời khóa biểu bằng chuỗi mã hoặc file |
+| 7 | `7.png` | Bốn giao diện (Little Forest, Sweet Bloom, Brave Explorer, Pixel Pop), mỗi cái có bản sáng và tối |
 
-Mọi ảnh dùng cùng dữ liệu mẫu, ngày giờ cố định thứ Hai 23/11/2026 lúc 9:50 (đang học tiết 4),
+Mọi ảnh dùng cùng dữ liệu mẫu, ngày giờ cố định thứ Hai 23/11/2026 lúc 9:41 (đang học tiết 3 Hóa học),
 giao diện mặc định Little Forest bản sáng. Ảnh chỉ có những gì app đang có thật.
+
+Hai ghi chú về cách chụp:
+- Ảnh số 2 có thêm một hồ sơ **bịa hoàn toàn** (Hoàng Minh Khôi, lớp 4A, Tiểu học Sao Mai). Hồ sơ này chỉ
+  có trong công cụ chụp ảnh `tool/screenshots_test.dart`, không có trong dữ liệu mẫu của app.
+- Ảnh số 7 trên iPhone cuộn xuống để đọc được tên cả bốn giao diện; thẻ Pixel Pop nằm sát đáy nên thấy
+  một phần. Trên iPad thấy đủ.
+- Chỉ ảnh số 1 có khuôn mặt thật của chủ dự án làm ảnh đại diện (chủ dự án đồng ý ngày 03/12). Sáu ảnh còn
+  lại dùng linh vật.
 
 ## App Preview (video)
 

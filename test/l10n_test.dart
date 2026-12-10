@@ -107,6 +107,8 @@ void main() {
         'notifHomeworkBody',
         // Nhãn VoiceOver "{tên mục}, {trạng thái}": chỉ có chỗ điền và dấu phẩy.
         'a11yItemState',
+        // Tên riêng của theme Pixel Pop, giữ nguyên ở mọi ngôn ngữ như tên app.
+        'themePixel',
       };
       final identical = <String>[];
       for (final key in vi.keys) {
@@ -116,7 +118,8 @@ void main() {
       expect(
         identical,
         isEmpty,
-        reason: 'các khóa sau chưa dịch sang tiếng Việt: ${identical.join(', ')}',
+        reason:
+            'các khóa sau chưa dịch sang tiếng Việt: ${identical.join(', ')}',
       );
     });
   });
@@ -141,7 +144,8 @@ void main() {
       expect(
         offenders,
         isEmpty,
-        reason: 'các khóa sau dùng gạch dài không cần thiết: '
+        reason:
+            'các khóa sau dùng gạch dài không cần thiết: '
             '${offenders.join(', ')}',
       );
     });
@@ -155,7 +159,11 @@ void main() {
           if (text.contains('\uFFFD')) offenders.add(entry.key);
         }
       }
-      expect(offenders, isEmpty, reason: 'lỗi mã hóa ở: ${offenders.join(', ')}');
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'lỗi mã hóa ở: ${offenders.join(', ')}',
+      );
     });
 
     test('câu tiếng Việt có dấu đầy đủ', () {

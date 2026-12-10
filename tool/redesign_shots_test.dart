@@ -33,6 +33,16 @@ Future<void> _loadFonts() async {
     nunito.addFont(Future.value(ByteData.view(bytes.buffer)));
   }
   await nunito.load();
+  // Phông pixel của theme Pixel Pop (nhãn ngắn viết hoa).
+  final tiny5 = FontLoader('Tiny5')
+    ..addFont(
+      Future.value(
+        ByteData.view(
+          File('assets/fonts/Tiny5-Regular.ttf').readAsBytesSync().buffer,
+        ),
+      ),
+    );
+  await tiny5.load();
   // Phông icon thật, nếu không icon vẽ thành ô vuông.
   final root =
       Platform.environment['FLUTTER_ROOT'] ?? 'D:/WORK/AI/tools/flutter';
@@ -94,7 +104,10 @@ void main() {
       testWidgets('${spec.id} $mode', (tester) async {
         tester.view.physicalSize = const Size(393 * 3, 852 * 3);
         tester.view.devicePixelRatio = 3;
-        tester.view.padding = const FakeViewPadding(top: 59 * 3, bottom: 34 * 3);
+        tester.view.padding = const FakeViewPadding(
+          top: 59 * 3,
+          bottom: 34 * 3,
+        );
         tester.view.viewPadding = const FakeViewPadding(
           top: 59 * 3,
           bottom: 34 * 3,

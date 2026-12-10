@@ -77,7 +77,9 @@ class _TodayScreenState extends State<TodayScreen> {
           day.lessons.any((l) => l.dayPart == DayPart.evening))
         DayPart.evening,
     ];
-    final visible = day.lessons.where((l) => parts.contains(l.dayPart)).toList();
+    final visible = day.lessons
+        .where((l) => parts.contains(l.dayPart))
+        .toList();
 
     final main = <Widget>[
       _header(context, profile),
@@ -253,16 +255,19 @@ class _TodayScreenState extends State<TodayScreen> {
       line = null;
     }
 
+    if (t.square) {
+      return _pixelBanner(context, isToday: isToday, count: count, line: line);
+    }
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: t.card,
         shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(Radii.banner),
           side: BorderSide(color: t.separator),
         ),
       ),
       child: ClipRSuperellipse(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(Radii.banner),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 128),
           child: Stack(
@@ -304,7 +309,11 @@ class _TodayScreenState extends State<TodayScreen> {
                     ),
                     if (line != null) ...[
                       const SizedBox(height: 6),
-                      Text(line, style: uiText(15, FontWeight.w700, t.accent)),
+                      // Dòng trạng thái KHÔNG bấm được nên không dùng màu nhấn:
+                      // màu nhấn chỉ dành cho thứ bấm được (tab đang chọn, nút
+                      // "Hôm nay"). Apple HIG, Color: không dùng một màu cho hai
+                      // nghĩa khác nhau.
+                      Text(line, style: uiText(15, FontWeight.w700, t.label)),
                     ],
                     if (!isToday)
                       TextButton(
@@ -321,6 +330,112 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Thẻ đầu Trang chủ của Pixel Pop (ảnh mẫu bản 2): khối vàng, viền dày,
+  /// bóng đặc; linh vật trong khung trắng viền dày ở bên phải. Không đặt chiều
+  /// cao cố định cho chữ: chỉ khung linh vật (ảnh, không chữ) có cỡ cố định.
+  Widget _pixelBanner(
+    BuildContext context, {
+    required bool isToday,
+    required int count,
+    required String? line,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final fmt = Fmt.of(context);
+    final t = context.glass;
+    final big = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    final ink = t.onBlockFill;
+    final date = fmt.weekdayAndDate(_selected);
+    final mascotBox = big ? 64.0 : 96.0;
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: t.blockFill,
+        shape: t.box(0, raised: true),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.caps(date),
+                    semanticsLabel: t.capsSemantics(date),
+                    style: t.pixelLabel(uiText(15, FontWeight.w700, ink)),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isToday
+                        ? l10n.homeLessonsToday(count)
+                        : l10n.homeLessonsOnDay(count),
+                    style: uiText(22, FontWeight.w800, ink),
+                  ),
+                  if (line != null) ...[
+                    const SizedBox(height: 8),
+                    // Khối xanh lá mạ viền mảnh (ảnh mẫu: "ĐANG HỌC: HÓA").
+                    DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: t.shape.fillNow ?? t.highlight,
+                        shape: t.box(0, side: t.thin(const Color(0xFF111111))),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          t.caps(line),
+                          semanticsLabel: t.capsSemantics(line),
+                          style: t.pixelLabel(
+                            uiText(15, FontWeight.w700, ink),
+                            size: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (!isToday)
+                    TextButton(
+                      onPressed: () =>
+                          setState(() => _selected = DateKey.today()),
+                      style: TextButton.styleFrom(
+                        foregroundColor: ink,
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerLeft,
+                      ),
+                      child: Text(l10n.actionToday),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Khung linh vật: nền trắng, viền dày màu mực (luôn #111111 vì
+            // nằm trên khối vàng ở cả hai chế độ).
+            Container(
+              width: mascotBox,
+              height: mascotBox,
+              padding: const EdgeInsets.all(6),
+              decoration: ShapeDecoration(
+                color: const Color(0xFFFFFFFF),
+                shape: t.box(
+                  0,
+                  side: BorderSide(
+                    color: const Color(0xFF111111),
+                    width: t.shape.strongBorderWidth ?? 2.5,
+                  ),
+                ),
+              ),
+              child: Mascot(MascotPose.wave, size: mascotBox - 12),
+            ),
+          ],
         ),
       ),
     );
@@ -359,18 +474,30 @@ class _TodayScreenState extends State<TodayScreen> {
                 label: Fmt.of(context).weekdayAndDate(d.date),
                 excludeSemantics: true,
                 onTap: () => setState(() => _selected = d.date),
+                // Pixel Pop: ngày đang chọn là khối hồng viền dày có bóng đặc,
+                // ngày khác viền mảnh. Theme cũ: đúng như trước.
                 child: Material(
-                  color: d.date == _selected ? t.accent : t.card,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: d.date == _selected
-                          ? t.accent
-                          : (d.date == today ? t.accent : t.separator),
-                      width: d.date == today && d.date != _selected ? 2 : 1,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
+                  color: d.date == _selected
+                      ? (t.square ? t.selectFill : t.accent)
+                      : t.card,
+                  shape: t.square
+                      ? t.box(
+                          0,
+                          side: t.thin(t.label),
+                          raised: d.date == _selected,
+                        )
+                      : RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: d.date == _selected
+                                ? t.accent
+                                : (d.date == today ? t.accent : t.separator),
+                            width: d.date == today && d.date != _selected
+                                ? 2
+                                : 1,
+                          ),
+                        ),
+                  clipBehavior: t.clip,
                   child: InkWell(
                     onTap: () => setState(() => _selected = d.date),
                     child: ConstrainedBox(
@@ -382,26 +509,34 @@ class _TodayScreenState extends State<TodayScreen> {
                           // Chữ lớn: thu nhỏ cho vừa ô, không bị cắt (L-05).
                           children: [
                             for (final w in [
-                            Text(
-                              l10n.weekdayShort(d.date.weekday),
-                              maxLines: 1,
-                              style: uiText(
-                                13,
-                                FontWeight.w700,
-                                d.date == _selected
-                                    ? t.onAccent
-                                    : t.secondaryLabel,
+                              Text(
+                                t.caps(l10n.weekdayShort(d.date.weekday)),
+                                maxLines: 1,
+                                style: t.pixelLabel(
+                                  uiText(
+                                    13,
+                                    FontWeight.w700,
+                                    d.date == _selected
+                                        ? (t.square
+                                              ? t.onSelectFill
+                                              : t.onAccent)
+                                        : (t.square
+                                              ? t.label
+                                              : t.secondaryLabel),
+                                  ),
+                                ),
                               ),
-                            ),
-                            Text(
-                              '${d.date.day}',
-                              maxLines: 1,
-                              style: uiText(
-                                19,
-                                FontWeight.w800,
-                                d.date == _selected ? t.onAccent : t.label,
+                              Text(
+                                '${d.date.day}',
+                                maxLines: 1,
+                                style: uiText(
+                                  19,
+                                  FontWeight.w800,
+                                  d.date == _selected
+                                      ? (t.square ? t.onSelectFill : t.onAccent)
+                                      : t.label,
+                                ),
                               ),
-                            ),
                             ])
                               FittedBox(fit: BoxFit.scaleDown, child: w),
                           ],
@@ -433,9 +568,7 @@ class _TodayScreenState extends State<TodayScreen> {
             ? l10n.todayGreeting
             : Fmt.of(context).weekdayAndDate(_selected),
         action: l10n.homeSeeWeek,
-        onAction: widget.onOpenTab == null
-            ? null
-            : () => widget.onOpenTab!(1),
+        onAction: widget.onOpenTab == null ? null : () => widget.onOpenTab!(1),
       ),
     ];
     if (visible.isEmpty) {
@@ -455,6 +588,28 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         ),
       );
+      return out;
+    }
+    final t = context.glass;
+    // Pixel Pop (ảnh mẫu bản 2): mỗi tiết một thẻ viền mảnh; tiết đang học là
+    // khối vàng viền dày có bóng đặc. Theme cũ: một thẻ chung như trước.
+    if (t.square) {
+      for (final l in visible) {
+        final current = _isNow(l) && identical(l, now);
+        out.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: AppCard(
+              padding: const EdgeInsets.all(4),
+              radius: 0,
+              color: current ? t.highlight : null,
+              border: t.thin(t.label),
+              raised: current,
+              child: _lessonRow(context, l, current: current),
+            ),
+          ),
+        );
+      }
       return out;
     }
     out.add(
@@ -499,12 +654,15 @@ class _TodayScreenState extends State<TodayScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 1),
       padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
-      decoration: ShapeDecoration(
-        color: current ? t.highlight : null,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
+      // Pixel Pop: màu "đang học" do thẻ bên ngoài vẽ, ở đây không tô nữa.
+      decoration: t.square
+          ? null
+          : ShapeDecoration(
+              color: current ? t.highlight : null,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
       child: Row(
         children: [
           ConstrainedBox(
@@ -545,7 +703,12 @@ class _TodayScreenState extends State<TodayScreen> {
               ],
             ),
           ),
-          if (current) TagChip(l10n.lessonNow, bg: t.accent, fg: t.onAccent),
+          if (current)
+            TagChip(
+              l10n.lessonNow,
+              bg: t.square ? t.selectFill : t.accent,
+              fg: t.square ? t.onSelectFill : t.onAccent,
+            ),
         ],
       ),
     );
@@ -730,7 +893,10 @@ class _TodayScreenState extends State<TodayScreen> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          SizedBox(width: Insets.minTouch, child: Center(child: leading)),
+          SizedBox(
+            width: Insets.minTouch,
+            child: Center(child: leading),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

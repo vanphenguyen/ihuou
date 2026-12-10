@@ -122,6 +122,30 @@ abstract class AppLocalizations {
   /// **'Hủy'**
   String get actionCancel;
 
+  /// No description provided for @formDiscardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi?'**
+  String get formDiscardTitle;
+
+  /// No description provided for @formDiscardMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ bạn vừa nhập sẽ không được lưu.'**
+  String get formDiscardMessage;
+
+  /// No description provided for @formDiscardConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get formDiscardConfirm;
+
+  /// No description provided for @formKeepEditing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục sửa'**
+  String get formKeepEditing;
+
   /// No description provided for @actionDelete.
   ///
   /// In vi, this message translates to:
@@ -703,6 +727,72 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Màu nhận diện'**
   String get subjectsColor;
+
+  /// No description provided for @subjectColorBlue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh dương'**
+  String get subjectColorBlue;
+
+  /// No description provided for @subjectColorIndigo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chàm'**
+  String get subjectColorIndigo;
+
+  /// No description provided for @subjectColorTeal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh lơ'**
+  String get subjectColorTeal;
+
+  /// No description provided for @subjectColorMint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạc hà'**
+  String get subjectColorMint;
+
+  /// No description provided for @subjectColorGreen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh lá'**
+  String get subjectColorGreen;
+
+  /// No description provided for @subjectColorYellow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vàng'**
+  String get subjectColorYellow;
+
+  /// No description provided for @subjectColorOrange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cam'**
+  String get subjectColorOrange;
+
+  /// No description provided for @subjectColorRed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đỏ'**
+  String get subjectColorRed;
+
+  /// No description provided for @subjectColorPink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồng'**
+  String get subjectColorPink;
+
+  /// No description provided for @subjectColorPurple.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tím'**
+  String get subjectColorPurple;
+
+  /// No description provided for @subjectColorBrown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nâu'**
+  String get subjectColorBrown;
 
   /// No description provided for @subjectsSuggested.
   ///
@@ -2450,6 +2540,18 @@ abstract class AppLocalizations {
   /// **'Nhà thám hiểm'**
   String get themeExplorer;
 
+  /// No description provided for @themePixel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Pixel Pop'**
+  String get themePixel;
+
+  /// No description provided for @themePixelNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Góc vuông, viền đậm, chữ pixel như trò chơi điện tử xưa.'**
+  String get themePixelNote;
+
   /// No description provided for @themeLight.
   ///
   /// In vi, this message translates to:
@@ -3026,6 +3128,12 @@ abstract class AppLocalizations {
   /// **'Một khung giờ bị lỗi nên đã bỏ. Kiểm tra lại Khung giờ theo trường.'**
   String get noticeBellDropped;
 
+  /// No description provided for @noticeAcknowledge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiểu'**
+  String get noticeAcknowledge;
+
   /// No description provided for @noticeImportTooBig.
   ///
   /// In vi, this message translates to:
@@ -3085,6 +3193,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Máy này không gửi được thông báo (ví dụ khi chạy trên trình duyệt web).'**
   String get remindersTestUnavailable;
+
+  /// No description provided for @remindersSoundTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm nhắc vui nhộn của iHuou'**
+  String get remindersSoundTitle;
+
+  /// No description provided for @remindersSoundHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật: lời nhắc kêu tiếng chuông vui của iHuou. Tắt: dùng âm mặc định của iPhone. Máy đang bật chế độ im lặng hoặc Tập trung thì không kêu.'**
+  String get remindersSoundHelp;
 
   /// No description provided for @remindersAllProfilesNote.
   ///

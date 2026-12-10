@@ -68,6 +68,9 @@ abstract final class Radii {
   /// Hộp thoại của iOS dùng đúng 14 (hằng số trong Flutter Cupertino).
   static const double dialog = 14;
   static const double card = 20;
+
+  /// Thẻ tiêu đề lớn ở đầu màn Trang chủ (thẻ "Hôm nay có N tiết").
+  static const double banner = 24;
   static const double panel = 28;
   static const double sheet = 36;
 }
@@ -101,6 +104,102 @@ abstract final class Insets {
   static const double minTouch = 44;
 }
 
+/// Hình dạng của một theme: bo góc, độ dày viền, bóng đặc, phông nhãn, nền.
+///
+/// Mọi giá trị mặc định bằng ĐÚNG giá trị ba theme cũ đang dùng (góc squircle
+/// theo [Radii], viền 1pt, không bóng, nhãn Nunito, nền một màu). Theme cũ
+/// dùng [ThemeShape.rounded] nên giữ nguyên từng điểm ảnh.
+@immutable
+class ThemeShape {
+  const ThemeShape({
+    this.radiusScale = 1,
+    this.borderWidth = 1,
+    this.strongBorderWidth,
+    this.shadowOffset = 0,
+    this.labelFont,
+    this.dotGrid = false,
+    this.solidSubjects = false,
+    this.fill,
+    this.onFill,
+    this.fill2,
+    this.fillNow,
+  });
+
+  /// Ba theme cũ: góc bo, viền mảnh, không bóng.
+  static const ThemeShape rounded = ThemeShape();
+
+  /// Pixel Pop (Neo-brutalism + pixel, bản 2 của ảnh mẫu).
+  static const ThemeShape pixel = ThemeShape(
+    radiusScale: 0,
+    borderWidth: 1.4,
+    strongBorderWidth: 2.5,
+    shadowOffset: 4,
+    labelFont: pixelFont,
+    dotGrid: true,
+    solidSubjects: true,
+    fill: Color(0xFFFFD23F),
+    onFill: Color(0xFF111111),
+    fill2: Color(0xFFFF7AA7),
+    fillNow: Color(0xFFB0EE5C),
+  );
+
+  /// Tên họ phông pixel khai trong pubspec.yaml (Tiny5, giấy phép OFL).
+  static const String pixelFont = 'Tiny5';
+
+  /// Nhân với mọi bán kính góc. 1 = như cũ, 0 = góc vuông.
+  final double radiusScale;
+
+  /// Độ dày viền mảnh của thẻ và nút thường.
+  final double borderWidth;
+
+  /// Độ dày viền nổi (tiết đang học, ngày đang chọn, nút chính). Null: mỗi chỗ
+  /// giữ độ dày riêng như cũ.
+  final double? strongBorderWidth;
+
+  /// Độ lệch của bóng đặc (sang phải và xuống dưới), không làm mờ. 0 = không
+  /// có bóng. Chỉ phần có viền nổi mới có bóng.
+  final double shadowOffset;
+
+  /// Phông cho nhãn ngắn viết hoa. Null: giữ Nunito như cũ.
+  final String? labelFont;
+
+  /// Nền có lưới chấm thưa (24pt).
+  final bool dotGrid;
+
+  /// Ô môn học là khối màu đặc có viền, thay cho nền nhạt.
+  final bool solidSubjects;
+
+  /// Màu khối nhấn (nút chính, mục đang chọn). Null: dùng màu nhấn của theme.
+  final Color? fill;
+  final Color? onFill;
+
+  /// Khối nhấn thứ hai (ngày đang chọn). Null: như [fill].
+  final Color? fill2;
+
+  /// Khối "đang học". Null: như [fill].
+  final Color? fillNow;
+
+  /// Theme có kiểu khối (viền dày, bóng đặc) hay không.
+  bool get isBlock => shadowOffset > 0;
+}
+
+/// Màu chữ đặt trên một ô màu đặc (ô màu môn, khối nhấn).
+///
+/// Thử theo thứ tự: mực `#111111`, trắng, rồi đen tuyền; lấy màu đầu tiên đạt
+/// [min]. Đen tuyền hoặc trắng luôn đạt ít nhất 4,58:1 với mọi màu nền, nên
+/// hàm luôn trả về màu đủ tương phản.
+Color inkOnColor(Color bg, {double min = 4.5}) {
+  final solid = bg.withAlpha(255);
+  const candidates = [Color(0xFF111111), Color(0xFFFFFFFF), Color(0xFF000000)];
+  for (final c in candidates) {
+    if (contrastRatio(c, solid) >= min) return c;
+  }
+  return contrastRatio(const Color(0xFF000000), solid) >=
+          contrastRatio(const Color(0xFFFFFFFF), solid)
+      ? const Color(0xFF000000)
+      : const Color(0xFFFFFFFF);
+}
+
 /// Bộ giá trị giao diện của một theme, sau khi đã tính cho một chế độ sáng/tối.
 ///
 /// Đi qua [ThemeExtension] nên đổi theme có hiệu ứng chuyển mượt sẵn nhờ
@@ -132,7 +231,139 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     this.warning = const Color(0xFFC2410C),
     this.danger = const Color(0xFFB3261E),
     this.mascotSet = 'explorer',
+    this.shape = ThemeShape.rounded,
+    this.grid,
   });
+
+  /// Hình dạng của theme (bo góc, viền, bóng, phông nhãn). Mặc định là hình
+  /// dạng của ba theme cũ.
+  final ThemeShape shape;
+
+  /// Màu chấm lưới trên nền (chỉ khi [ThemeShape.dotGrid]). Chỉ để trang trí.
+  final Color? grid;
+
+  /// Bán kính góc theo theme: theme cũ giữ nguyên, theme góc vuông ra 0.
+  double r(double radius) => radius * shape.radiusScale;
+
+  /// Viền mảnh của thẻ và nút thường. Theme cũ: đúng `BorderSide(color: c)`.
+  BorderSide thin([Color? color]) =>
+      BorderSide(color: color ?? separator, width: shape.borderWidth);
+
+  /// Viền nổi màu chữ chính, chỉ dùng khi [ThemeShape.isBlock].
+  BorderSide get strong =>
+      BorderSide(color: label, width: shape.strongBorderWidth ?? 2.5);
+
+  /// Bóng đặc lệch sang phải và xuống dưới, không mờ. Null khi theme không có
+  /// bóng, nên theme cũ không đổi gì.
+  List<BoxShadow>? get blockShadow => shape.isBlock
+      ? [
+          BoxShadow(
+            color: label,
+            offset: Offset(shape.shadowOffset, shape.shadowOffset),
+          ),
+        ]
+      : null;
+
+  /// Khối nhấn (nút chính, mục đang chọn) và chữ trên nó.
+  Color get blockFill => shape.fill ?? accent;
+  Color get onBlockFill => shape.onFill ?? onAccent;
+
+  /// Khối nhấn thứ hai (ngày đang chọn, nhãn "Đang học" trên thẻ vàng). Theme
+  /// cũ: đúng màu nhấn như trước.
+  Color get selectFill => shape.fill2 ?? accent;
+  Color get onSelectFill => shape.onFill ?? onAccent;
+
+  /// Nhãn ngắn: viết hoa khi theme có phông nhãn riêng.
+  String caps(String s) => shape.labelFont == null ? s : s.toUpperCase();
+
+  /// Nhãn VoiceOver cho chữ đã viết hoa bằng [caps]: đọc chữ thường gốc.
+  /// Null khi chữ không đổi, để theme cũ không thêm lớp Semantics nào.
+  String? capsSemantics(String s) => caps(s) == s ? null : s;
+
+  /// Kiểu chữ nhãn ngắn viết hoa ("ĐANG HỌC", "BUỔI SÁNG"). Theme có phông
+  /// pixel: phông pixel, không nhỏ hơn 13pt. Theme khác: trả lại đúng
+  /// [fallback], nên theme cũ không đổi.
+  ///
+  /// Cỡ mặc định 16pt: một ô pixel của Tiny5 khi đó rộng đúng 2pt, nét chữ sắc
+  /// trên màn @2x và @3x. Dòng cao 1,45 để dấu chồng (Ễ, Ỗ) không chạm dòng trên.
+  TextStyle pixelLabel(TextStyle fallback, {double size = 16}) {
+    final font = shape.labelFont;
+    if (font == null) return fallback;
+    return fallback.copyWith(
+      fontFamily: font,
+      fontSize: size < 13 ? 13 : size,
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0.5,
+      height: 1.45,
+    );
+  }
+
+  /// Theme góc vuông (Pixel Pop).
+  bool get square => shape.radiusScale == 0;
+
+  /// Hình của thẻ hoặc nút bo góc [radius].
+  ///
+  /// Theme cũ: đúng `RoundedSuperellipseBorder(borderRadius:
+  /// BorderRadius.circular(radius), side: side)` như trước. Theme góc vuông:
+  /// hình chữ nhật góc 0; viền thường dày ít nhất [ThemeShape.borderWidth];
+  /// [raised] thì viền nổi màu chữ chính (bóng đặc vẽ bằng [lift]).
+  OutlinedBorder box(
+    double radius, {
+    BorderSide side = BorderSide.none,
+    bool raised = false,
+  }) => square
+      ? _block(side, raised)
+      : RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: side,
+        );
+
+  /// Hình viên thuốc. Theme cũ: đúng `StadiumBorder(side: side)`.
+  OutlinedBorder pill({
+    BorderSide side = BorderSide.none,
+    bool raised = false,
+  }) => square ? _block(side, raised) : StadiumBorder(side: side);
+
+  /// Hình tròn. Theme cũ: đúng `CircleBorder(side: side)`.
+  OutlinedBorder circle({
+    BorderSide side = BorderSide.none,
+    bool raised = false,
+  }) => square ? _block(side, raised) : CircleBorder(side: side);
+
+  /// Góc vuông. [raised]: viền nổi và bóng đặc vẽ ngay trong [BlockBorder].
+  OutlinedBorder _block(BorderSide side, bool raised) {
+    if (raised && shape.isBlock) {
+      return BlockBorder(
+        side: strong,
+        shadow: shape.shadowOffset,
+        shadowColor: label,
+      );
+    }
+    final thick =
+        side.style == BorderStyle.none || side.width >= shape.borderWidth
+        ? side
+        : side.copyWith(width: shape.borderWidth);
+    return BlockBorder(side: thick);
+  }
+
+  /// Cách cắt của `Material` có hình [box]. Theme cũ: `Clip.antiAlias` như
+  /// trước. Theme góc vuông: không cắt, để bóng đặc nằm ngoài hình vẫn hiện
+  /// (hình chữ nhật không cần cắt nội dung).
+  Clip get clip => square ? Clip.none : Clip.antiAlias;
+
+  /// Bọc [child] bằng bóng đặc khi theme có bóng và [on] bật.
+  ///
+  /// Theme cũ (không bóng) trả lại ĐÚNG [child], không thêm widget nào, nên
+  /// cây widget và điểm ảnh không đổi. Bóng nằm sau [child]; [child] có nền
+  /// đặc nên chỉ còn thấy dải bóng lệch phải và xuống dưới.
+  Widget lift(Widget child, {bool on = true}) {
+    final s = blockShadow;
+    if (!on || s == null) return child;
+    return DecoratedBox(
+      decoration: BoxDecoration(boxShadow: s),
+      child: child,
+    );
+  }
 
   /// Nền nhấn nhẹ: tiết đang học, ô icon trong danh sách.
   final Color highlight;
@@ -215,7 +446,11 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     Color? warning,
     Color? danger,
     String? mascotSet,
+    ThemeShape? shape,
+    Color? grid,
   }) => GlassTokens(
+    shape: shape ?? this.shape,
+    grid: grid ?? this.grid,
     highlight: highlight ?? this.highlight,
     onHighlight: onHighlight ?? this.onHighlight,
     exam: exam ?? this.exam,
@@ -269,6 +504,39 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       mascotSet: t < 0.5 ? mascotSet : other.mascotSet,
+      // Hình dạng không nội suy: đổi hẳn khi đã qua nửa đường.
+      shape: t < 0.5 ? shape : other.shape,
+      grid: t < 0.5 ? grid : other.grid,
+    );
+  }
+
+  /// Mức tương phản mục tiêu của đường kẻ và viền thẻ khi máy bật "Tăng độ
+  /// tương phản". WCAG đòi tối thiểu 3:1 cho thành phần giao diện; đặt 3,2 để
+  /// còn dư khi làm tròn màu.
+  static const double highContrastLine = 3.2;
+
+  /// Bản "Tăng độ tương phản" của bộ giá trị này (cài đặt Trợ năng của iOS).
+  ///
+  /// Đổi đúng ba thứ, giữ nguyên mọi màu khác để diện mạo theme không đổi:
+  /// - [separator] và [glassBorder]: đậm lên cho đạt [highContrastLine] so với
+  ///   cả nền thẻ lẫn nền trang. Ở chế độ thường, viền thẻ chỉ đạt khoảng
+  ///   1,2 đến 1,3:1 nên người thị lực kém khó thấy ranh giới.
+  /// - [secondaryLabel] và [tertiaryLabel]: dùng luôn màu chữ chính [label].
+  ///
+  /// Màu viền không chọn tay cho từng theme: lấy màu viền cũ rồi đẩy dần về
+  /// đen (nền sáng) hoặc trắng (nền tối) bằng [readableOn] tới khi đủ mức,
+  /// nên giữ được sắc của theme và mọi theme thêm sau cũng tự đạt.
+  GlassTokens highContrast() {
+    final line = readableOn(
+      readableOn(separator, background, min: highContrastLine),
+      card,
+      min: highContrastLine,
+    );
+    return copyWith(
+      separator: line,
+      glassBorder: line,
+      secondaryLabel: label,
+      tertiaryLabel: label,
     );
   }
 
@@ -321,6 +589,118 @@ Color readableOn(Color fg, Color bg, {double min = 4.5}) {
 extension GlassTokensX on BuildContext {
   GlassTokens get glass =>
       Theme.of(this).extension<GlassTokens>() ?? _fallbackTokens;
+}
+
+/// Viền góc vuông kiểu khối (Neo-brutalism): viền đặc, kèm bóng đặc lệch
+/// [shadow] pt sang phải và xuống dưới, không làm mờ.
+///
+/// Bóng vẽ ngay trong viền nên `Material`, `ShapeDecoration` và nút đều có
+/// bóng mà không phải bọc thêm widget. Viền được vẽ SAU nền, nên bóng chỉ vẽ
+/// hai dải nằm ngoài hình (bên phải và bên dưới), không đè lên nội dung.
+/// `Material` dùng hình này phải để `clipBehavior: Clip.none` (xem
+/// [GlassTokens.clip]) thì dải bóng mới không bị cắt.
+@immutable
+class BlockBorder extends OutlinedBorder {
+  const BlockBorder({
+    super.side,
+    this.shadow = 0,
+    this.shadowColor = const Color(0xFF111111),
+  });
+
+  /// Độ lệch của bóng (pt). 0 = không có bóng.
+  final double shadow;
+  final Color shadowColor;
+
+  RoundedRectangleBorder get _rect => RoundedRectangleBorder(side: side);
+
+  @override
+  EdgeInsetsGeometry get dimensions => _rect.dimensions;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      _rect.getInnerPath(rect, textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      _rect.getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  void paintInterior(
+    Canvas canvas,
+    Rect rect,
+    Paint paint, {
+    TextDirection? textDirection,
+  }) => canvas.drawRect(rect, paint);
+
+  @override
+  bool get preferPaintInterior => true;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (shadow > 0) {
+      final p = Paint()..color = shadowColor;
+      // Dải phải và dải dưới, liền nhau thành hình chữ L.
+      canvas.drawRect(
+        Rect.fromLTRB(
+          rect.right,
+          rect.top + shadow,
+          rect.right + shadow,
+          rect.bottom + shadow,
+        ),
+        p,
+      );
+      canvas.drawRect(
+        Rect.fromLTRB(
+          rect.left + shadow,
+          rect.bottom,
+          rect.right,
+          rect.bottom + shadow,
+        ),
+        p,
+      );
+    }
+    _rect.paint(canvas, rect, textDirection: textDirection);
+  }
+
+  @override
+  BlockBorder copyWith({
+    BorderSide? side,
+    double? shadow,
+    Color? shadowColor,
+  }) => BlockBorder(
+    side: side ?? this.side,
+    shadow: shadow ?? this.shadow,
+    shadowColor: shadowColor ?? this.shadowColor,
+  );
+
+  @override
+  ShapeBorder scale(double t) => BlockBorder(
+    side: side.scale(t),
+    shadow: shadow * t,
+    shadowColor: shadowColor,
+  );
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) {
+    if (a is BlockBorder) {
+      return BlockBorder(
+        side: BorderSide.lerp(a.side, side, t),
+        shadow: ui.lerpDouble(a.shadow, shadow, t)!,
+        shadowColor: Color.lerp(a.shadowColor, shadowColor, t)!,
+      );
+    }
+    return super.lerpFrom(a, t);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BlockBorder &&
+      other.side == side &&
+      other.shadow == shadow &&
+      other.shadowColor == shadowColor;
+
+  @override
+  int get hashCode => Object.hash(side, shadow, shadowColor);
 }
 
 /// Dự phòng: bản sáng của theme Little Forest (giống theme mặc định).

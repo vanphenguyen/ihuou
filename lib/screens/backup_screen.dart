@@ -71,14 +71,10 @@ class _BackupScreenState extends State<BackupScreen> {
       // Người dùng bấm hủy bảng chia sẻ thì file chưa được lưu đi đâu, nên
       // không được báo "đã tạo file" (A-24).
       if (result.status == ShareResultStatus.success) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.backupExportDone)),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(l10n.backupExportDone)));
       }
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.errorSomethingWrong)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorSomethingWrong)));
     } finally {
       // File sao lưu (có thể kèm ảnh đại diện) không được nằm lại trong máy
       // sau khi bảng chia sẻ đóng (F-19).
@@ -160,9 +156,7 @@ class _BackupScreenState extends State<BackupScreen> {
       await widget.controller.restore(data, avatars: avatars);
       messenger.showSnackBar(SnackBar(content: Text(l10n.backupRestoreDone)));
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.errorSomethingWrong)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorSomethingWrong)));
     } finally {
       // Dù thành công hay lỗi, nút không được kẹt ở trạng thái đang xử lý.
       if (mounted) {
@@ -219,14 +213,13 @@ class _BackupScreenState extends State<BackupScreen> {
             children: [
               Text(
                 l10n.backupNoCloudNote,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: t.secondaryLabel),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: t.secondaryLabel),
               ),
               // Công tắc chỉ hiện khi có hồ sơ dùng ảnh đại diện tự chọn.
               if (widget.controller.hasAnyAvatar) ...[
                 const SizedBox(height: Insets.sm),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   value: _includeAvatars,
                   onChanged: _busy
@@ -269,10 +262,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(right: Insets.md),
-                    child: Icon(
-                      Icons.error_outline,
-                      color: t.danger,
-                    ),
+                    child: Icon(Icons.error_outline, color: t.danger),
                   ),
                   Expanded(
                     child: Text(

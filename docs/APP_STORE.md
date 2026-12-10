@@ -37,7 +37,7 @@ project Xcode, nên IPA bản 1 không chứa widget và trang store không đư
 | Thêm ảnh vào thư viện (`NSPhotoLibraryAddUsageDescription`) | Chỉ khi người dùng xuất ảnh thời khóa biểu rồi bấm **Lưu hình ảnh** trong bảng chia sẻ của iPhone | Bảng chia sẻ của iOS có sẵn nút đó. App chỉ thêm ảnh, không đọc thư viện ảnh |
 
 App **không** dùng camera, không xin quyền đọc Thư viện ảnh, không dùng vị trí, danh bạ hay micro. Hình
-linh vật của 3 giao diện nằm sẵn trong app và là ảnh đại diện mặc định.
+linh vật của 4 giao diện nằm sẵn trong app và là ảnh đại diện mặc định.
 
 Ảnh đại diện hồ sơ (tùy chọn) chọn qua bộ chọn ảnh của hệ thống nên không cần khóa quyền. Ảnh chỉ lưu
 trên máy, không đưa vào chuỗi mã/file chia sẻ, PDF hay ảnh xuất. Không thêm các gói `image_picker`,
@@ -113,7 +113,7 @@ appstoreconnect.apple.com > **Apps** > dấu **+** > **New App**.
 - Bấm **Create**.
 
 Sau khi tạo, thêm tiếng Việt: ở góc trên bên phải trang app có ô chọn ngôn ngữ, bấm vào đó >
-**Add Localization** > chọn **Vietnamese**. Tên app ở trang tiếng Việt đặt là `iHuou: Lịch học của em`.
+**Add Localization** > chọn **Vietnamese**. Tên app ở trang tiếng Việt đặt là `iHuou: Thời khóa biểu học sinh` (đúng 30 ký tự; nếu App Store Connect báo quá dài thì dùng `iHuou: Thời khóa biểu`). Lý do chọn tên, phụ đề và từ khóa: [app-store/aso-review.md](app-store/aso-review.md).
 
 Toàn bộ chữ cần dán vào từng ô nằm ở [docs/app-store/listing.md](app-store/listing.md).
 Bảng tra từng ô một nằm ở [docs/app-store/review-fields.md](app-store/review-fields.md).
@@ -259,7 +259,7 @@ thông báo (đã từ chối, hoặc chưa từng được hỏi). iPhone khôn
    app Ảnh.
 7. **Khác > Chia sẻ thời khóa biểu**: chọn **Chuỗi mã** > Sao chép. Rồi **Khác > Nhận thời khóa biểu** >
    **Dán chuỗi mã**, xem phần xem trước có đúng số môn, số tiết không. Thử thêm cách **File**.
-8. **Khác > Giao diện**: đổi qua 3 giao diện. Bật chế độ Tối của iPhone (Cài đặt > Màn hình & Độ sáng),
+8. **Khác > Giao diện**: đổi qua cả 4 giao diện (kể cả Pixel Pop: chữ pixel ở nhãn ngắn và các con số có đọc rõ không). Bật chế độ Tối của iPhone (Cài đặt > Màn hình & Độ sáng),
    app phải đổi sang bản tối theo.
 
 9. **Khác > thẻ hồ sơ ở đầu trang > nút Sửa (hình cây bút)** > mục **Ảnh đại diện** > **Chọn ảnh** (khi đã có ảnh thì nút tên **Đổi ảnh**). iPhone mở bộ chọn ảnh của hệ thống
@@ -362,7 +362,7 @@ Phản bác: app này có nhiều chức năng thật, chạy được thật, k
 | Sao lưu và khôi phục bằng file JSON | Có |
 | Chia sẻ không cần mạng bằng chuỗi mã và file; nhận lại có xem trước | Có |
 | Xuất thời khóa biểu ra ảnh và PDF | Có |
-| 3 giao diện (Little Forest, Sweet Bloom, Brave Explorer), mỗi cái có bản sáng và tối theo iPhone | Có |
+| 4 giao diện (Little Forest, Sweet Bloom, Brave Explorer, Pixel Pop), mỗi cái có bản sáng và tối theo iPhone | Có |
 | Đầy đủ tiếng Việt và tiếng Anh | Có |
 
 Không có trong bản 1 và **không được nhắc trên store**: mã QR, widget, nhập lịch từ ảnh (OCR), website
@@ -448,8 +448,8 @@ Tích hết bảng này rồi hãy bấm **Add for Review**.
 | ☐ | Đã mở thử trên iPad và giao diện không bị kéo giãn |
 | ☐ | Đã thử xuất và khôi phục file sao lưu |
 | ☐ | Mở `https://vanphenguyen.github.io/iHuou/privacy.html` bằng trình duyệt, trang hiện ra bình thường |
-| ☐ | Đã tải 6 ảnh iPhone 6.9" cho tiếng Việt hoặc tiếng Anh lên App Store Connect |
-| ☐ | Đã tải 6 ảnh iPad 13" cho tiếng Việt hoặc tiếng Anh lên App Store Connect |
+| ☐ | Đã tải 7 ảnh iPhone 6.9" cho tiếng Việt hoặc tiếng Anh lên App Store Connect |
+| ☐ | Đã tải 7 ảnh iPad 13" cho tiếng Việt hoặc tiếng Anh lên App Store Connect |
 | ☐ | Biểu tượng app 1024x1024, không có nền trong suốt |
 | ☐ | Category: Education (chính), Productivity (phụ) |
 | ☐ | Age Rating đã trả lời hết, kết quả hiện ra là 4+ |
@@ -491,10 +491,10 @@ Tài liệu này để trống đúng những chỗ chỉ bạn biết. Điền 
 Việc còn bắt buộc trước khi gửi duyệt:
 
 - **Chưa thử app trên máy thật.** Phải làm mục 8 trên iPhone và iPad thật trước khi Submit.
-- **Ảnh đã tạo xong:** có 6 ảnh iPhone và 6 ảnh iPad cho từng ngôn ngữ trong
+- **Ảnh đã tạo xong:** có 7 ảnh iPhone và 7 ảnh iPad cho từng ngôn ngữ trong
   `docs/app-store/screenshots/`. Chỉ còn việc chọn một bộ ngôn ngữ và tải lên App Store Connect.
 - **Bản 1 không có widget và không có mã QR.** Không ghi hai thứ đó trên trang store.
 
-Thứ tự 6 ảnh (giống nhau ở cả 3 cỡ và 2 ngôn ngữ): 1 Trang chủ, 2 Lịch học theo ngày (tiết đang học),
-3 Lịch tuần, 4 Việc cần làm, 5 Chia sẻ thời khóa biểu (chuỗi mã, file), 6 Chọn giao diện (3 giao diện).
+Thứ tự 7 ảnh (giống nhau ở cả 3 cỡ và 2 ngôn ngữ): 1 Trang chủ, 2 Mỗi con một hồ sơ (cho phụ huynh), 3 Lịch học theo ngày (tiết đang học),
+4 Lịch tuần, 5 Việc cần làm, 6 Chia sẻ thời khóa biểu (chuỗi mã, file), 7 Chọn giao diện (4 giao diện).
 Chi tiết ở [listing.md](app-store/listing.md), mục "Ảnh chụp màn hình".
