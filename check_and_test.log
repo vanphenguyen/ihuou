@@ -1,0 +1,1124 @@
+Analyzing clone...                                              
+No issues found! (ran in 17.8s)
+00:00 +0: loading /Users/builder/clone/test/date_key_test.dart
+00:00 +0: /Users/builder/clone/test/date_key_test.dart: DateKey ghi và đọc lại đúng chuỗi ISO
+00:00 +1: /Users/builder/clone/test/date_key_test.dart: DateKey số tháng và ngày luôn có hai chữ số
+00:00 +2: /Users/builder/clone/test/date_key_test.dart: DateKey bỏ qua chuỗi không hợp lệ thay vì ném lỗi
+00:00 +3: /Users/builder/clone/test/date_key_test.dart: DateKey bỏ qua ngày không tồn tại
+00:00 +4: /Users/builder/clone/test/date_key_test.dart: DateKey cộng ngày đi qua ranh giới tháng và năm
+00:00 +5: /Users/builder/clone/test/date_key_test.dart: DateKey addDays đúng với mọi ngày từ 2026-01-01 tới 2027-12-31
+00:00 +6: /Users/builder/clone/test/date_key_test.dart: DateKey addDays qua ngày chuyển giờ mùa hè của Mỹ và châu Âu
+00:00 +7: /Users/builder/clone/test/date_key_test.dart: DateKey đếm số ngày không bị lệch vì giờ mùa hè
+00:00 +8: /Users/builder/clone/test/date_key_test.dart: DateKey thứ trong tuần theo quy ước Dart
+00:00 +9: /Users/builder/clone/test/date_key_test.dart: DateKey đầu tuần tính theo thứ Hai
+00:00 +10: /Users/builder/clone/test/date_key_test.dart: DateKey đầu tuần tính theo Chủ nhật khi người dùng chọn vậy
+00:00 +11: /Users/builder/clone/test/date_key_test.dart: DateKey isWithin tính cả hai đầu khoảng
+00:00 +12: /Users/builder/clone/test/date_key_test.dart: DateKey isWithin với ngày cuối rỗng chỉ khớp đúng một ngày
+00:00 +13: /Users/builder/clone/test/date_key_test.dart: DateKey so sánh và sắp xếp đúng thứ tự thời gian
+00:00 +14: /Users/builder/clone/test/date_key_test.dart: MinuteOfDay đổi qua lại giữa giờ phút và số phút
+00:00 +15: /Users/builder/clone/test/date_key_test.dart: MinuteOfDay chỉ nhận số phút trong một ngày
+00:00 +16: /Users/builder/clone/test/date_key_test.dart: MinuteOfDay cộng phút bị kẹp lại trong ngày
+00:00 +17: /Users/builder/clone/test/date_key_test.dart: isoWeekNumber tuần đầu năm tính theo thứ Năm đầu tiên
+00:00 +18: /Users/builder/clone/test/date_key_test.dart: isoWeekNumber ngày cuối năm có thể thuộc tuần 1 của năm sau
+00:00 +19: /Users/builder/clone/test/date_key_test.dart: isoWeekNumber mọi ngày trong cùng một tuần cho cùng số tuần
+00:00 +20: /Users/builder/clone/test/date_key_test.dart: SchoolYear.weekNumberOn tuần chứa ngày khai giảng là tuần 1
+00:00 +21: /Users/builder/clone/test/date_key_test.dart: SchoolYear.weekNumberOn thứ Hai kế tiếp sang tuần 2, 23/11/2026 là tuần 13
+00:00 +22: /Users/builder/clone/test/date_key_test.dart: SchoolYear.weekNumberOn ngày ngoài năm học trả null
+00:00 +23: /Users/builder/clone/test/date_key_test.dart: SchoolYear.weekNumberOn tôn trọng ngày đầu tuần là Chủ nhật
+00:06 +24: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-09: thiếu môn và trùng tiết báo cùng một lượt
+00:07 +25: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-09: thiếu môn và trùng tiết báo cùng một lượt
+00:07 +26: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-09: thiếu môn và trùng tiết báo cùng một lượt
+00:08 +27: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-09: thiếu môn và trùng tiết báo cùng một lượt
+00:09 +28: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-09: thiếu môn và trùng tiết báo cùng một lượt
+00:09 +29: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-09: thiếu môn và trùng tiết báo cùng một lượt
+00:10 +30: /Users/builder/clone/test/page_header_normal_scale_test.dart: chữ thường (x1.0), rộng 375.0: giống bản cũ
+00:10 +31: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-05: tắt chu kỳ tuần thì tiết tuần A vẫn hiện, lỗi trùng tiết nói tên môn
+00:10 +32: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-05: tắt chu kỳ tuần thì tiết tuần A vẫn hiện, lỗi trùng tiết nói tên môn
+00:11 +33: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-05: tắt chu kỳ tuần thì tiết tuần A vẫn hiện, lỗi trùng tiết nói tên môn
+00:11 +34: /Users/builder/clone/test/page_header_normal_scale_test.dart: chữ thường (x1.15), rộng 393.0: giống bản cũ
+00:11 +35: /Users/builder/clone/test/page_header_normal_scale_test.dart: chữ thường (x1.15), rộng 393.0: giống bản cũ
+00:11 +36: /Users/builder/clone/test/forms_regression_test.dart: Tiết học F-10: chép từ ngày trống báo lỗi, ngày đích giữ nguyên
+00:12 +37: /Users/builder/clone/test/page_header_normal_scale_test.dart: chữ thường (x1.0), rộng 430.0: giống bản cũ
+00:12 +38: /Users/builder/clone/test/forms_regression_test.dart: Khung giờ tiết F-04: tiết 1 kéo dài đè lên tiết 2 thì báo lỗi, không lưu
+00:12 +39: /Users/builder/clone/test/forms_regression_test.dart: Khung giờ tiết F-04: tiết 1 kéo dài đè lên tiết 2 thì báo lỗi, không lưu
+00:13 +40: /Users/builder/clone/test/forms_regression_test.dart: Bài tập F-03: ngày giao sau hạn nộp báo lỗi ngay dưới ô, không lưu
+00:15 +41: /Users/builder/clone/test/forms_regression_test.dart: So tên môn F-11: bỏ khoảng trắng, hoa thường và dấu
+00:17 +42: /Users/builder/clone/test/store_test.dart: ghi và đọc lại dữ liệu hồ sơ mẫu đi một vòng vẫn đủ dữ liệu
+00:17 +43: /Users/builder/clone/test/store_test.dart: ghi và đọc lại dữ liệu giữ nguyên chi tiết của bài tập và kiểm tra
+00:17 +44: /Users/builder/clone/test/store_test.dart: ghi và đọc lại dữ liệu giữ cài đặt nhắc nhở và chu kỳ tuần
+00:17 +45: /Users/builder/clone/test/store_test.dart: ghi và đọc lại dữ liệu nhiều hồ sơ được lưu tách biệt
+00:17 +46: /Users/builder/clone/test/store_test.dart: ghi và đọc lại dữ liệu chuỗi lưu có ghi phiên bản định dạng
+00:17 +47: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) chuỗi không phải JSON trả về dữ liệu rỗng
+00:17 +48: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) bỏ qua bản ghi hỏng nhưng giữ phần còn lại
+00:17 +49: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) hồ sơ thiếu mã thì bị bỏ
+00:17 +50: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) enum lạ ở cấp học và mẫu tuần vẫn dùng giá trị mặc định
+00:17 +51: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) tiết có `pattern` lạ bị bỏ, không đổi thành "mọi tuần"
+00:17 +52: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) tiết có `part` lạ bị bỏ, tiết tốt khác còn nguyên
+00:17 +53: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) khung giờ có `part` lạ bị bỏ, khung tốt khác còn nguyên
+00:17 +54: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) ngoại lệ có `kind` lạ bị bỏ, không thành nghỉ cả ngày
+00:17 +55: /Users/builder/clone/test/store_test.dart: dữ liệu hỏng không làm app văng (BRD 8.3) học bù có `period` ngoài 1..30 hoặc thiếu thì bị bỏ
+00:17 +56: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +57: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +58: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +59: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +60: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +61: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +62: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +63: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +64: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +65: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +66: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +67: /Users/builder/clone/test/layout_regression_test.dart: (setUpAll)
+00:17 +67: /Users/builder/clone/test/store_test.dart: AppStore.load không làm mất dữ liệu hỏng JSON nhưng không phải đối tượng: cũng chép dự phòng
+00:17 +68: /Users/builder/clone/test/layout_regression_test.dart: L-01 icon môn trên ô nền pha màu đủ 3:1, mọi theme sáng/tối
+00:17 +69: /Users/builder/clone/test/layout_regression_test.dart: L-01 icon môn trên ô nền pha màu đủ 3:1, mọi theme sáng/tối
+00:17 +70: /Users/builder/clone/test/layout_regression_test.dart: L-01 icon môn trên ô nền pha màu đủ 3:1, mọi theme sáng/tối
+00:17 +71: /Users/builder/clone/test/layout_regression_test.dart: L-01 icon môn trên ô nền pha màu đủ 3:1, mọi theme sáng/tối
+00:17 +72: /Users/builder/clone/test/layout_regression_test.dart: L-01 icon môn trên ô nền pha màu đủ 3:1, mọi theme sáng/tối
+00:17 +73: /Users/builder/clone/test/layout_regression_test.dart: L-01 icon môn trên ô nền pha màu đủ 3:1, mọi theme sáng/tối
+00:17 +74: /Users/builder/clone/test/store_test.dart: AppStore.load không làm mất dữ liệu hỏng inspectImport: format sai kiểu báo không đọc được, không đoán bản 1
+00:17 +75: /Users/builder/clone/test/store_test.dart: AppStore.load không làm mất dữ liệu hỏng inspectImport: format sai kiểu báo không đọc được, không đoán bản 1
+00:17 +76: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +77: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +78: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +79: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +80: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +81: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +82: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +83: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +84: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +85: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +86: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +87: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +88: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +89: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +90: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +91: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +92: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +93: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +94: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +95: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +96: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +97: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +98: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +99: /Users/builder/clone/test/layout_regression_test.dart: L-03 chữ lỗi (danger, errorText ô nhập) đủ 4,5:1
+00:17 +100: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 320.0, chữ x1.0
+DO rộng 320 x1.0 "Việc cần làm": cỡ chữ 29.41015625 (thân bài 17), 1 dòng, 3 từ
+DO rộng 320 x1.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 320 x1.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x1.0 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 320 x1.0 "Schedule": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x1.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:19 +101: /Users/builder/clone/test/layout_regression_test.dart: L-04 lưới tuần iPad ngang vừa hết, không cuộn ngang
+00:19 +101: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 320.0, chữ x2.0
+DO rộng 320 x2.0 "Việc cần làm": cỡ chữ 24.21875 (thân bài 17), 2 dòng, 3 từ
+DO rộng 320 x2.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 320 x2.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x2.0 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 320 x2.0 "Schedule": cỡ chữ 20.60546875 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x2.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:20 +102: /Users/builder/clone/test/layout_regression_test.dart: L-04 lưới tuần iPad ngang vừa hết, không cuộn ngang
+00:20 +102: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 320.0, chữ x3.0
+DO rộng 320 x3.0 "Việc cần làm": cỡ chữ 20.0 (thân bài 17), 3 dòng, 3 từ
+DO rộng 320 x3.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 320 x3.0 "Khác": cỡ chữ 25.29296875 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x3.0 "To do": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 320 x3.0 "Schedule": cỡ chữ 13.740234375 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x3.0 "More": cỡ chữ 24.736328125 (thân bài 17), 1 dòng, 1 từ
+00:20 +103: /Users/builder/clone/test/layout_regression_test.dart: L-04 lưới tuần iPad ngang vừa hết, không cuộn ngang
+00:20 +103: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 320.0, chữ x3.12
+DO rộng 320 x3.12 "Việc cần làm": cỡ chữ 20.0 (thân bài 17), 3 dòng, 3 từ
+DO rộng 320 x3.12 "Lịch học": cỡ chữ 29.98046875 (thân bài 17), 2 dòng, 2 từ
+DO rộng 320 x3.12 "Khác": cỡ chữ 24.326171875 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x3.12 "To do": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 320 x3.12 "Schedule": cỡ chữ 13.203125 (thân bài 17), 1 dòng, 1 từ
+DO rộng 320 x3.12 "More": cỡ chữ 23.779296875 (thân bài 17), 1 dòng, 1 từ
+00:20 +104: /Users/builder/clone/test/layout_regression_test.dart: L-04 lưới tuần iPad ngang vừa hết, không cuộn ngang
+00:20 +104: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 375.0, chữ x1.0
+DO rộng 375 x1.0 "Việc cần làm": cỡ chữ 30.0 (thân bài 17), 1 dòng, 3 từ
+DO rộng 375 x1.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 375 x1.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:20 +105: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:20 +105: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 375.0, chữ x1.0
+DO rộng 375 x1.0 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 375 x1.0 "Schedule": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 375 x1.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:21 +106: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +106: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 375.0, chữ x2.0
+DO rộng 375 x2.0 "Việc cần làm": cỡ chữ 30.0 (thân bài 17), 2 dòng, 3 từ
+DO rộng 375 x2.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 375 x2.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 375 x2.0 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 375 x2.0 "Schedule": cỡ chữ 26.83984375 (thân bài 17), 1 dòng, 1 từ
+DO rộng 375 x2.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:21 +107: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +107: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 375.0, chữ x3.0
+DO rộng 375 x3.0 "Việc cần làm": cỡ chữ 21.015625 (thân bài 17), 2 dòng, 3 từ
+00:21 +108: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +108: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 375.0, chữ x3.0
+DO rộng 375 x3.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 375 x3.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 375 x3.0 "To do": cỡ chữ 29.625 (thân bài 17), 1 dòng, 2 từ
+DO rộng 375 x3.0 "Schedule": cỡ chữ 17.890625 (thân bài 17), 1 dòng, 1 từ
+DO rộng 375 x3.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:21 +109: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +109: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 375.0, chữ x3.12
+DO rộng 375 x3.12 "Việc cần làm": cỡ chữ 20.205078125 (thân bài 17), 2 dòng, 3 từ
+DO rộng 375 x3.12 "Lịch học": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 375 x3.12 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:21 +110: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +110: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 375.0, chữ x3.12
+DO rộng 375 x3.12 "To do": cỡ chữ 28.484375 (thân bài 17), 1 dòng, 2 từ
+DO rộng 375 x3.12 "Schedule": cỡ chữ 17.197265625 (thân bài 17), 1 dòng, 1 từ
+DO rộng 375 x3.12 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:21 +111: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +111: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 430.0, chữ x1.0
+DO rộng 430 x1.0 "Việc cần làm": cỡ chữ 30.0 (thân bài 17), 1 dòng, 3 từ
+DO rộng 430 x1.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 430 x1.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x1.0 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 430 x1.0 "Schedule": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x1.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:21 +112: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +112: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 430.0, chữ x2.0
+DO rộng 430 x2.0 "Việc cần làm": cỡ chữ 30.0 (thân bài 17), 2 dòng, 3 từ
+DO rộng 430 x2.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+00:21 +113: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:21 +113: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 430.0, chữ x2.0
+DO rộng 430 x2.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x2.0 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 430 x2.0 "Schedule": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x2.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:22 +114: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:22 +114: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 430.0, chữ x3.0
+DO rộng 430 x3.0 "Việc cần làm": cỡ chữ 25.888671875 (thân bài 17), 2 dòng, 3 từ
+DO rộng 430 x3.0 "Lịch học": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 430 x3.0 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x3.0 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 430 x3.0 "Schedule": cỡ chữ 22.041015625 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x3.0 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:22 +115: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:22 +115: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 430.0, chữ x3.12
+DO rộng 430 x3.12 "Việc cần làm": cỡ chữ 24.892578125 (thân bài 17), 2 dòng, 3 từ
+00:22 +116: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:22 +117: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:22 +117: /Users/builder/clone/test/page_header_scale_test.dart: đo tiêu đề: màn rộng 430.0, chữ x3.12
+DO rộng 430 x3.12 "Lịch học": cỡ chữ 30.0 (thân bài 17), 2 dòng, 2 từ
+DO rộng 430 x3.12 "Khác": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x3.12 "To do": cỡ chữ 30.0 (thân bài 17), 1 dòng, 2 từ
+DO rộng 430 x3.12 "Schedule": cỡ chữ 21.19140625 (thân bài 17), 1 dòng, 1 từ
+DO rộng 430 x3.12 "More": cỡ chữ 30.0 (thân bài 17), 1 dòng, 1 từ
+00:22 +118: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:22 +119: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:23 +120: /Users/builder/clone/test/backup_share_result_test.dart: bấm hủy bảng chia sẻ thì không báo đã tạo file
+00:24 +121: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:24 +122: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:24 +123: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:24 +124: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:24 +125: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:24 +126: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:24 +127: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:24 +128: /Users/builder/clone/test/backup_share_result_test.dart: chia sẻ xong thì báo đã tạo file
+00:26 +129: /Users/builder/clone/test/multi_profile_reminders_test.dart: màn Nhắc nhở có từ hai hồ sơ thì hiện ghi chú "nhắc cho tất cả"
+00:27 +130: /Users/builder/clone/test/reminders_permission_test.dart: không hỏi quyền khi mở màn hình, hỏi khi bật một loại nhắc
+00:27 +131: /Users/builder/clone/test/multi_profile_reminders_test.dart: màn Nhắc nhở nút gửi thử: báo đã gửi
+00:27 +132: /Users/builder/clone/test/reminders_permission_test.dart: bị từ chối thì hiện khung cảnh báo và nút Mở Cài đặt bấm được
+00:27 +133: /Users/builder/clone/test/multi_profile_reminders_test.dart: màn Nhắc nhở nút gửi thử: bị từ chối thì báo và hiện khung thông báo đang tắt
+00:27 +134: /Users/builder/clone/test/reminders_permission_test.dart: chưa hỏi được quyền (máy không hỏi được) thì không báo đã tắt
+00:27 +135: /Users/builder/clone/test/multi_profile_reminders_test.dart: màn Nhắc nhở nút gửi thử: máy không gửi được thì báo đúng câu
+00:28 +136: /Users/builder/clone/test/multi_profile_reminders_test.dart: (tearDownAll)
+00:28 +136: /Users/builder/clone/test/ios_dialog_large_text_test.dart: iOS, chữ x1.0, màn 320x568: hộp không tràn, nút bấm được (variant: TargetPlatform.iOS)
+00:29 +137: /Users/builder/clone/test/scroll_edge_hint_test.dart: HorizontalScrollHint nội dung rộng hơn khung: có mũi tên bên phải, chưa có bên trái
+00:30 +138: /Users/builder/clone/test/scroll_edge_hint_test.dart: HorizontalScrollHint nội dung rộng hơn khung: có mũi tên bên phải, chưa có bên trái
+00:30 +139: /Users/builder/clone/test/scroll_edge_hint_test.dart: HorizontalScrollHint nội dung rộng hơn khung: có mũi tên bên phải, chưa có bên trái
+00:30 +140: /Users/builder/clone/test/week_cycle_screen_test.dart: chỉ có một nút Lưu
+00:30 +141: /Users/builder/clone/test/week_cycle_screen_test.dart: chỉ có một nút Lưu
+00:30 +142: /Users/builder/clone/test/week_cycle_screen_test.dart: chỉ có một nút Lưu
+00:30 +143: /Users/builder/clone/test/week_cycle_screen_test.dart: chỉ có một nút Lưu
+00:30 +144: /Users/builder/clone/test/week_cycle_screen_test.dart: chỉ có một nút Lưu
+00:30 +145: /Users/builder/clone/test/week_cycle_screen_test.dart: chỉ có một nút Lưu
+00:31 +146: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +147: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +148: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +149: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +150: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +151: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +152: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +153: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +154: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +155: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +156: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +157: /Users/builder/clone/test/scroll_edge_hint_test.dart: bảng tuần trên iPhone hẹp hơn bảng: có mũi tên "vuốt ngang" và nhãn
+00:31 +158: /Users/builder/clone/test/week_cycle_screen_test.dart: chọn tuần A/B chưa có mốc: lỗi hiện tại chỗ, không SnackBar
+00:31 +159: /Users/builder/clone/test/week_cycle_screen_test.dart: chọn tuần A/B chưa có mốc: lỗi hiện tại chỗ, không SnackBar
+00:31 +160: /Users/builder/clone/test/week_cycle_screen_test.dart: chọn tuần A/B chưa có mốc: lỗi hiện tại chỗ, không SnackBar
+00:31 +161: /Users/builder/clone/test/week_cycle_screen_test.dart: chọn tuần A/B chưa có mốc: lỗi hiện tại chỗ, không SnackBar
+00:31 +162: /Users/builder/clone/test/week_cycle_screen_test.dart: đổi lựa chọn rồi bấm quay lại thì hỏi trước
+00:32 +163: /Users/builder/clone/test/week_cycle_screen_test.dart: không đổi gì thì quay lại không hỏi
+00:33 +164: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +165: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +166: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +167: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +168: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +169: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +170: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +171: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +172: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +173: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +174: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +175: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +176: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:34 +177: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:35 +178: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:35 +179: /Users/builder/clone/test/periods_screen_test.dart: A-15: câu xác nhận xóa tiết nói số tiết học bị ảnh hưởng
+00:36 +180: /Users/builder/clone/test/share_screen_layout_test.dart: khối mã chỉ 3 dòng, bấm "Xem toàn bộ mã" mới mở hết
+00:36 +181: /Users/builder/clone/test/periods_screen_test.dart: A-15: xóa Tiết 2 rồi thêm thì được lại Tiết 2
+00:36 +182: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:36 +183: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:36 +184: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:36 +185: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:37 +186: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:37 +187: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +188: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +189: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +190: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +191: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +192: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +193: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +194: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +195: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +196: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +197: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +198: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +199: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +200: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +201: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +202: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +203: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +204: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +205: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +206: /Users/builder/clone/test/exceptions_profiles_test.dart: A-09: bấm vào thay đổi lịch là mở bảng sửa và lưu được
+00:38 +207: /Users/builder/clone/test/exceptions_profiles_test.dart: A-19: ô "Đến ngày" trống ghi "Chưa chọn", câu gợi ý chỉ 1 lần
+00:38 +208: /Users/builder/clone/test/exceptions_profiles_test.dart: A-05/A-09: thiếu môn thì báo lỗi ngay trong bảng, không SnackBar
+00:39 +209: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +210: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +211: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +212: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +213: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +214: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +215: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +216: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +217: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+00:39 +218: /Users/builder/clone/test/tap_feedback_test.dart: default/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO default/sáng: nghỉ Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.9294, green: 0.9333, blue: 0.9294, colorSpace: ColorSpace.sRGB) (lệch 18/255), chữ 12.84:1
+00:40 +219: /Users/builder/clone/test/exceptions_profiles_test.dart: A-11: xóa chữ ô Trường, ô Lớp rồi Lưu thì mất giá trị cũ
+00:40 +219: /Users/builder/clone/test/tap_feedback_test.dart: default/tối: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO default/tối: nghỉ Color(alpha: 1.0000, red: 0.1020, green: 0.1529, blue: 0.1098, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.1686, green: 0.2157, blue: 0.1725, colorSpace: ColorSpace.sRGB) (lệch 17/255), chữ 11.20:1
+00:40 +220: /Users/builder/clone/test/exceptions_profiles_test.dart: A-11: xóa chữ ô Trường, ô Lớp rồi Lưu thì mất giá trị cũ
+00:40 +221: /Users/builder/clone/test/tap_feedback_test.dart: bloom/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO bloom/sáng: nghỉ Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.9412, green: 0.9333, blue: 0.9373, colorSpace: ColorSpace.sRGB) (lệch 17/255), chữ 12.53:1
+00:40 +222: /Users/builder/clone/test/tap_feedback_test.dart: bloom/tối: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO bloom/tối: nghỉ Color(alpha: 1.0000, red: 0.1647, green: 0.1098, blue: 0.1333, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.2275, green: 0.1765, blue: 0.1961, colorSpace: ColorSpace.sRGB) (lệch 17/255), chữ 11.73:1
+00:40 +223: /Users/builder/clone/test/tap_feedback_test.dart: explorer/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO explorer/sáng: nghỉ Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.9294, green: 0.9333, blue: 0.9412, colorSpace: ColorSpace.sRGB) (lệch 18/255), chữ 13.94:1
+00:40 +224: /Users/builder/clone/test/tap_feedback_test.dart: explorer/tối: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO explorer/tối: nghỉ Color(alpha: 1.0000, red: 0.0941, green: 0.1333, blue: 0.2275, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.1608, green: 0.1961, blue: 0.2863, colorSpace: ColorSpace.sRGB) (lệch 17/255), chữ 11.37:1
+00:40 +225: /Users/builder/clone/test/tap_feedback_test.dart: pixel/sáng: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO pixel/sáng: nghỉ Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.9255, green: 0.9255, blue: 0.9255, colorSpace: ColorSpace.sRGB) (lệch 19/255), chữ 15.98:1
+00:40 +226: /Users/builder/clone/test/tap_feedback_test.dart: pixel/tối: nhấn giữ một dòng thì nền đổi, chữ vẫn đọc được
+DO pixel/tối: nghỉ Color(alpha: 1.0000, red: 0.1490, green: 0.1373, blue: 0.1961, colorSpace: ColorSpace.sRGB), nhấn Color(alpha: 1.0000, red: 0.2157, green: 0.2000, blue: 0.2510, colorSpace: ColorSpace.sRGB) (lệch 17/255), chữ 11.21:1
+00:41 +227: /Users/builder/clone/test/bell_templates_test.dart: có đúng 12 mẫu, mã không trùng, đủ 3 cấp x 4 khu vực/mùa
+00:41 +228: /Users/builder/clone/test/bell_templates_test.dart: bỏ qua miền và mùa: liệt kê mọi mẫu của cấp đã chọn
+00:41 +229: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-primary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +230: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-primary giờ từng tiết buổi sáng đúng bảng
+00:41 +231: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-primary giờ từng tiết buổi chiều đúng bảng
+00:41 +232: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-primary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +233: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-primary nghỉ trưa và giờ tan học đúng bảng
+00:41 +234: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-primary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +235: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-secondary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +236: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-secondary giờ từng tiết buổi sáng đúng bảng
+00:41 +237: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-secondary giờ từng tiết buổi chiều đúng bảng
+00:41 +238: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-secondary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +239: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-secondary nghỉ trưa và giờ tan học đúng bảng
+00:41 +240: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-secondary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +241: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-high hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +242: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-high giờ từng tiết buổi sáng đúng bảng
+00:41 +243: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-high giờ từng tiết buổi chiều đúng bảng
+00:41 +244: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-high chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +245: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-high nghỉ trưa và giờ tan học đúng bảng
+00:41 +246: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-summer-high thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +247: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-primary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +248: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-primary giờ từng tiết buổi sáng đúng bảng
+00:41 +249: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-primary giờ từng tiết buổi chiều đúng bảng
+00:41 +250: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-primary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +251: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-primary nghỉ trưa và giờ tan học đúng bảng
+00:41 +252: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-primary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +253: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-secondary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +254: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-secondary giờ từng tiết buổi sáng đúng bảng
+00:41 +255: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-secondary giờ từng tiết buổi chiều đúng bảng
+00:41 +256: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-secondary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +257: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-secondary nghỉ trưa và giờ tan học đúng bảng
+00:41 +258: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-secondary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +259: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-high hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +260: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-high giờ từng tiết buổi sáng đúng bảng
+00:41 +261: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-high giờ từng tiết buổi chiều đúng bảng
+00:41 +262: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-high chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +263: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-high nghỉ trưa và giờ tan học đúng bảng
+00:41 +264: /Users/builder/clone/test/bell_templates_test.dart: mẫu north-winter-high thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +265: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-primary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +266: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-primary giờ từng tiết buổi sáng đúng bảng
+00:41 +267: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-primary giờ từng tiết buổi chiều đúng bảng
+00:41 +268: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-primary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +269: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-primary nghỉ trưa và giờ tan học đúng bảng
+00:41 +270: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-primary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +271: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-secondary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +272: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-secondary giờ từng tiết buổi sáng đúng bảng
+00:41 +273: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-secondary giờ từng tiết buổi chiều đúng bảng
+00:41 +274: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-secondary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +275: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-secondary nghỉ trưa và giờ tan học đúng bảng
+00:41 +276: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-secondary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +277: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-high hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +278: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-high giờ từng tiết buổi sáng đúng bảng
+00:41 +279: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-high giờ từng tiết buổi chiều đúng bảng
+00:41 +280: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-high chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +281: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-high nghỉ trưa và giờ tan học đúng bảng
+00:41 +282: /Users/builder/clone/test/bell_templates_test.dart: mẫu central-high thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +283: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-primary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +284: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-primary giờ từng tiết buổi sáng đúng bảng
+00:41 +285: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-primary giờ từng tiết buổi chiều đúng bảng
+00:41 +286: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-primary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +287: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-primary nghỉ trưa và giờ tan học đúng bảng
+00:41 +288: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-primary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +289: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-secondary hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +290: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-secondary giờ từng tiết buổi sáng đúng bảng
+00:41 +291: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-secondary giờ từng tiết buổi chiều đúng bảng
+00:41 +292: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-secondary chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +293: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-secondary nghỉ trưa và giờ tan học đúng bảng
+00:41 +294: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-secondary thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +295: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-high hợp lệ, 4 tiết sáng, 3 tiết chiều
+00:41 +296: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-high giờ từng tiết buổi sáng đúng bảng
+00:41 +297: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-high giờ từng tiết buổi chiều đúng bảng
+00:41 +298: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-high chuyển tiết và ra chơi đúng bảng, ra chơi 20 phút
+00:41 +299: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-high nghỉ trưa và giờ tan học đúng bảng
+00:41 +300: /Users/builder/clone/test/bell_templates_test.dart: mẫu south-high thời lượng mỗi tiết đúng cấp học (35 hoặc 45 phút)
+00:41 +301: /Users/builder/clone/test/bell_templates_test.dart: mùa đông muộn hơn mùa hè đúng 30 phút buổi sáng, chiều giữ nguyên
+00:41 +302: /Users/builder/clone/test/bell_templates_test.dart: miền Nam trùng giờ miền Bắc mùa hè
+00:41 +303: /Users/builder/clone/test/bell_templates_test.dart: toPeriodSlots đổi đúng sang khung giờ cũ của app (buổi + số tiết)
+00:41 +304: /Users/builder/clone/test/bell_templates_test.dart: mẫu bất biến: dựng hai lần cho kết quả giống hệt nhau
+00:42 +305: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +306: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +307: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +308: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +309: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +310: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +311: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +312: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +313: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +314: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +315: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +316: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +317: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +318: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +319: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +320: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +321: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +322: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +323: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +324: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +325: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +326: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +327: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +328: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +329: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +330: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +331: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +332: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +333: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +334: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +335: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +336: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +337: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +338: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +339: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +340: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +341: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +342: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +343: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +344: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +345: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +346: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +347: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +348: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +349: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:42 +350: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +351: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +352: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +353: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +354: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +355: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +356: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +357: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +358: /Users/builder/clone/test/accent_meaning_test.dart: dòng "Đang học" ở thẻ Trang chủ dùng màu chữ, không dùng màu nhấn
+00:43 +359: /Users/builder/clone/test/permission_state_test.dart: A2: khung cảnh báo ở màn Nhắc nhở chưa được phép + đang bật nhắc: hiện khung và nút Mở Cài đặt
+00:43 +360: /Users/builder/clone/test/permission_state_test.dart: A2: khung cảnh báo ở màn Nhắc nhở chưa được phép + đang bật nhắc: hiện khung và nút Mở Cài đặt
+00:44 +361: /Users/builder/clone/test/permission_state_test.dart: A2: khung cảnh báo ở màn Nhắc nhở chưa được phép + đang bật nhắc: hiện khung và nút Mở Cài đặt
+00:44 +362: /Users/builder/clone/test/permission_state_test.dart: A2: khung cảnh báo ở màn Nhắc nhở chưa được phép + đang bật nhắc: hiện khung và nút Mở Cài đặt
+00:44 +363: /Users/builder/clone/test/permission_state_test.dart: A2: khung cảnh báo ở màn Nhắc nhở đã cho phép: không có khung cảnh báo
+00:44 +364: /Users/builder/clone/test/permission_state_test.dart: A2: khung cảnh báo ở màn Nhắc nhở máy không đọc được quyền: không có khung cảnh báo
+00:45 +365: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng scheduleEach đưa lỗi cho chỗ gọi, vẫn đặt tiếp các lời nhắc sau
+00:45 +366: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng thông điệp lỗi dài được cắt ngắn, xuống dòng được gộp
+00:45 +367: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +368: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +369: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +370: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +371: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +372: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +373: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +374: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +375: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +376: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +377: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +378: /Users/builder/clone/test/permission_state_test.dart: A3: lỗi đặt nhắc không bị nuốt im lặng có lỗi đặt nhắc thì màn Nhắc nhở hiện một dòng nhỏ
+00:45 +379: /Users/builder/clone/test/form_sheet_dismiss_test.dart: chưa sửa: vuốt xuống, chạm ngoài, Hủy đều đóng ngay
+00:45 +380: /Users/builder/clone/test/form_sheet_dismiss_test.dart: chưa sửa: vuốt xuống, chạm ngoài, Hủy đều đóng ngay
+00:46 +381: /Users/builder/clone/test/form_sheet_dismiss_test.dart: chưa sửa: vuốt xuống, chạm ngoài, Hủy đều đóng ngay
+00:46 +382: /Users/builder/clone/test/form_sheet_dismiss_test.dart: Hủy nằm bên trái tiêu đề, cao ít nhất 44pt
+00:47 +383: /Users/builder/clone/test/l10n_test.dart: hai file dịch phải khớp nhau không thiếu khóa ở bản tiếng Anh
+00:47 +384: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +385: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +386: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +387: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +388: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +389: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +390: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +391: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +392: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +393: /Users/builder/clone/test/form_sheet_dismiss_test.dart: đã sửa: hỏi xác nhận, Tiếp tục sửa giữ nguyên chữ, Bỏ thì đóng
+00:47 +394: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:47 +395: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:47 +396: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:47 +397: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:47 +398: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:47 +399: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:47 +400: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:47 +401: /Users/builder/clone/test/theme_picker_notes_test.dart: có ghi chú "sáng hay tối theo cài đặt của iPhone"
+00:48 +402: /Users/builder/clone/test/restore_avatar_atomic_test.dart: AppController.restore lưu thành công: ảnh mới thành ảnh thật, chỗ tạm trống
+00:48 +403: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +404: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +405: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +406: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +407: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +408: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +409: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +410: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:48 +411: /Users/builder/clone/test/theme_picker_notes_test.dart: đúng một theme mang nhãn "Mặc định"
+00:49 +412: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +413: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +414: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +415: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +416: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +417: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +418: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +419: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +420: /Users/builder/clone/test/theme_picker_notes_test.dart: nhãn "Mặc định" nằm cùng thẻ với Khu rừng nhỏ
+00:49 +421: /Users/builder/clone/test/theme_picker_notes_test.dart: chọn theme khác thì nhãn "Mặc định" vẫn ở Khu rừng nhỏ
+00:49 +422: /Users/builder/clone/test/theme_picker_notes_test.dart: chữ cỡ 2,0 ở iPhone SE: không tràn
+00:50 +423: /Users/builder/clone/test/ios_dialog_contrast_test.dart: default/sáng, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO default/sáng, trang trống: nền ffeff1ed | Hủy 7.49:1 (gốc 4.51) | Xóa 7.21:1 (gốc 5.75)
+00:52 +424: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +424: /Users/builder/clone/test/ios_dialog_contrast_test.dart: default/sáng, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO default/sáng, 25% mảng tối: nền ffe0e2de | Hủy 6.53:1 (gốc 3.93) | Xóa 6.28:1 (gốc 5.01)
+00:52 +425: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +425: /Users/builder/clone/test/ios_dialog_contrast_test.dart: default/sáng, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO default/sáng, 100% mảng tối (cực đoan): nền ffc7cac6 | Hủy 5.15:1 (gốc 3.10) | Xóa 4.95:1 (gốc 3.95)
+00:52 +426: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +426: /Users/builder/clone/test/ios_dialog_contrast_test.dart: default/tối, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO default/tối, trang trống: nền ff252725 | Hủy 8.37:1 (gốc 8.37) | Xóa 6.59:1 (gốc 6.59)
+00:52 +427: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +427: /Users/builder/clone/test/ios_dialog_contrast_test.dart: default/tối, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO default/tối, 25% mảng tối: nền ff2b2d2b | Hủy 7.72:1 (gốc 7.72) | Xóa 6.08:1 (gốc 6.08)
+00:52 +428: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +428: /Users/builder/clone/test/ios_dialog_contrast_test.dart: default/tối, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO default/tối, 100% mảng tối (cực đoan): nền ff363735 | Hủy 6.66:1 (gốc 6.66) | Xóa 5.24:1 (gốc 5.24)
+00:52 +429: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +429: /Users/builder/clone/test/ios_dialog_contrast_test.dart: bloom/sáng, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO bloom/sáng, trang trống: nền fff2eff0 | Hủy 7.10:1 (gốc 5.14) | Xóa 7.17:1 (gốc 5.72)
+00:52 +430: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +430: /Users/builder/clone/test/ios_dialog_contrast_test.dart: bloom/sáng, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO bloom/sáng, 25% mảng tối: nền ffe4e0e2 | Hủy 6.21:1 (gốc 4.49) | Xóa 6.27:1 (gốc 5.00)
+00:52 +431: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.0)
+00:52 +432: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:52 +432: /Users/builder/clone/test/ios_dialog_contrast_test.dart: bloom/sáng, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO bloom/sáng, 100% mảng tối (cực đoan): nền ffcec7cb | Hủy 4.89:1 (gốc 3.54) | Xóa 4.94:1 (gốc 3.94)
+00:52 +433: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:52 +433: /Users/builder/clone/test/ios_dialog_contrast_test.dart: bloom/tối, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO bloom/tối, trang trống: nền ff272526 | Hủy 6.82:1 (gốc 6.82) | Xóa 6.67:1 (gốc 6.67)
+00:52 +434: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:52 +434: /Users/builder/clone/test/ios_dialog_contrast_test.dart: bloom/tối, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO bloom/tối, 25% mảng tối: nền ff2e2b2c | Hủy 6.28:1 (gốc 6.28) | Xóa 6.14:1 (gốc 6.14)
+00:52 +435: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:52 +435: /Users/builder/clone/test/ios_dialog_contrast_test.dart: bloom/tối, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO bloom/tối, 100% mảng tối (cực đoan): nền ff383536 | Hủy 5.44:1 (gốc 5.44) | Xóa 5.32:1 (gốc 5.32)
+00:52 +436: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:52 +436: /Users/builder/clone/test/ios_dialog_contrast_test.dart: explorer/sáng, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO explorer/sáng, trang trống: nền ffeef0f2 | Hủy 7.31:1 (gốc 5.87) | Xóa 7.17:1 (gốc 5.72)
+00:52 +437: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:53 +437: /Users/builder/clone/test/ios_dialog_contrast_test.dart: explorer/sáng, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO explorer/sáng, 25% mảng tối: nền ffdee0e5 | Hủy 6.32:1 (gốc 5.07) | Xóa 6.21:1 (gốc 4.95)
+00:53 +438: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:53 +438: /Users/builder/clone/test/ios_dialog_contrast_test.dart: explorer/sáng, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO explorer/sáng, 100% mảng tối (cực đoan): nền ffc4c8d0 | Hủy 4.98:1 (gốc 4.00) | Xóa 4.89:1 (gốc 3.90)
+00:53 +439: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: mỗi tiết có giáo viên thì hiện tên giáo viên
+00:53 +440: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.3)
+00:53 +440: /Users/builder/clone/test/ios_dialog_contrast_test.dart: explorer/tối, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO explorer/tối, trang trống: nền ff242629 | Hủy 6.67:1 (gốc 6.36) | Xóa 6.65:1 (gốc 6.65)
+00:53 +441: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.3)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: ['Cancelled (55.9 > 55.4)']
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/builder/clone/test/export_sheet_wrap_test.dart:120:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/builder/clone/test/export_sheet_wrap_test.dart line 120
+The test description was:
+  không gãy chữ giữa từ (en, chữ x1.3)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:53 +441 -1: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: tên giáo viên nằm cùng dòng với giờ học của tiết đó
+00:53 +441 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.3) [E]
+  Test failed. See exception logs above.
+  The test description was: không gãy chữ giữa từ (en, chữ x1.3)
+  
+00:53 +441 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: explorer/tối, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO explorer/tối, 25% mảng tối: nền ff2b2c2e | Hủy 6.14:1 (gốc 5.86) | Xóa 6.12:1 (gốc 6.12)
+00:53 +442 -1: /Users/builder/clone/test/today_teacher_test.dart: Trang chủ: tên giáo viên nằm cùng dòng với giờ học của tiết đó
+00:53 +443 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (vi, chữ x1.0)
+00:53 +443 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: explorer/tối, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO explorer/tối, 100% mảng tối (cực đoan): nền ff363637 | Hủy 5.31:1 (gốc 5.06) | Xóa 5.29:1 (gốc 5.29)
+00:53 +444 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (vi, chữ x1.0)
+00:53 +444 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: pixel/sáng, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO pixel/sáng, trang trống: nền fff3f0ea | Hủy 16.60:1 (gốc 16.60) | Xóa 7.21:1 (gốc 5.75)
+00:53 +445 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: pixel/sáng, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+00:53 +446 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (vi, chữ x1.3)
+00:53 +446 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: pixel/sáng, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO pixel/sáng, 25% mảng tối: nền ffe1dfdc | Hủy 14.20:1 (gốc 14.20) | Xóa 6.16:1 (gốc 4.91)
+00:53 +447 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (vi, chữ x1.3)
+00:53 +447 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: pixel/sáng, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO pixel/sáng, 100% mảng tối (cực đoan): nền ffc5c5c5 | Hủy 10.94:1 (gốc 10.94) | Xóa 4.75:1 (gốc 3.79)
+00:53 +448 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (vi, chữ x1.3)
+00:53 +449 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: pixel/tối, trang trống: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO pixel/tối, trang trống: nền ff262527 | Hủy 13.93:1 (gốc 13.93) | Xóa 6.68:1 (gốc 6.68)
+00:53 +450 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: bản tiếng Anh: cột đầu ghi giờ bắt đầu và kết thúc 2 dòng
+00:53 +450 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: pixel/tối, 25% mảng tối: chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO pixel/tối, 25% mảng tối: nền ff2c2c2c | Hủy 12.75:1 (gốc 12.75) | Xóa 6.12:1 (gốc 6.12)
+00:53 +451 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: bản tiếng Anh: cột đầu ghi giờ bắt đầu và kết thúc 2 dòng
+00:53 +452 -1: /Users/builder/clone/test/ios_dialog_contrast_test.dart: pixel/tối, 100% mảng tối (cực đoan): chữ nút trên nền hộp iOS (variant: TargetPlatform.iOS)
+DO pixel/tối, 100% mảng tối (cực đoan): nền ff373634 | Hủy 11.02:1 (gốc 11.02) | Xóa 5.29:1 (gốc 5.29)
+00:53 +453 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: các ô trong cùng một hàng cao bằng nhau
+00:53 +454 -1: /Users/builder/clone/test/export_sheet_wrap_test.dart: (tearDownAll)
+00:55 +454 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher qua nửa đêm khi app đang mở thì đặt lại lời nhắc
+00:55 +455 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher qua nửa đêm khi app đang mở thì đặt lại lời nhắc
+00:55 +456 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher qua nửa đêm khi app đang mở thì đặt lại lời nhắc
+00:55 +457 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher qua nửa đêm khi app đang mở thì đặt lại lời nhắc
+00:55 +458 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher qua nửa đêm khi app đang mở thì đặt lại lời nhắc
+00:55 +459 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher qua nửa đêm khi app đang mở thì đặt lại lời nhắc
+00:55 +460 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher qua nửa đêm khi app đang mở thì đặt lại lời nhắc
+00:55 +461 -1: /Users/builder/clone/test/clock_watcher_test.dart: ClockWatcher quay lại từ nền sau nhiều giờ thì đặt lại lời nhắc
+00:55 +462 -1: /Users/builder/clone/test/clock_watcher_test.dart: đổi ngôn ngữ của máy xếp lại lời nhắc để thông báo đổi theo ngôn ngữ mới
+00:55 +463 -1: /Users/builder/clone/test/clock_watcher_test.dart: NoticeHost: báo người dùng khi lưu lỗi hoặc dữ liệu hỏng lưu lỗi hiện dòng báo, lần sau không báo lại
+00:55 +464 -1: /Users/builder/clone/test/clock_watcher_test.dart: NoticeHost: báo người dùng khi lưu lỗi hoặc dữ liệu hỏng lưu lỗi hiện dòng báo, lần sau không báo lại
+00:55 +465 -1: /Users/builder/clone/test/clock_watcher_test.dart: NoticeHost: báo người dùng khi lưu lỗi hoặc dữ liệu hỏng lưu lỗi hiện dòng báo, lần sau không báo lại
+00:56 +466 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:57 +467 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:57 +468 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:57 +469 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:58 +470 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:58 +471 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:58 +472 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +473 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +474 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +475 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +476 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +477 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +478 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +479 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +480 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +481 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +482 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +483 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +484 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +485 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +486 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+00:59 +487 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng iphone-se chữ x1.0
+01:01 +488 -1: /Users/builder/clone/test/subject_color_semantics_test.dart: mỗi ô màu có nhãn, chỉ ô đang chọn có selected
+01:03 +489 -1: /Users/builder/clone/test/a11y_labels_test.dart: F-38: nhãn VoiceOver nói tên mục nút tích bài tập có tên bài tập
+01:03 +490 -1: /Users/builder/clone/test/a11y_labels_test.dart: F-38: nhãn VoiceOver nói tên mục nút tích bài tập có tên bài tập
+01:03 +491 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:04 +492 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:04 +493 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:04 +494 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:05 +495 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:05 +496 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +497 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +498 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +499 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +500 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +501 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +502 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +503 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +504 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +505 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +506 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +507 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +508 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default sáng ipad chữ x1.0
+01:06 +509 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +510 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +511 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +512 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +513 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +514 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +515 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +516 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +517 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +518 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +519 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +520 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:08 +521 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:10 +522 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:11 +523 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:12 +524 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:12 +525 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:12 +526 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:12 +527 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:12 +528 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:12 +529 -1: /Users/builder/clone/test/bell_decisions_test.dart: F25-06: tối đa 30 tiết mỗi buổi thêm tới 30 tiết thì nút tắt, có lý do bằng chữ
+01:13 +530 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default tối ipad chữ x1.0
+01:13 +531 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default tối ipad chữ x1.0
+01:13 +532 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default tối ipad chữ x1.0
+01:13 +533 -1: /Users/builder/clone/test/round_button_label_test.dart: trên màn hình thật Lịch học: nút "Chép ngày" có chữ
+01:13 +534 -1: /Users/builder/clone/test/round_button_label_test.dart: trên màn hình thật Lịch học: nút "Chép ngày" có chữ
+01:13 +535 -1: /Users/builder/clone/test/round_button_label_test.dart: trên màn hình thật Lịch học: nút "Chép ngày" có chữ
+01:13 +536 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default tối ipad chữ x2.0
+01:14 +537 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default tối ipad chữ x2.0
+01:14 +538 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: default tối ipad chữ x2.0
+01:14 +539 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +540 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +541 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +542 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +543 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +544 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +545 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +546 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +547 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +548 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +549 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +550 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +551 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +552 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +553 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x1.0
+01:15 +554 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +555 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +556 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +557 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +558 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +559 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +560 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +561 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +562 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +563 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +564 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +565 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +566 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +567 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +568 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +569 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +570 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +571 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +572 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng iphone-se chữ x2.0
+01:16 +573 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom sáng ipad chữ x1.0
+01:17 +574 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +575 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +576 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +577 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +578 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +579 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +580 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +581 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +582 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +583 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +584 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +585 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +586 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +587 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +588 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +589 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:17 +590 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:18 +591 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:18 +592 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: lưới tuần không còn chữ "Tiết trống" trong ô
+01:19 +593 -1: /Users/builder/clone/test/pixel_theme_test.dart: bản xuất của pixel tờ ảnh: máy Sáng vẫn dùng bảng Sáng, không có ảnh đại diện
+01:20 +594 -1: /Users/builder/clone/test/pixel_theme_test.dart: bản xuất của pixel tờ ảnh: máy Sáng vẫn dùng bảng Sáng, không có ảnh đại diện
+01:20 +595 -1: /Users/builder/clone/test/pixel_theme_test.dart: bản xuất của pixel tờ ảnh: máy Sáng vẫn dùng bảng Sáng, không có ảnh đại diện
+01:20 +596 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom tối iphone-se chữ x2.0
+01:21 +597 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom tối iphone-se chữ x2.0
+01:21 +598 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: bấm vào ô trống vẫn mở form thêm tiết
+01:21 +599 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: bấm vào ô trống vẫn mở form thêm tiết
+01:22 +600 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: bấm vào ô trống vẫn mở form thêm tiết
+01:22 +601 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom tối ipad chữ x1.0
+01:22 +602 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom tối ipad chữ x1.0
+01:23 +603 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom tối ipad chữ x1.0
+01:23 +604 -1: /Users/builder/clone/test/week_grid_empty_cell_test.dart: iPad: chữ trong ô lớn hơn iPhone
+01:23 +605 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom tối ipad chữ x2.0
+01:24 +606 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: bloom tối ipad chữ x2.0
+01:25 +607 -1: /Users/builder/clone/test/bell_controller_test.dart: hồ sơ mẫu dùng khung giờ mặc định: tiết 1 lúc 7:15, tiết 5 đến 11:30
+01:25 +608 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +609 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +610 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +611 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +612 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +613 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +614 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +615 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +616 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +617 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +618 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:25 +619 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x1.0
+01:26 +620 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng iphone-se chữ x2.0
+01:26 +621 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +622 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +623 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +624 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +625 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +626 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +627 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +628 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +629 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +630 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +631 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +632 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +633 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +634 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +635 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +636 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +637 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +638 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +639 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +640 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +641 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +642 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +643 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +644 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +645 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +646 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +647 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +648 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +649 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +650 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:27 +651 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:28 +652 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Môn học F-11: thêm môn trùng tên (khác hoa thường, dấu) báo lỗi dưới ô tên, không lưu
+01:29 +653 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer sáng ipad chữ x2.0
+01:29 +654 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Thay đổi lịch F-06: đổi "Từ ngày" qua sau "Đến ngày" thì giữ ngày và báo lỗi, không lưu
+01:31 +655 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Thay đổi lịch F-06: đổi "Từ ngày" qua sau "Đến ngày" thì giữ ngày và báo lỗi, không lưu
+01:32 +656 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Thay đổi lịch F-06: đổi "Từ ngày" qua sau "Đến ngày" thì giữ ngày và báo lỗi, không lưu
+01:33 +657 -1: /Users/builder/clone/test/export_no_avatar_test.dart: hồ sơ có ảnh đại diện: màn Xuất và in không có công tắc ảnh, tờ xuất không có ảnh
+01:33 +658 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer tối ipad chữ x1.0
+01:34 +659 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer tối ipad chữ x1.0
+01:34 +660 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Thay đổi lịch F-12: nghỉ một tiết vốn trống báo lỗi, không lưu
+01:35 +661 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer tối ipad chữ x2.0
+01:35 +662 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer tối ipad chữ x2.0
+01:35 +663 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: explorer tối ipad chữ x2.0
+01:36 +664 -1: /Users/builder/clone/test/forms_regression_settings_test.dart: Năm học / học kỳ F-08: học kỳ kết thúc sau năm học báo lỗi, không lưu
+01:36 +665 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel sáng iphone-se chữ x1.0
+01:37 +666 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:37 +667 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:38 +668 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:38 +669 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:39 +670 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +671 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +672 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +673 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +674 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +675 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +676 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +677 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +678 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +679 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +680 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +681 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +682 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:40 +683 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:44 +684 -1: /Users/builder/clone/test/notice_banner_app_test.dart: IHuouApp: dải báo còn khi có màn khác đẩy lên, chỉ mất khi bấm
+01:44 +685 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x1.0
+01:45 +686 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +687 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +688 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +689 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +690 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +691 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +692 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +693 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +694 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +695 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +696 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +697 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +698 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +699 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +700 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối iphone-se chữ x2.0
+01:45 +701 -1: /Users/builder/clone/test/redesign_layout_test.dart: 4 thẻ không tràn: pixel tối ipad chữ x1.0
+01:47 +702 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +703 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +704 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +705 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +706 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +707 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +708 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +709 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +710 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +711 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +712 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +713 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +714 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +715 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +716 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +717 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +718 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +719 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +720 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +721 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +722 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +723 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +724 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +725 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +726 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +727 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +728 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +729 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +730 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:47 +731 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:48 +732 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:48 +733 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:48 +734 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:48 +735 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:48 +736 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:48 +737 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:48 +738 -1: /Users/builder/clone/test/form_ux_test.dart: sửa tiết có sẵn, không đổi gì, bấm Lưu thì đóng được
+01:49 +739 -1: /Users/builder/clone/test/form_ux_test.dart: mọi bảng nhập liệu đều có nút Hủy để thoát
+01:49 +740 -1: /Users/builder/clone/test/form_ux_test.dart: bài tập thiếu nội dung: báo lỗi ngay dưới ô nội dung
+01:50 +741 -1: /Users/builder/clone/test/today_banner_test.dart: 10:00, đang học Toán: thẻ ghi "Đang học", không ghi "Tiếp theo"
+01:50 +741 -1: /Users/builder/clone/test/accessibility_settings_test.dart: Tăng độ tương phản: đo bằng contrastRatio thường: viền thẻ yếu (ghi lại số đo để so sánh)
+DO thường default/sáng: viền/thẻ 1.27:1
+DO thường default/tối: viền/thẻ 1.29:1
+DO thường bloom/sáng: viền/thẻ 1.31:1
+DO thường bloom/tối: viền/thẻ 1.22:1
+DO thường explorer/sáng: viền/thẻ 1.29:1
+DO thường explorer/tối: viền/thẻ 1.24:1
+DO thường pixel/sáng: viền/thẻ 18.88:1
+DO thường pixel/tối: viền/thẻ 14.00:1
+01:50 +742 -1: /Users/builder/clone/test/today_banner_test.dart: 10:00, đang học Toán: thẻ ghi "Đang học", không ghi "Tiếp theo"
+01:50 +742 -1: /Users/builder/clone/test/accessibility_settings_test.dart: Tăng độ tương phản: đo bằng contrastRatio bật: separator và glassBorder >= 3:1 so với thẻ VÀ nền, cả 6 bảng màu
+DO cao default/sáng: viền/thẻ 3.51:1, viền/nền 3.28:1
+DO cao default/tối: viền/thẻ 3.48:1, viền/nền 3.99:1
+DO cao bloom/sáng: viền/thẻ 3.59:1, viền/nền 3.38:1
+DO cao bloom/tối: viền/thẻ 3.52:1, viền/nền 3.88:1
+DO cao explorer/sáng: viền/thẻ 3.55:1, viền/nền 3.28:1
+DO cao explorer/tối: viền/thẻ 3.51:1, viền/nền 4.04:1
+DO cao pixel/sáng: viền/thẻ 18.88:1, viền/nền 17.59:1
+DO cao pixel/tối: viền/thẻ 14.00:1, viền/nền 16.63:1
+01:50 +743 -1: /Users/builder/clone/test/today_banner_test.dart: 10:00, đang học Toán: thẻ ghi "Đang học", không ghi "Tiếp theo"
+01:50 +744 -1: /Users/builder/clone/test/today_banner_test.dart: 10:00, đang học Toán: thẻ ghi "Đang học", không ghi "Tiếp theo"
+01:51 +745 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:51 +746 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:51 +747 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +748 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +749 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +750 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +751 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +752 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +753 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +754 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +755 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +756 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +757 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +758 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:52 +759 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật mặc định: viền như cũ, có chuyển theme mượt, chạm không gợn sóng
+01:53 +760 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Tăng độ tương phản: viền đậm >= 3:1 so với thẻ
+01:53 +761 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật iOS Giảm chuyển động (cờ reduceMotion): cũng tắt hiệu ứng
+01:54 +762 -1: /Users/builder/clone/test/share_codec_test.dart: mã hóa và giải mã đi một vòng vẫn giữ đủ môn, tiết và khung giờ
+01:54 +763 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +764 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +765 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +766 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +767 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +768 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +769 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +770 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +771 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +772 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +773 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +774 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +775 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +776 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +777 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +778 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +779 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +780 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +781 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +782 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +783 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +784 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +785 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +786 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +787 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +788 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +789 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +790 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +791 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +792 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +793 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +794 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +795 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +796 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +797 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +798 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +799 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +800 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +801 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +802 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +803 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +804 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +805 -1: /Users/builder/clone/test/accessibility_settings_test.dart: trong app thật bật Giảm chuyển động: tắt chuyển theme và InkSparkle
+01:54 +806 -1: /Users/builder/clone/test/editions_controller_test.dart: dữ liệu mẫu bắt đầu với một đợt duy nhất (đợt đầu)
+01:54 +807 -1: /Users/builder/clone/test/editions_controller_test.dart: thêm đợt chép từ đợt đang dùng: tiết mới có mã mới, đợt cũ giữ nguyên
+01:54 +808 -1: /Users/builder/clone/test/editions_controller_test.dart: thêm đợt bắt đầu với bảng trống
+01:54 +809 -1: /Users/builder/clone/test/editions_controller_test.dart: không thêm được hai đợt cùng ngày bắt đầu
+01:54 +810 -1: /Users/builder/clone/test/editions_controller_test.dart: đợt thứ ba chép từ đợt đang có hiệu lực vào ngày của nó
+01:54 +811 -1: /Users/builder/clone/test/editions_controller_test.dart: đổi ngày bắt đầu: tiết đi theo đợt, trùng ngày thì từ chối
+01:54 +812 -1: /Users/builder/clone/test/editions_controller_test.dart: không đổi ngày được đợt không tồn tại hay đợt đầu
+01:54 +813 -1: /Users/builder/clone/test/editions_controller_test.dart: xóa đợt: xóa luôn tiết của đợt, các ngày dùng đợt đứng trước
+01:54 +814 -1: /Users/builder/clone/test/editions_controller_test.dart: đợt đầu không xóa được: gọi xóa với ngày không có đợt thì không đổi gì
+01:54 +815 -1: /Users/builder/clone/test/editions_controller_test.dart: hai đợt được phép có tiết cùng chỗ, một đợt thì không
+01:54 +816 -1: /Users/builder/clone/test/editions_controller_test.dart: chép ngày chỉ đụng tới đúng một đợt
+01:54 +817 -1: /Users/builder/clone/test/editions_controller_test.dart: sao lưu rồi nạp lại giữ nguyên mọi đợt
+01:56 +818 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-01, F25-03, F25-04: thứ có khung giờ riêng nhiều tiết hơn số tiết lấy từ mọi khung giờ, không chỉ khung đang dùng
+01:56 +819 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-01, F25-03, F25-04: thứ có khung giờ riêng nhiều tiết hơn số tiết lấy từ mọi khung giờ, không chỉ khung đang dùng
+01:56 +820 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-01, F25-03, F25-04: thứ có khung giờ riêng nhiều tiết hơn số tiết lấy từ mọi khung giờ, không chỉ khung đang dùng
+01:56 +821 -1: /Users/builder/clone/test/avatar_test.dart: AvatarShape và hồ sơ hồ sơ đi vòng JSON giữ nguyên khung ảnh
+01:56 +822 -1: /Users/builder/clone/test/avatar_test.dart: AvatarShape và hồ sơ hồ sơ đi vòng JSON giữ nguyên khung ảnh
+01:56 +823 -1: /Users/builder/clone/test/data_integrity_test.dart: F-16: mã trùng hai hồ sơ trùng mã: giữ hồ sơ đầu, bỏ hồ sơ sau
+01:56 +824 -1: /Users/builder/clone/test/data_integrity_test.dart: F-16: mã trùng hai hồ sơ trùng mã: giữ hồ sơ đầu, bỏ hồ sơ sau
+01:56 +825 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-05: báo trước tiết sẽ mất giờ đổi sang khung giờ ít tiết hơn: đếm đúng số tiết mất giờ
+01:56 +826 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-05: báo trước tiết sẽ mất giờ đổi sang khung giờ ít tiết hơn: đếm đúng số tiết mất giờ
+01:56 +827 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-05: báo trước tiết sẽ mất giờ đổi sang khung giờ ít tiết hơn: đếm đúng số tiết mất giờ
+01:56 +828 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-05: báo trước tiết sẽ mất giờ đổi sang khung giờ ít tiết hơn: đếm đúng số tiết mất giờ
+01:56 +829 -1: /Users/builder/clone/test/data_integrity_test.dart: F-16: mã trùng hai môn trùng mã: giữ môn đầu, tiết vẫn trỏ về môn được giữ
+01:56 +830 -1: /Users/builder/clone/test/data_integrity_test.dart: F-16: mã trùng hai môn trùng mã: giữ môn đầu, tiết vẫn trỏ về môn được giữ
+01:56 +831 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-05: báo trước tiết sẽ mất giờ khung giờ đủ tiết: không báo gì
+01:56 +832 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-05: báo trước tiết sẽ mất giờ khung giờ đủ tiết: không báo gì
+01:56 +833 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: F25-05: báo trước tiết sẽ mất giờ khung giờ đủ tiết: không báo gì
+01:56 +834 -1: /Users/builder/clone/test/avatar_test.dart: kho ảnh trong bộ nhớ từ chối mã lạ, dữ liệu không phải PNG, ảnh quá lớn
+01:56 +835 -1: /Users/builder/clone/test/avatar_test.dart: kho ảnh trong bộ nhớ từ chối mã lạ, dữ liệu không phải PNG, ảnh quá lớn
+01:56 +836 -1: /Users/builder/clone/test/avatar_test.dart: kho ảnh trong bộ nhớ từ chối mã lạ, dữ liệu không phải PNG, ảnh quá lớn
+01:56 +837 -1: /Users/builder/clone/test/avatar_test.dart: kho ảnh trong bộ nhớ từ chối mã lạ, dữ liệu không phải PNG, ảnh quá lớn
+01:56 +838 -1: /Users/builder/clone/test/avatar_test.dart: kho ảnh trong bộ nhớ từ chối mã lạ, dữ liệu không phải PNG, ảnh quá lớn
+01:56 +839 -1: /Users/builder/clone/test/avatar_test.dart: kho ảnh trong bộ nhớ từ chối mã lạ, dữ liệu không phải PNG, ảnh quá lớn
+01:56 +840 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:56 +841 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +842 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +843 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +844 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +845 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +846 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +847 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +848 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +849 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +850 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +851 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +852 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +853 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +854 -1: /Users/builder/clone/test/bell_review_fixes_test.dart: màn sửa khung giờ F25-02: hộp sửa tiết có giờ bắt đầu, sửa tay được
+01:58 +855 -1: /Users/builder/clone/test/form_sheet_long_test.dart: form dài: vuốt xuống ở vạch kéo thì đóng
+01:59 +856 -1: /Users/builder/clone/test/form_sheet_long_test.dart: form dài: vuốt xuống ở vạch kéo thì đóng
+01:59 +857 -1: /Users/builder/clone/test/form_sheet_long_test.dart: form dài: vuốt xuống ở vạch kéo thì đóng
+02:00 +858 -1: /Users/builder/clone/test/form_sheet_long_test.dart: form dài: vuốt xuống ở vạch kéo thì đóng
+02:00 +859 -1: /Users/builder/clone/test/form_sheet_long_test.dart: form dài: cuộn lên xuống trong form không đóng nhầm
+02:01 +860 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +861 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +862 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +863 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +864 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +865 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +866 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +867 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +868 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +869 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +870 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +871 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +872 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +873 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:01 +874 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:02 +875 -1: /Users/builder/clone/test/avatar_editor_test.dart: chưa có ảnh: chỉ có nút Chọn ảnh, không có nút Xóa ảnh
+02:02 +876 -1: /Users/builder/clone/test/avatar_editor_test.dart: bấm Hủy ở bộ chọn ảnh thì không có gì thay đổi, không báo lỗi
+02:02 +877 -1: /Users/builder/clone/test/avatar_editor_test.dart: bộ chọn ảnh lỗi thì báo lỗi dưới nút, ảnh cũ giữ nguyên
+02:02 +878 -1: /Users/builder/clone/test/avatar_editor_test.dart: chọn ảnh hợp lệ thì mở màn hình cắt ảnh
+02:02 +879 -1: /Users/builder/clone/test/avatar_editor_test.dart: có ảnh: hiện Đổi ảnh và Xóa ảnh; xóa phải hỏi xác nhận
+02:03 +880 -1: /Users/builder/clone/test/avatar_editor_test.dart: chữ lớn gấp đôi không làm khu vực ảnh đại diện bị tràn
+02:03 +881 -1: /Users/builder/clone/test/avatar_crop_test.dart: vùng cắt mặc định ảnh ngang lấy chính giữa
+02:03 +882 -1: /Users/builder/clone/test/avatar_crop_test.dart: vùng cắt mặc định ảnh đứng lấy lệch lên trên (mặt người ở nửa trên)
+02:03 +883 -1: /Users/builder/clone/test/avatar_crop_test.dart: vùng cắt mặc định ảnh vuông lấy cả ảnh
+02:03 +884 -1: /Users/builder/clone/test/avatar_crop_test.dart: vùng cắt luôn nằm trọn trong ảnh tâm lệch ra ngoài thì kéo vào
+02:03 +885 -1: /Users/builder/clone/test/avatar_crop_test.dart: vùng cắt luôn nằm trọn trong ảnh thu phóng quá giới hạn thì kẹp lại
+02:03 +886 -1: /Users/builder/clone/test/avatar_crop_test.dart: vùng cắt luôn nằm trọn trong ảnh giá trị không phải số không làm văng
+02:03 +887 -1: /Users/builder/clone/test/avatar_crop_test.dart: vùng cắt luôn nằm trọn trong ảnh vùng luôn là hình vuông, ở mọi cỡ ảnh và mọi mức phóng
+02:03 +888 -1: /Users/builder/clone/test/avatar_crop_test.dart: kéo ảnh ngón tay kéo sang phải thì vùng cắt dịch sang trái
+02:03 +889 -1: /Users/builder/clone/test/avatar_crop_test.dart: kéo ảnh kéo quá mép thì dừng ở mép
+02:03 +890 -1: /Users/builder/clone/test/avatar_crop_test.dart: phóng to quanh một điểm điểm dưới ngón tay đứng yên
+02:03 +891 -1: /Users/builder/clone/test/avatar_crop_test.dart: phóng to quanh một điểm phóng ở góc không làm vùng tràn ra ngoài ảnh
+02:03 +892 -1: /Users/builder/clone/test/avatar_crop_test.dart: phóng to quanh một điểm thu nhỏ về 1 thì lại phủ hết cạnh ngắn của ảnh
+02:03 +893 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu mặc định theo cấp của hồ sơ, hiện đủ 4 mẫu THPT
+02:05 +894 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu mặc định theo cấp của hồ sơ, hiện đủ 4 mẫu THPT
+02:05 +895 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu mặc định theo cấp của hồ sơ, hiện đủ 4 mẫu THPT
+02:05 +896 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu mặc định theo cấp của hồ sơ, hiện đủ 4 mẫu THPT
+02:05 +897 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu mặc định theo cấp của hồ sơ, hiện đủ 4 mẫu THPT
+02:05 +898 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu mặc định theo cấp của hồ sơ, hiện đủ 4 mẫu THPT
+02:05 +899 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS default/sáng: track bật là màu chủ đạo, đạt 3:1 trên nền thẻ (variant: TargetPlatform.iOS)
+02:06 +900 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS default/sáng: track bật là màu chủ đạo, đạt 3:1 trên nền thẻ (variant: TargetPlatform.iOS)
+02:06 +901 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS default/sáng: track bật là màu chủ đạo, đạt 3:1 trên nền thẻ (variant: TargetPlatform.iOS)
+02:07 +902 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu dùng mẫu: tạo bản sao trong hồ sơ, mẫu gốc không đổi
+02:07 +903 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu dùng mẫu: tạo bản sao trong hồ sơ, mẫu gốc không đổi
+02:07 +904 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu dùng mẫu: tạo bản sao trong hồ sơ, mẫu gốc không đổi
+02:07 +905 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu dùng mẫu: tạo bản sao trong hồ sơ, mẫu gốc không đổi
+02:07 +906 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu dùng mẫu: tạo bản sao trong hồ sơ, mẫu gốc không đổi
+02:07 +907 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu dùng mẫu: tạo bản sao trong hồ sơ, mẫu gốc không đổi
+02:07 +908 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu dùng mẫu: tạo bản sao trong hồ sơ, mẫu gốc không đổi
+02:08 +909 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS pixel/tối: track bật là màu chủ đạo, đạt 3:1 trên nền thẻ (variant: TargetPlatform.iOS)
+02:08 +910 -1: /Users/builder/clone/test/bell_screens_test.dart: màn chọn mẫu chữ cỡ 2,0 ở iPhone SE: không tràn
+02:08 +911 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS iOS và Android vẽ công tắc khác nhau (đang vẽ kiểu iOS)
+02:08 +912 -1: /Users/builder/clone/test/bell_screens_test.dart: màn quản lý khung giờ hồ sơ chưa có khung giờ: báo đang dùng giờ cũ
+02:08 +913 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS chạm công tắc ở màn Nhắc nhở thì đổi trạng thái (variant: TargetPlatform.iOS)
+02:08 +914 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS chạm công tắc ở màn Nhắc nhở thì đổi trạng thái (variant: TargetPlatform.iOS)
+02:08 +915 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS chạm công tắc ở màn Nhắc nhở thì đổi trạng thái (variant: TargetPlatform.iOS)
+02:08 +916 -1: /Users/builder/clone/test/ios_adaptive_test.dart: công tắc trên iOS chạm công tắc ở màn Nhắc nhở thì đổi trạng thái (variant: TargetPlatform.iOS)
+02:09 +917 -1: /Users/builder/clone/test/bell_screens_test.dart: màn sửa khung giờ hiện từng tiết, giờ vào học và bản xem trước
+02:09 +918 -1: /Users/builder/clone/test/ios_adaptive_test.dart: hộp xác nhận (confirmAction) iOS: hộp kiểu iOS, có nút Hủy bên trái, Hủy trả false (variant: TargetPlatform.iOS)
+02:09 +919 -1: /Users/builder/clone/test/bell_screens_test.dart: màn sửa khung giờ thêm một tiết rồi lưu: khung giờ trong hồ sơ có thêm tiết
+02:10 +920 -1: /Users/builder/clone/test/bell_screens_test.dart: màn sửa khung giờ thêm một tiết rồi lưu: khung giờ trong hồ sơ có thêm tiết
+02:10 +921 -1: /Users/builder/clone/test/bell_screens_test.dart: màn sửa khung giờ thêm một tiết rồi lưu: khung giờ trong hồ sơ có thêm tiết
+02:10 +922 -1: /Users/builder/clone/test/ios_adaptive_test.dart: hộp xác nhận (confirmAction) iOS: nút xóa dùng t.danger, nút Hủy dùng màu chủ đạo (variant: TargetPlatform.iOS)
+02:10 +923 -1: /Users/builder/clone/test/bell_screens_test.dart: màn sửa khung giờ màn Khung giờ các tiết có lối vào và chỉ xem khi đã dùng khung giờ theo trường
+02:10 +924 -1: /Users/builder/clone/test/ios_adaptive_test.dart: hộp xác nhận (confirmAction) Android: vẫn là hộp Material như cũ, Hủy trả false (variant: TargetPlatform.android)
+02:10 +925 -1: Some tests failed.
+
+Failing tests:
+  /Users/builder/clone/test/export_sheet_wrap_test.dart: không gãy chữ giữa từ (en, chữ x1.3)
+
+
+Build failed :|
+Step 5 script `Check and test` exited with status code 1
