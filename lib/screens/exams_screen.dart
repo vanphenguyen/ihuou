@@ -108,8 +108,9 @@ class ExamsScreen extends StatelessWidget {
     }
 
     final today = DateKey.today();
-    final upcoming = profile.exams.where((e) => !e.date.isBefore(today)).toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final upcoming =
+        profile.exams.where((e) => !e.date.isBefore(today)).toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
     final past = profile.exams.where((e) => e.date.isBefore(today)).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
 
@@ -300,6 +301,7 @@ class _ExamFormState extends State<_ExamForm> {
   DateKey? _date;
   MinuteOfDay? _start;
   int? _remind;
+
   /// Lỗi của từng chỗ, hiện ngay dưới chỗ đó (không gom về cuối bảng).
   String? _subjectError;
   String? _dateError;
@@ -557,10 +559,12 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.glass;
     final dot = dotColor;
+    // Theme cũ: blockFill = accent, pill = StadiumBorder, clip = antiAlias,
+    // nên giống hệt trước. Pixel Pop: khối vàng góc vuông, viền mảnh.
     return Material(
-      color: selected ? t.accent : Colors.transparent,
-      clipBehavior: Clip.antiAlias,
-      shape: StadiumBorder(
+      color: selected ? t.blockFill : Colors.transparent,
+      clipBehavior: t.clip,
+      shape: t.pill(
         side: BorderSide(color: selected ? t.accent : t.separator, width: 0.5),
       ),
       child: InkWell(
@@ -582,9 +586,8 @@ class _Chip extends StatelessWidget {
                   ),
                 Text(
                   label,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: selected ? t.onAccent : t.label,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: selected ? t.onBlockFill : t.label),
                 ),
               ],
             ),
@@ -646,9 +649,8 @@ class _ChoiceWrap<T> extends StatelessWidget {
               padding: const EdgeInsets.only(top: Insets.sm, left: 2),
               child: Text(
                 helpText,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: t.secondaryLabel),
               ),
             ),
         ],
@@ -690,9 +692,9 @@ class _PickerRow extends StatelessWidget {
               Expanded(
                 child: Material(
                   color: Colors.transparent,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(Radii.control),
+                  clipBehavior: t.clip,
+                  shape: t.box(
+                    Radii.control,
                     side: BorderSide(color: t.separator, width: 0.5),
                   ),
                   child: InkWell(
@@ -752,9 +754,8 @@ class _ErrorText extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: red),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: red),
             ),
           ),
         ],

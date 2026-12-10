@@ -18,7 +18,10 @@ import sys
 
 from PIL import Image
 
-RAW = 'tool/screenshots/raw'
+# Thu muc anh tho. Bien moi truong STORE_SHOTS_RAW (cung cach
+# make_store_shots.py) cho phep doc anh tho nam NGOAI repo, dung khi anh so 1
+# co khuon mat that lam avatar. Mac dinh giu nhu cu.
+RAW = os.environ.get('STORE_SHOTS_RAW') or 'tool/screenshots/raw'
 
 # Soc canh bao tran khung cua Flutter la vang gat tren den.
 OVERFLOW_YELLOW = (255, 255, 0)

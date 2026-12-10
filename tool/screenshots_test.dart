@@ -24,16 +24,21 @@ import 'package:ihuou/app.dart';
 import 'package:ihuou/app_controller.dart';
 import 'package:ihuou/data/sample_data.dart';
 import 'package:ihuou/l10n/app_localizations.dart';
+import 'package:ihuou/l10n/labels.dart';
 import 'package:ihuou/logic/avatar_crop.dart';
 import 'package:ihuou/logic/avatar_render.dart';
 import 'package:ihuou/models/avatar.dart';
 import 'package:ihuou/models/date_key.dart';
+import 'package:ihuou/models/enums.dart';
+import 'package:ihuou/models/profile.dart';
+import 'package:ihuou/screens/profiles_screen.dart';
 import 'package:ihuou/screens/share_screen.dart';
 import 'package:ihuou/screens/theme_picker_screen.dart';
 import 'package:ihuou/services/avatar_store.dart';
 import 'package:ihuou/services/notifications.dart';
 import 'package:ihuou/services/store.dart';
 import 'package:ihuou/services/widget_bridge.dart';
+import 'package:ihuou/style/themes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // Hai import dưới đây lấy từ gói nền của shared_preferences, chỉ để thay chỗ
@@ -98,6 +103,18 @@ Future<void> _loadFonts() async {
   }
   await loader.load();
 
+  // Phông pixel của theme Pixel Pop: màn Chọn giao diện có thẻ Pixel Pop dùng
+  // phông này. Thiếu thì chữ pixel vẽ thành ô vuông.
+  final tiny5 = FontLoader('Tiny5')
+    ..addFont(
+      Future.value(
+        ByteData.view(
+          File('assets/fonts/Tiny5-Regular.ttf').readAsBytesSync().buffer,
+        ),
+      ),
+    );
+  await tiny5.load();
+
   // Phông icon thật, nếu không icon vẽ thành ô vuông.
   final root =
       Platform.environment['FLUTTER_ROOT'] ?? 'D:/WORK/AI/tools/flutter';
@@ -114,7 +131,17 @@ Future<void> _loadFonts() async {
 
 /// Hồ sơ mẫu Hoàng Thu Hương, 10I, THPT Triệu Quang Phục; theme mặc định
 /// (Little Forest), đã qua màn hình chào.
-Future<AppController> _controller(String lang) async {
+///
+/// [realAvatar]: dùng ảnh [_avatarSrc] (nếu có) làm avatar. CHỈ ảnh số 1 được
+/// có khuôn mặt thật; các ảnh khác truyền false.
+///
+/// [family]: thêm một hồ sơ thứ hai BỊA HOÀN TOÀN cho ảnh "Mỗi con một hồ sơ".
+/// Hồ sơ này chỉ có trong công cụ chụp ảnh, không nằm trong SampleData.
+Future<AppController> _controller(
+  String lang, {
+  bool realAvatar = true,
+  bool family = false,
+}) async {
   // Dùng bộ nhớ tạm thay cho ổ đĩa: test không có chỗ ghi thật.
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -130,7 +157,25 @@ Future<AppController> _controller(String lang) async {
   );
   await controller.restore(SampleData.appData(today: _today));
   await controller.setLanguage(lang);
-  if (_avatarSrc.isNotEmpty) {
+  if (family) {
+    // Hồ sơ thứ hai bịa hoàn toàn: tên, lớp, trường đều không có thật. Mỗi hồ
+    // sơ một giao diện riêng (BR-20): setTheme áp cho hồ sơ đang mở, nên mở
+    // hồ sơ mới, đặt theme Sweet Bloom, rồi quay lại hồ sơ Hoàng Thu Hương để
+    // phần còn lại của ảnh giữ theme mặc định như các ảnh khác.
+    final first = controller.activeProfile!.id;
+    await controller.addProfile(
+      StudentProfile.create(
+        displayName: 'Hoàng Minh Khôi',
+        level: EducationLevel.primary,
+        grade: 4,
+        className: '4A',
+        schoolName: 'Tiểu học Sao Mai',
+      ),
+    );
+    await controller.setTheme(ThemeCatalog.bloomId);
+    await controller.switchProfile(first);
+  }
+  if (realAvatar && _avatarSrc.isNotEmpty) {
     // Đúng đường của app: giải mã, cắt, mã hóa PNG rồi lưu vào hồ sơ.
     final image = await decodeAvatarSource(File(_avatarSrc).readAsBytesSync());
     final png = await renderAvatarPng(image, _faceCrop, AvatarShape.circle);
@@ -185,12 +230,23 @@ void main() {
   }
 
   /// Dựng app rồi chờ cho mọi hiệu ứng chạy xong.
-  Future<AppController> boot(WidgetTester tester, String lang) async {
+  Future<AppController> boot(
+    WidgetTester tester,
+    String lang, {
+    bool realAvatar = true,
+    bool family = false,
+  }) async {
     // App lấy "hôm nay" qua clock. Nếu đồng hồ không đúng ngày đã chốt thì
     // dữ liệu mẫu (dựng theo _today) lệch với app, ảnh sai mà không ai biết.
-    expect(DateKey.today(), _today, reason: 'đồng hồ cố định không có tác dụng');
+    expect(
+      DateKey.today(),
+      _today,
+      reason: 'đồng hồ cố định không có tác dụng',
+    );
     sizeScreen(tester);
-    final controller = (await tester.runAsync(() => _controller(lang)))!;
+    final controller = (await tester.runAsync(
+      () => _controller(lang, realAvatar: realAvatar, family: family),
+    ))!;
     await tester.pumpWidget(IHuouApp(controller: controller));
     await tester.pumpAndSettle();
     await precache(tester);
@@ -248,6 +304,48 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Màn Chọn giao diện có 4 thẻ, cao hơn màn hình iPhone. Cuộn danh sách
+  /// (không đổi bố cục app) sao cho đáy thẻ cuối chạm đáy vùng cuộn, để thẻ
+  /// đầu chỉ bị cắt phần trên. Rồi kiểm cả 4 tên theme có nằm trọn trong màn
+  /// hình không, in kết quả ra để quyết câu tiêu đề (xem make_store_shots.py).
+  /// iPad đủ chỗ cho 4 thẻ nên không cuộn.
+  Future<void> showAllThemeNames(WidgetTester tester) async {
+    final l10n = l10nOf(tester);
+    final names = [for (final s in ThemeCatalog.all) l10n.themeName(s.id)];
+    final scrollable = find
+        .descendant(
+          of: find.byType(ThemePickerScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final view = tester.getRect(scrollable);
+    final pos = tester.state<ScrollableState>(scrollable).position;
+    // Vị trí (trong toàn bộ nội dung) của tên thẻ đầu, đo khi ở đầu danh sách.
+    pos.jumpTo(pos.minScrollExtent);
+    await tester.pumpAndSettle();
+    final firstTop =
+        tester.getRect(find.text(names.first).first).top -
+        view.top +
+        pos.pixels;
+    // Cuộn càng xa càng thấy nhiều thẻ Pixel Pop (thẻ mới), nhưng tên thẻ đầu
+    // phải còn nằm trong màn hình: dừng khi tên đó cách mép trên 8pt.
+    final target = (firstTop - 8).clamp(
+      pos.minScrollExtent,
+      pos.maxScrollExtent,
+    );
+    pos.jumpTo(target);
+    await tester.pumpAndSettle();
+    for (final name in names) {
+      final f = find.text(name);
+      final ok =
+          f.evaluate().isNotEmpty &&
+          tester.getRect(f).top >= view.top &&
+          tester.getRect(f).bottom <= view.bottom;
+      // ignore: avoid_print
+      print('TEN THEME $_device: "$name" ${ok ? 'thay du' : 'BI CAT'}');
+    }
+  }
+
   for (final lang in const ['vi', 'en']) {
     group('ảnh App Store ($_device, $lang)', () {
       _shot('1 trang chủ', (tester) async {
@@ -255,35 +353,47 @@ void main() {
         await save(tester, lang, '1-home');
       });
 
+      // Ảnh mới cho phụ huynh, đứng thứ 2 trên store (thứ tự do SHOTS trong
+      // make_store_shots.py quyết định, không phải số trong tên ảnh thô).
+      // Không dùng mặt thật: hai hồ sơ hiện khuôn mặt linh vật theo theme riêng.
+      _shot('7 mỗi con một hồ sơ', (tester) async {
+        final c = await boot(tester, lang, realAvatar: false, family: true);
+        expect(c.profiles, hasLength(2), reason: 'thiếu hồ sơ thứ hai');
+        await push(tester, ProfilesScreen(controller: c));
+        await save(tester, lang, '7-family');
+      });
+
+      // Từ ảnh 2 trở đi KHÔNG dùng ảnh mặt thật (chỉ ảnh số 1 được phép).
       _shot('2 lịch học theo ngày', (tester) async {
-        await boot(tester, lang);
+        await boot(tester, lang, realAvatar: false);
         await openTab(tester, 1);
         await pickSegment(tester, l10nOf(tester).timetableDayView);
         await save(tester, lang, '2-day');
       });
 
       _shot('3 lịch tuần', (tester) async {
-        await boot(tester, lang);
+        await boot(tester, lang, realAvatar: false);
         await openTab(tester, 1);
         await pickSegment(tester, l10nOf(tester).timetableWeekView);
         await save(tester, lang, '3-week');
       });
 
       _shot('4 việc cần làm', (tester) async {
-        await boot(tester, lang);
+        await boot(tester, lang, realAvatar: false);
         await openTab(tester, 2);
         await save(tester, lang, '4-tasks');
       });
 
       _shot('5 chia sẻ thời khóa biểu', (tester) async {
-        final c = await boot(tester, lang);
+        final c = await boot(tester, lang, realAvatar: false);
         await push(tester, ShareScreen(controller: c));
         await save(tester, lang, '5-share');
       });
 
       _shot('6 chọn giao diện', (tester) async {
-        final c = await boot(tester, lang);
+        final c = await boot(tester, lang, realAvatar: false);
         await push(tester, ThemePickerScreen(controller: c));
+        await showAllThemeNames(tester);
         await save(tester, lang, '6-themes');
       });
     });

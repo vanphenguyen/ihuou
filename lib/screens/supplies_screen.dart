@@ -114,10 +114,7 @@ class _SuppliesScreenState extends State<SuppliesScreen> {
           icon: Icons.backpack,
           action: Column(
             children: [
-              FilledButton(
-                onPressed: _openForm,
-                child: Text(l10n.suppliesAdd),
-              ),
+              FilledButton(onPressed: _openForm, child: Text(l10n.suppliesAdd)),
               Padding(
                 padding: const EdgeInsets.only(top: Insets.sm),
                 child: TextButton(
@@ -322,9 +319,8 @@ class _DayPicker extends StatelessWidget {
             padding: const EdgeInsets.only(top: Insets.xs),
             child: Text(
               l10n.suppliesPackedResetsDaily,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: t.secondaryLabel),
             ),
           ),
         ],
@@ -492,11 +488,7 @@ class _ItemRow extends StatelessWidget {
           icon: Icons.today,
         ),
       if (quantity != null && quantity.isNotEmpty)
-        StatusPill(
-          quantity,
-          color: t.secondaryLabel,
-          icon: Icons.numbers,
-        ),
+        StatusPill(quantity, color: t.secondaryLabel, icon: Icons.numbers),
     ];
 
     return Padding(
@@ -658,7 +650,8 @@ class _SupplyFormState extends State<_SupplyForm> {
           help: l10n.suppliesEveryDayHint,
           options: const [null, 1, 2, 3, 4, 5, 6, 7],
           selected: _weekday,
-          labelOf: (v) => v == null ? l10n.suppliesEveryDay : l10n.weekdayShort(v),
+          labelOf: (v) =>
+              v == null ? l10n.suppliesEveryDay : l10n.weekdayShort(v),
           onPick: (v) => setState(() => _weekday = v),
         ),
 
@@ -727,10 +720,11 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.glass;
     final dot = dotColor;
+    // Theme cũ: giống hệt trước. Pixel Pop: khối vàng góc vuông, viền mảnh.
     return Material(
-      color: selected ? t.accent : Colors.transparent,
-      clipBehavior: Clip.antiAlias,
-      shape: StadiumBorder(
+      color: selected ? t.blockFill : Colors.transparent,
+      clipBehavior: t.clip,
+      shape: t.pill(
         side: BorderSide(color: selected ? t.accent : t.separator, width: 0.5),
       ),
       child: InkWell(
@@ -755,9 +749,8 @@ class _Chip extends StatelessWidget {
                   ),
                 Text(
                   label,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: selected ? t.onAccent : t.label,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: selected ? t.onBlockFill : t.label),
                 ),
               ],
             ),
@@ -819,9 +812,8 @@ class _ChoiceWrap<T> extends StatelessWidget {
               padding: const EdgeInsets.only(top: Insets.sm, left: 2),
               child: Text(
                 helpText,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: t.secondaryLabel),
               ),
             ),
         ],

@@ -98,9 +98,7 @@ class _ShareScreenState extends State<ShareScreen> {
       );
     } catch (_) {
       // Ghi file lỗi thì chỉ báo một câu, không làm app văng (BRD 8.3).
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.errorSomethingWrong)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorSomethingWrong)));
     } finally {
       // File chia sẻ không được nằm lại trong thư mục tạm (F-19).
       await deleteTempFile(file);
@@ -172,7 +170,7 @@ class _ShareScreenState extends State<ShareScreen> {
               horizontal: Insets.screen,
               vertical: Insets.xs,
             ),
-            child: SwitchListTile(
+            child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               value: _includeTeachers,
               onChanged: (v) => setState(() {
@@ -222,9 +220,8 @@ class _ShareScreenState extends State<ShareScreen> {
         const SizedBox(height: Insets.sm),
         Text(
           l10n.shareCodeHelp,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: t.secondaryLabel),
         ),
         const SizedBox(height: Insets.md),
         // Chuỗi mã chỉ để đối chiếu bằng mắt: thu còn 3 dòng, bấm "Xem toàn bộ
@@ -254,10 +251,8 @@ class _ShareScreenState extends State<ShareScreen> {
 
   /// Kiểu chữ của chuỗi mã: giãn chữ cho dễ phân biệt ký tự giống nhau.
   TextStyle? _codeStyle(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall?.copyWith(
-        letterSpacing: 0.6,
-        height: 1.5,
-      );
+      Theme.of(context).textTheme.bodySmall
+          ?.copyWith(letterSpacing: 0.6, height: 1.5);
 
   Widget _fileSection(BuildContext context, AppLocalizations l10n) {
     final t = context.glass;
@@ -275,9 +270,8 @@ class _ShareScreenState extends State<ShareScreen> {
         const SizedBox(height: Insets.md),
         Text(
           l10n.shareFileHelp,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: t.secondaryLabel),
         ),
       ],
     );

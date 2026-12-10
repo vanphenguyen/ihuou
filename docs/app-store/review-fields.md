@@ -90,11 +90,11 @@ Chữ đầy đủ để sao chép: [listing.md](listing.md).
 
 | Ô | Giới hạn | English (U.S.) | Vietnamese | Ở đâu trong ASC |
 |---|---|---|---|---|
-| Name | 30 | `iHuou: School Planner` (21) | `iHuou: Lịch học của em` (22) | App Information > Localizable Information |
-| Subtitle | 30 | `Timetable, Homework & Exams` (27) | `Lịch học, bài tập & kiểm tra` (28) | App Information > Localizable Information |
-| Promotional Text | 170 | 137 ký tự, xem listing.md | 148 ký tự, xem listing.md | Trang phiên bản (1.0.0) > Promotional Text. Sửa được bất cứ lúc nào, không cần duyệt lại |
-| Description | 4000 | 1916 ký tự | 1836 ký tự | Trang phiên bản > Description |
-| Keywords | 100 | 91 ký tự | 99 ký tự | Trang phiên bản > Keywords. Dấu phẩy, không dấu cách. Người dùng không thấy ô này |
+| Name | 30 | `iHuou: School Planner` (21) | `iHuou: Thời khóa biểu học sinh` (30) | App Information > Localizable Information. Bản tiếng Việt dùng đủ 30 ký tự; nếu App Store Connect báo quá dài thì dùng `iHuou: Thời khóa biểu` (21), xem [aso-review.md](aso-review.md) |
+| Subtitle | 30 | `Timetable, Homework & Exams` (27) | `Lịch học, bài tập, nhắc nhở` (27) | App Information > Localizable Information |
+| Promotional Text | 170 | 132 ký tự, xem listing.md | 143 ký tự, xem listing.md | Trang phiên bản (1.0.0) > Promotional Text. Sửa được bất cứ lúc nào, không cần duyệt lại |
+| Description | 4000 | 2369 ký tự | 2275 ký tự | Trang phiên bản > Description. Apple không tính ô này vào tìm kiếm |
+| Keywords | 100 | 99 ký tự | 99 ký tự | Trang phiên bản > Keywords. Dấu phẩy, không dấu cách. Người dùng không thấy ô này. Không lặp từ đã có ở Name và Subtitle |
 | What's New in This Version | 4000 | 423 ký tự | 399 ký tự | Trang phiên bản. Bản 1.0.0 thường không hiện ô này; nếu hiện thì dán nội dung "First release" |
 | Support URL | — | `https://github.com/vanphenguyen/iHuou/issues` | cùng giá trị | Trang phiên bản > Support URL. Bắt buộc |
 | Marketing URL | — | **để trống** | **để trống** | Trang phiên bản > Marketing URL. Không bắt buộc |
@@ -163,12 +163,12 @@ bằng bộ chọn ảnh của hệ thống (app không xin quyền Thư viện 
 | Ô | Yêu cầu | Ở đâu trong ASC |
 |---|---|---|
 | App Icon | **1024 x 1024 px**, PNG, **không có kênh alpha** (không có nền trong suốt), **không bo góc sẵn** (Apple tự bo), không có bóng đổ | Nằm trong bản build, lấy từ `ios/Runner/Assets.xcassets/AppIcon.appiconset`. Không tải lên tay trên ASC |
-| Screenshots — iPhone 6.9" | **1290 x 2796 px**, 6 ảnh, mỗi ngôn ngữ một bộ. **Bắt buộc** | Trang phiên bản > App Previews and Screenshots > tab iPhone 6.9" |
-| Screenshots — iPad 13" | **2064 x 2752 px**, 6 ảnh, mỗi ngôn ngữ một bộ. **Bắt buộc**, vì app khai báo chạy trên iPad (`TARGETED_DEVICE_FAMILY = 1,2`) | Trang phiên bản > App Previews and Screenshots > tab iPad 13" |
+| Screenshots — iPhone 6.9" | **1290 x 2796 px**, 7 ảnh, mỗi ngôn ngữ một bộ. **Bắt buộc** | Trang phiên bản > App Previews and Screenshots > tab iPhone 6.9" |
+| Screenshots — iPad 13" | **2064 x 2752 px**, 7 ảnh, mỗi ngôn ngữ một bộ. **Bắt buộc**, vì app khai báo chạy trên iPad (`TARGETED_DEVICE_FAMILY = 1,2`) | Trang phiên bản > App Previews and Screenshots > tab iPad 13" |
 | Các cỡ iPhone/iPad khác | Không cần. Apple tự co lại từ cỡ lớn nhất | |
 | App Previews (video) | Không có | Cùng chỗ với screenshots |
 
-Ảnh đã đặt ở `docs/app-store/screenshots/<kích thước>/<vi|en>/1..6.png`. Nội dung từng ảnh: xem mục
+Ảnh đã đặt ở `docs/app-store/screenshots/<kích thước>/<vi|en>/1..7.png`. Nội dung từng ảnh: xem mục
 "Ảnh chụp màn hình" trong [listing.md](listing.md). Ảnh đã đóng khung, đúng kích thước và ở RGB
 (không kênh alpha).
 

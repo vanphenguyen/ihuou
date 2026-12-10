@@ -212,7 +212,9 @@ class _BellEditScreenState extends State<BellEditScreen> {
               lengthError = n == null
                   ? l10n.bellNumberRange(1, _maxMinutes)
                   : null;
-              gapError = g == null ? l10n.bellNumberRange(0, _maxMinutes) : null;
+              gapError = g == null
+                  ? l10n.bellNumberRange(0, _maxMinutes)
+                  : null;
             });
             if (n == null || g == null) return;
             Navigator.of(ctx).pop(
@@ -275,7 +277,7 @@ class _BellEditScreenState extends State<BellEditScreen> {
                         errorMaxLines: 3,
                       ),
                     ),
-                    SwitchListTile(
+                    SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.bellGapKindRecess),
                       value: recess,
@@ -290,10 +292,7 @@ class _BellEditScreenState extends State<BellEditScreen> {
                 onPressed: () => Navigator.of(ctx).pop(),
                 child: Text(l10n.actionCancel),
               ),
-              TextButton(
-                onPressed: submit,
-                child: Text(l10n.actionConfirm),
-              ),
+              TextButton(onPressed: submit, child: Text(l10n.actionConfirm)),
             ],
           );
         },
@@ -437,9 +436,8 @@ class _BellEditScreenState extends State<BellEditScreen> {
                     Expanded(
                       child: Text(
                         l10n.bellIssuesTitle,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: t.danger,
-                        ),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(color: t.danger),
                       ),
                     ),
                   ],
@@ -509,9 +507,7 @@ class _BellEditScreenState extends State<BellEditScreen> {
             subtitle: session.prepMinutes > 0
                 ? l10n.bellPrepRange(
                     fmt.time(
-                      MinuteOfDay(
-                        session.prepStartMin.clamp(0, 24 * 60 - 1),
-                      ),
+                      MinuteOfDay(session.prepStartMin.clamp(0, 24 * 60 - 1)),
                     ),
                     fmt.time(session.start),
                   )
@@ -530,7 +526,9 @@ class _BellEditScreenState extends State<BellEditScreen> {
                       if (i < session.periods.length - 1 &&
                           session.periods[i].gapAfter > 0)
                         session.periods[i].recess
-                            ? l10n.bellRecessMinutes(session.periods[i].gapAfter)
+                            ? l10n.bellRecessMinutes(
+                                session.periods[i].gapAfter,
+                              )
                             : l10n.bellTransition(session.periods[i].gapAfter),
                     ].join(' · ')
                   : null,

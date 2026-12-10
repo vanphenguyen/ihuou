@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show NoDefaultCupertinoThemeData;
 import 'package:material_ui/material_ui.dart';
 
 import 'mascot.dart';
@@ -28,7 +30,11 @@ class ThemePalette {
     required this.onAccent,
     required this.line,
     required this.deco,
+    this.grid,
   });
+
+  /// Màu chấm lưới trên nền. Null: nền một màu (ba theme cũ).
+  final Color? grid;
 
   final Color bg;
   final Color surface;
@@ -58,7 +64,12 @@ class ThemeSpec {
     required this.group,
     required this.light,
     required this.dark,
+    this.shape = ThemeShape.rounded,
   });
+
+  /// Hình dạng (bo góc, viền, bóng, phông nhãn). Mặc định là hình dạng của ba
+  /// theme cũ, nên theme cũ không phải khai gì thêm.
+  final ThemeShape shape;
 
   /// Mã định danh lưu vào hồ sơ. **Không đổi** sau khi đã phát hành, vì hồ sơ
   /// cũ lưu mã này (BR-20.4).
@@ -80,9 +91,12 @@ class ThemeSpec {
   /// Không còn kính mờ: [GlassTokens.glassSigma] luôn bằng 0 và lớp "kính"
   /// chỉ là nền đặc [ThemePalette.surface]. Máy cũ của học sinh không phải
   /// làm mờ nền nữa.
-  GlassTokens tokens({required bool dark}) {
+  ///
+  /// [highContrast] bật khi máy đang dùng "Tăng độ tương phản" (iOS: Cài đặt >
+  /// Trợ năng > Cỡ hiển thị & chữ). Xem [GlassTokens.highContrast].
+  GlassTokens tokens({required bool dark, bool highContrast = false}) {
     final p = dark ? this.dark : light;
-    return GlassTokens(
+    final base = GlassTokens(
       themeId: id,
       themeVersion: version,
       accent: p.primary,
@@ -112,7 +126,10 @@ class ThemeSpec {
       warning: dark ? const Color(0xFFFF9466) : const Color(0xFFC2410C),
       danger: dark ? const Color(0xFFFF8A80) : const Color(0xFFB3261E),
       mascotSet: mascotSet,
+      shape: shape,
+      grid: p.grid,
     );
+    return highContrast ? base.highContrast() : base;
   }
 }
 
@@ -127,6 +144,7 @@ abstract final class ThemeCatalog {
 
   static const String bloomId = 'bloom';
   static const String explorerId = 'explorer';
+  static const String pixelId = 'pixel';
 
   /// Ba theme, mỗi theme có bản sáng và bản tối. Tên không theo giới tính.
   static const List<ThemeSpec> all = [
@@ -217,6 +235,45 @@ abstract final class ThemeCatalog {
         deco: Color(0xFF5A4718),
       ),
     ),
+    // Pixel Pop: Neo-brutalism + retro pixel (ảnh mẫu bản 2). Thêm ở CUỐI danh
+    // sách để thứ tự ba theme cũ không đổi. Màu lấy từ neo_lib.py.
+    //
+    // `primary` hay dùng làm MÀU CHỮ (link "Xem tuần", nhãn tab đang chọn), nên
+    // là màu mực, không phải vàng: vàng trên nền kem chỉ đạt khoảng 1,4:1.
+    // Vàng/hồng chỉ dùng làm khối nền có viền ([ThemeShape.pixel]).
+    ThemeSpec(
+      id: pixelId,
+      version: 1,
+      group: ThemeGroup.playful,
+      shape: ThemeShape.pixel,
+      light: ThemePalette(
+        bg: Color(0xFFFFF6E5),
+        surface: Color(0xFFFFFFFF),
+        text: Color(0xFF111111),
+        text2: Color(0xFF544A3C),
+        primary: Color(0xFF111111),
+        onPrimary: Color(0xFFFFD23F),
+        accent: Color(0xFFFFD23F),
+        onAccent: Color(0xFF111111),
+        line: Color(0xFF111111),
+        // Nền khung ảnh đại diện mặc định (tím, như ảnh mẫu bản 2).
+        deco: Color(0xFFBE9CFF),
+        grid: Color(0xFFECDEC4),
+      ),
+      dark: ThemePalette(
+        bg: Color(0xFF16141E),
+        surface: Color(0xFF262332),
+        text: Color(0xFFFAF4E8),
+        text2: Color(0xFFC8C0D2),
+        primary: Color(0xFFFAF4E8),
+        onPrimary: Color(0xFF16141E),
+        accent: Color(0xFFFFD23F),
+        onAccent: Color(0xFF111111),
+        line: Color(0xFFFAF4E8),
+        deco: Color(0xFFBE9CFF),
+        grid: Color(0xFF2C283A),
+      ),
+    ),
   ];
 
   /// Mã theme cũ (bản có 8 theme màu) đổi sang theme mới gần giống nhất.
@@ -253,8 +310,19 @@ abstract final class ThemeCatalog {
 ///
 /// Chỉ ảnh hưởng cách trình bày; không chạm vào dữ liệu hay nghiệp vụ
 /// (BRD quy tắc 7.10).
-ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
-  final t = spec.tokens(dark: dark);
+///
+/// [highContrast]: máy bật "Tăng độ tương phản" thì viền và chữ phụ đậm hơn.
+/// [reduceMotion]: máy bật "Giảm chuyển động". Từ Đợt 2, hiệu ứng chạm luôn là
+/// [NoSplash] (không gợn sóng) nên tham số này không còn đổi hiệu ứng chạm;
+/// giữ lại để chỗ gọi không phải đổi và để dùng cho thay đổi sau. Cả hai tham
+/// số mặc định tắt.
+ThemeData buildAppTheme(
+  ThemeSpec spec, {
+  required bool dark,
+  bool highContrast = false,
+  bool reduceMotion = false,
+}) {
+  final t = spec.tokens(dark: dark, highContrast: highContrast);
   final scheme =
       ColorScheme.fromSeed(
         seedColor: t.accent,
@@ -278,7 +346,19 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
     fontFamily: 'Nunito',
     extensions: [t],
     dividerColor: t.separator,
-    splashFactory: InkSparkle.splashFactory,
+    // Chạm không có gợn sóng kiểu Android (InkSparkle): iOS không có hiệu ứng
+    // này. Phản hồi khi chạm là một lớp màu nhẹ phủ lên chỗ đang nhấn giữ
+    // (highlightColor), nên người dùng vẫn thấy mình đã chạm trúng.
+    // Chữ và icon nằm trên lớp phủ này vẫn đọc được: lớp phủ chỉ 8% màu chữ.
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: t.label.withValues(alpha: 0.08),
+    // Công tắc `.adaptive` trên iOS vẽ kiểu iOS và mặc định tô xanh lá hệ
+    // thống. `applyThemeToAll` bắt nó dùng màu chủ đạo của theme (`primary`, đã
+    // đặt là `t.accent` ở trên), nên công tắc bật vẫn đúng màu từng theme. Trên
+    // nền tảng khác, `switchTheme` bên dưới vẫn là thứ quyết định màu.
+    cupertinoOverrideTheme: const NoDefaultCupertinoThemeData(
+      applyThemeToAll: true,
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -294,34 +374,43 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
       ),
     ),
     textTheme: _textTheme(t.label, t.secondaryLabel),
+    // Pixel Pop (t.square): góc vuông, viền mảnh màu chữ chính. Ba theme cũ
+    // giữ đúng hình squircle như trước.
     cardTheme: CardThemeData(
       color: t.card,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: const RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.all(Radius.circular(Radii.card)),
-      ),
+      shape: t.square
+          ? t.box(0, side: t.thin())
+          : const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(Radii.card)),
+            ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: t.card,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.all(Radius.circular(Radii.dialog)),
-      ),
+      shape: t.square
+          ? t.box(0, raised: true)
+          : const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(Radii.dialog)),
+            ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: t.card,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(Radii.sheet),
-        ),
-      ),
+      shape: t.square
+          ? Border(top: t.strong)
+          : const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(Radii.sheet),
+              ),
+            ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: t.accent,
-        foregroundColor: t.onAccent,
+        // Pixel Pop: nút chính là khối vàng chữ đen, viền dày, bóng đặc.
+        backgroundColor: t.square ? t.blockFill : t.accent,
+        foregroundColor: t.square ? t.onBlockFill : t.onAccent,
         // Apple yêu cầu vùng bấm tối thiểu 44x44pt.
         minimumSize: const Size(0, Insets.minTouch),
         textStyle: const TextStyle(
@@ -329,9 +418,11 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
           fontSize: 17,
           fontWeight: FontWeight.w700,
         ),
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(Radii.control)),
-        ),
+        shape: t.square
+            ? t.box(0, raised: true)
+            : const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.all(Radius.circular(Radii.control)),
+              ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -347,15 +438,35 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark ? const Color(0x5C787880) : const Color(0x1F787880),
-      border: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(Radii.control)),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(Radii.control)),
-        borderSide: BorderSide.none,
-      ),
+      fillColor: t.square
+          ? t.card
+          : (dark ? const Color(0x5C787880) : const Color(0x1F787880)),
+      // Pixel Pop: ô nhập góc vuông, viền mảnh màu chữ chính, viền dày khi
+      // đang gõ. Theme cũ: đúng như trước (không viền, bo góc).
+      border: t.square
+          ? OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: t.thin(),
+            )
+          : const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(Radii.control)),
+              borderSide: BorderSide.none,
+            ),
+      enabledBorder: t.square
+          ? OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: t.thin(),
+            )
+          : const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(Radii.control)),
+              borderSide: BorderSide.none,
+            ),
+      focusedBorder: t.square
+          ? OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: t.strong,
+            )
+          : null,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: Insets.md,
         vertical: Insets.md,
@@ -369,15 +480,21 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
       errorMaxLines: 3,
     ),
     // Thanh thẻ dưới: nền đặc, chữ 13pt, không có lớp mờ.
+    // Pixel Pop: tab đang chọn là khối vàng góc vuông, viền dày, bóng đặc;
+    // icon và chữ màu mực. Chữ dưới tab vẫn Nunito 13pt (không dùng phông
+    // pixel). Theme cũ: đúng như trước (indicatorShape null = mặc định).
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: t.card,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: t.accent.withValues(alpha: 0.14),
+      indicatorColor: t.square ? t.blockFill : t.accent.withValues(alpha: 0.14),
+      indicatorShape: t.square ? t.box(0, raised: true) : null,
       elevation: 0,
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(
           size: 28,
-          color: s.contains(WidgetState.selected) ? t.accent : t.secondaryLabel,
+          color: s.contains(WidgetState.selected)
+              ? (t.square ? t.onBlockFill : t.accent)
+              : t.secondaryLabel,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -385,14 +502,20 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
           fontFamily: 'Nunito',
           fontSize: 13,
           fontWeight: FontWeight.w800,
-          color: s.contains(WidgetState.selected) ? t.accent : t.secondaryLabel,
+          color: s.contains(WidgetState.selected)
+              ? (t.square ? t.label : t.accent)
+              : t.secondaryLabel,
         ),
       ),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: t.card,
-      indicatorColor: t.accent.withValues(alpha: 0.14),
-      selectedIconTheme: IconThemeData(color: t.accent, size: 28),
+      indicatorColor: t.square ? t.blockFill : t.accent.withValues(alpha: 0.14),
+      indicatorShape: t.square ? t.box(0, raised: true) : null,
+      selectedIconTheme: IconThemeData(
+        color: t.square ? t.onBlockFill : t.accent,
+        size: 28,
+      ),
       unselectedIconTheme: IconThemeData(color: t.secondaryLabel, size: 28),
       selectedLabelTextStyle: TextStyle(
         fontFamily: 'Nunito',
@@ -432,13 +555,37 @@ ThemeData buildAppTheme(ThemeSpec spec, {required bool dark}) {
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        shape: const WidgetStatePropertyAll(
-          RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.all(Radius.circular(Radii.chip)),
-          ),
-        ),
+        shape: t.square
+            ? WidgetStatePropertyAll(t.box(0, side: t.thin()))
+            : const WidgetStatePropertyAll(
+                RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(Radii.chip)),
+                ),
+              ),
       ),
     ),
+    // Chip (Ngày/Tuần ở màn Xuất và in): Pixel Pop góc vuông, viền mảnh, mục
+    // đang chọn nền vàng. Theme cũ: null = giữ mặc định như trước.
+    chipTheme: t.square
+        ? ChipThemeData(
+            shape: t.box(0, side: t.thin()),
+            side: t.thin(),
+            backgroundColor: t.card,
+            selectedColor: t.blockFill,
+            labelStyle: TextStyle(
+              fontFamily: 'Nunito',
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: t.label,
+            ),
+            secondaryLabelStyle: TextStyle(
+              fontFamily: 'Nunito',
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: t.onBlockFill,
+            ),
+          )
+        : null,
   );
 }
 

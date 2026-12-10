@@ -68,7 +68,9 @@ class _HomeShellState extends State<HomeShell> {
         l10n.navSchedule,
       ),
       (Icons.task_alt_outlined, Icons.task_alt_rounded, l10n.navTasks),
-      (Icons.more_horiz, Icons.more_horiz, l10n.navMore),
+      // Icon rỗng khi không chọn, icon đặc khi chọn, như ba tab còn lại
+      // (Apple HIG, Tab bars: ưu tiên icon đặc cho tab đang chọn).
+      (Icons.pending_outlined, Icons.pending, l10n.navMore),
     ];
 
     // Giữ trạng thái từng thẻ để quay lại không bị mất chỗ đang xem.
@@ -82,10 +84,8 @@ class _HomeShellState extends State<HomeShell> {
 
     // Nhãn thẻ giống iOS: không phóng to theo cỡ chữ quá 1,3 lần, nếu không
     // bốn nhãn không vừa một hàng. Nội dung màn hình vẫn phóng to đầy đủ.
-    Widget clamp(Widget child) => MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.3,
-      child: child,
-    );
+    Widget clamp(Widget child) =>
+        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child);
 
     if (wide) {
       return Scaffold(
@@ -125,8 +125,11 @@ class _HomeShellState extends State<HomeShell> {
       body: body,
       bottomNavigationBar: clamp(
         DecoratedBox(
+          // Pixel Pop: vạch trên thanh tab dày màu chữ chính (ảnh mẫu bản 2).
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: t.separator)),
+            border: Border(
+              top: t.square ? t.strong : BorderSide(color: t.separator),
+            ),
           ),
           child: NavigationBar(
             selectedIndex: _tab,

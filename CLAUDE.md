@@ -192,33 +192,60 @@ Test: `test/avatar_test.dart`, `test/avatar_controller_test.dart`, `test/avatar_
 - iPhone 6.9": `1290x2796`
 - iPhone 6.3": `1206x2622`
 - iPad 13": `2064x2752`
-- mỗi cỡ có `vi/1..6.png` và `en/1..6.png`.
+- mỗi cỡ có `vi/1..7.png` và `en/1..7.png` (7 ảnh mỗi bộ, tổng 42 ảnh). Thứ tự: 1 Trang
+  chủ, 2 Mỗi con một hồ sơ (cho phụ huynh), 3 Lịch ngày, 4 Lịch tuần, 5 Việc cần làm,
+  6 Chia sẻ, 7 Chọn giao diện. Thứ tự do `SHOTS` trong `tool/make_store_shots.py` quyết định.
 
 Làm lại ảnh sau khi giao diện đổi:
 
 ```powershell
-flutter test tool/screenshots_test.dart --update-goldens
-flutter test tool/screenshots_test.dart --update-goldens --dart-define=DEVICE=ipad
-python tool/check_shots.py
-python tool/make_store_shots.py
+# Ảnh thô ra NGOÀI repo. RAW_DIR tính từ thư mục tool/ (4 lần ../ là D:\WORK\AI).
+$src = 'D:/WORK/AI/tools/tmp/avatar/src.png'
+$raw = '../../../../tools/tmp/store-avatar-1210/raw'
+flutter test tool/screenshots_test.dart --update-goldens --dart-define=AVATAR_SRC=$src --dart-define=RAW_DIR=$raw
+flutter test tool/screenshots_test.dart --update-goldens --dart-define=DEVICE=ipad --dart-define=AVATAR_SRC=$src --dart-define=RAW_DIR=$raw
+$env:STORE_SHOTS_RAW = 'D:\WORK\AI\tools\tmp\store-avatar-1210\raw'   # cùng thư mục với $raw
+python -X utf8 tool/check_shots.py
+python -X utf8 tool/make_store_shots.py
 ```
+
+Đổi tên thư mục `store-avatar-1210` thành tên mới mỗi lần chụp để không đè bộ cũ. Ảnh gộp
+`tool/screenshots/sheet_*.png` chỉ để xem nhanh; `make_store_shots.py` giữ chúng dưới 2000 px.
 
 **Sáu ảnh số 1** (mỗi cỡ máy, mỗi ngôn ngữ) có ảnh khuôn mặt thật của chủ dự án làm
 avatar (chủ dự án đồng ý ngày 03/12, kể cả việc ảnh nằm trong repo công khai). Ảnh nguồn
-nằm NGOÀI repo (`D:\WORK\AI\tools\tmp\avatar\src.png`), không chép vào repo. Muốn chụp
-lại mà vẫn giữ avatar, thêm biến này vào cả hai lệnh `flutter test` ở trên:
-
-```powershell
---dart-define=AVATAR_SRC=D:/WORK/AI/tools/tmp/avatar/src.png
-```
-
-Không thêm biến này thì ảnh số 1 quay về hình linh vật mặc định. Ảnh thô chụp có mặt
+nằm NGOÀI repo (`D:\WORK\AI\tools\tmp\avatar\src.png`), không chép vào repo. Hai lệnh
+`flutter test` ở trên đã có biến `AVATAR_SRC` để giữ avatar. Bỏ biến này thì ảnh số 1
+quay về hình linh vật mặc định. **Chỉ ảnh số 1 được có mặt thật**: công cụ chụp truyền
+`realAvatar: false` cho mọi ảnh khác. Ảnh số 2 dùng một hồ sơ bịa (Hoàng Minh Khôi, lớp 4A)
+chỉ có trong `tool/screenshots_test.dart`, không nằm trong `SampleData`. Ảnh thô chụp có mặt
 (`tool/screenshots/raw/`, hoặc thư mục đặt bằng `RAW_DIR`) không được vào repo:
 `tool/screenshots/raw/` đã bị `.gitignore`, đừng bỏ dòng đó. Lần chụp ngày 03/12 ghi ảnh
 thô ra `D:\WORK\AI\tools\tmp\store-avatar\raw`, ngoài repo.
 
 Không xóa ảnh trong `docs/app-store/screenshots/`: đó là file owner tải lên App
 Store Connect. Ảnh gộp/check report chỉ để xem nhanh, đã bị `.gitignore` bỏ qua.
+
+## Xem ảnh an toàn
+
+Công cụ xem ảnh báo lỗi `IMAGE_DIMENSION_EXCEEDED` và làm hỏng cả cuộc trò chuyện nếu một
+cạnh ảnh quá 3000 px (khi cuộc trò chuyện có nhiều ảnh). Lỗi này đã xảy ra nhiều lần, nên
+áp dụng cho MỌI ảnh: ảnh store, ảnh thô, ảnh golden, ảnh gộp, ảnh PDF chuyển ra.
+
+- **Không mở ảnh trực tiếp.** Thu nhỏ trước, rồi chỉ mở file mà script in ở dòng `MO FILE NAY`:
+
+  ```powershell
+  python -X utf8 tool/view_safe.py "docs/app-store/screenshots/1290x2796/vi/2.png"
+  ```
+
+  Script `tool/view_safe.py` thu nhỏ về tối đa 1600 px, ghi bản sao ra
+  `D:\WORK\AI\tools\tmp\view-safe` (ngoài repo, đừng đổi sang thư mục trong repo) và không
+  sửa ảnh gốc. Nhận nhiều ảnh hoặc mẫu `*`. Chạy từ thư mục gốc dự án.
+- Muốn biết kích thước thì đo bằng Pillow (`Image.open(f).size`), đừng mở ảnh ra xem để đoán.
+- Mỗi lần xem tối đa vài ảnh. Cần so sánh nhiều ảnh thì ghép thành một ảnh nhỏ hơn 1600 px.
+- Gặp lỗi này thì không mở lại ảnh đó. Thu nhỏ rồi xem bản thu nhỏ.
+- Cần thu nhỏ ảnh mà không có script (ví dụ chạy ở máy khác): mở ảnh bằng Pillow, `resize`
+  giữ tỉ lệ cho cạnh dài ≤ 1600, lưu ra ngoài repo.
 
 ## Phát hành
 

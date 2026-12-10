@@ -100,7 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: l10n.settingsShowEvening,
                       subtitle: l10n.settingsShowEveningHelp,
                       leading: const Icon(Icons.nightlight_outlined),
-                      trailing: Switch(
+                      trailing: Switch.adaptive(
                         value: profile.settings.showEveningPart,
                         onChanged: (v) async {
                           await _toggleEvening(v);

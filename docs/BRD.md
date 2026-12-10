@@ -4,7 +4,7 @@
 
 > **Phạm vi bản 1 (1.0.0) trên App Store hẹp hơn tài liệu này.** BRD mô tả mục tiêu dài hạn. Bản 1
 > **không có**: mã QR (tạo hay quét), widget, nhập lịch từ ảnh (OCR), website Smart Share. Chia sẻ ở
-> bản 1 chỉ bằng chuỗi mã và file. Bản 1 có đúng 3 giao diện và có ảnh đại
+> bản 1 chỉ bằng chuỗi mã và file. Bản 1 có đúng 4 giao diện và có ảnh đại
 > diện hồ sơ (BR-21). Nội dung trang store theo `docs/app-store/listing.md`,
 > không theo BRD.
 >
@@ -26,6 +26,50 @@
 > **BRD 1.7 (04/12/2026)** thêm mục 25.13: quyết định của chủ sản phẩm về
 > F25-12 (đổi tên "Mẫu giờ học" thành "Kiểu ra chơi"), F25-13 (mã chia sẻ dùng
 > khung giờ chung), F25-07 (báo khi bỏ khung giờ hỏng), F25-21 (không làm).
+>
+> **BRD 1.8 (07/12/2026)** thêm 5 yêu cầu giao diện theo bản review Apple HIG
+> (đợt 1): thông báo quan trọng không tự tắt, nhãn VoiceOver cho ô chọn màu môn,
+> bảng nhập liệu đóng được bằng vuốt xuống và hỏi xác nhận khi đã sửa, tiêu đề
+> trang không bị bóp nhỏ khi chữ hệ thống lớn, đáp ứng "Tăng độ tương phản" và
+> "Giảm chuyển động" của iOS. Xem mục 7 (quy tắc 21, 22), 8.7 và BR-03. Code đã
+> làm và có test trên máy Windows. **Chưa kiểm trên iPhone hay iPad thật.**
+>
+> **BRD 1.9 (08/12/2026)** thêm âm nhắc vui nhộn riêng của iHuou cho lời nhắc
+> (BR-07), kèm công tắc quay về âm mặc định của iPhone. Âm "chuông mềm" đã được
+> chủ dự án nghe và chốt ngày 09/12/2026. Code và test đã làm trên máy Windows.
+> **Chưa kiểm trên iPhone thật.**
+>
+> **BRD 1.10 (08/12/2026)** thêm 5 yêu cầu giao diện theo bản review Apple HIG
+> (đợt 2): màu nhấn chỉ dùng cho thứ bấm được, công tắc và hộp xác nhận kiểu iOS,
+> chạm không gợn sóng, icon tab "Khác" đặc khi chọn. Xem mục 8.7. Code đã làm và
+> có test trên máy Windows. **Chưa kiểm trên iPhone hay iPad thật.**
+>
+> **BRD 1.16 (10/12/2026)** bộ ảnh App Store làm lại cho khớp app có 4 giao diện: 7 ảnh mỗi bộ,
+> thêm ảnh số 2 "Mỗi con một hồ sơ" cho phụ huynh (dùng hồ sơ bịa, không dùng mặt thật), ảnh chọn
+> giao diện có Pixel Pop. Chữ trên trang store nói 4 giao diện. Xem mục 2.3 và
+> `docs/app-store/aso-review.md`. **Chưa tải lên App Store Connect, chưa kiểm trên iPhone thật.**
+>
+> **BRD 1.15 (09/12/2026)** thêm theme thứ tư "Pixel Pop" (Neo-brutalism + chữ pixel):
+> góc vuông, viền đậm, bóng đổ đặc, nền kem có lưới chấm, ô môn màu đặc. Áp dụng cho mọi
+> màn hình (Sáng và Tối) và cho ảnh, PDF xuất thời khóa biểu. Ba theme cũ giữ nguyên từng
+> điểm ảnh. Xem BR-20 (mục 20.5) và BR-12. Code đã làm và có test trên máy Windows.
+> **Chưa kiểm trên iPhone thật, chưa in ra giấy.** Bộ linh vật pixel và bộ icon pixel
+> chưa làm.
+>
+> **BRD 1.14 (09/12/2026)** ảnh xuất một ngày dùng khổ dọc, hẹp hơn bản tuần. Xem BR-12.
+>
+> **BRD 1.13 (09/12/2026)** sửa 4 lỗi ở bản xuất thời khóa biểu: bỏ công tắc "In kèm ảnh đại diện"
+> (ảnh và PDF không bao giờ kèm ảnh đại diện, khớp BR-21 và trang chính sách), PDF và tờ ảnh luôn
+> dùng bảng màu Sáng, hết gãy chữ ở bản tiếng Anh, ô màu phủ kín hàng. Xem BR-12. Code đã làm và có
+> test trên máy Windows. **Chưa kiểm PDF trên iPhone thật, chưa in ra giấy.**
+>
+> **BRD 1.12 (09/12/2026)** làm lại giao diện bản xuất thời khóa biểu (ảnh và PDF) theo ảnh
+> mẫu của chủ dự án: mỗi buổi một bảng bo góc, ô môn có màu nhạt theo môn, có tên giáo viên.
+> Bản 1.12 có thêm công tắc "In kèm ảnh đại diện"; **bản 1.13 đã bỏ công tắc này.** Xem BR-12.
+>
+> **BRD 1.11 (09/12/2026)** viết lại tên, phụ đề, từ khóa và mô tả trên App Store theo
+> đánh giá ASO cho phụ huynh và học sinh lớp 1 đến 12 ở Việt Nam. Đây là thay đổi chữ
+> trên trang store, không đổi chức năng. Xem mục 2.3 và `docs/app-store/aso-review.md`.
 
   -----------------------------------------------------------------------
   Thuộc tính                          Giá trị
@@ -36,14 +80,14 @@
   Sản phẩm                            Ứng dụng quản lý thời khóa biểu và
                                       học tập
 
-  Phiên bản                           1.7 -- Giai đoạn 1
+  Phiên bản                           1.16 -- Giai đoạn 1
 
   Trạng thái                          Baseline cập nhật: thương hiệu, song ngữ
                                       và dữ liệu demo UI/UX
 
   Ngày lập                            29/11/2026
 
-  Cập nhật gần nhất                   04/12/2026 (phiên bản 1.7)
+  Cập nhật gần nhất                   10/12/2026 (phiên bản 1.16)
 
   Đối tượng bàn giao                  BA, Product Designer, AI Developer,
                                       QA
@@ -58,6 +102,15 @@
 
 | Phiên bản | Ngày | Nội dung thay đổi |
 |---|---|---|
+| 1.16 | 10/12/2026 | Bộ ảnh App Store làm lại cho khớp app hiện tại (BR-20, mục 2.3). Mỗi bộ có 7 ảnh (trước là 6): 42 ảnh cho 3 cỡ máy và 2 ngôn ngữ. Thêm ảnh số 2 "Mỗi con một hồ sơ" cho phụ huynh, dùng một hồ sơ bịa (Hoàng Minh Khôi, lớp 4A) chỉ có trong công cụ chụp ảnh, không có trong dữ liệu mẫu của app. Ảnh chọn giao diện có đủ 4 giao diện kể cả Pixel Pop; trên iPhone cuộn để đọc được tên cả bốn. Chữ trên trang store (`listing.md`, ghi chú cho người duyệt Apple, `APP_STORE.md`, `review-fields.md`) nói 4 giao diện và 7 ảnh. Khuôn mặt thật của chủ dự án vẫn chỉ ở ảnh số 1 (BR-21). Công cụ tạo ảnh gộp xem nhanh không còn tạo ảnh quá 2000 px. Trạng thái: đã làm, đã xem một phần ảnh bằng mắt ở kích thước thu nhỏ; **chưa tải lên App Store Connect, chưa kiểm trên iPhone thật**. |
+| 1.15 | 09/12/2026 | Thêm theme thứ tư "Pixel Pop", mã `pixel` (BR-20: mục 20.5 mới; BR-12: thêm gạch đầu dòng bản xuất theo theme `pixel`). Phong cách Neo-brutalism + chữ pixel theo ảnh mẫu bản 2 của chủ dự án: góc vuông, viền dày 2,5pt màu chữ chính cho phần cần nổi (tiết đang học, ngày đang chọn, thẻ đầu Trang chủ, nút chính, tab đang chọn), viền mảnh 1,4pt cho phần còn lại, bóng đổ đặc lệch 4pt không mờ chỉ ở phần viền dày, nền kem có lưới chấm 24pt, ô môn là khối màu đặc (không đổi màu môn đã lưu), nhãn ngắn viết hoa bằng phông pixel Tiny5 (OFL, đủ dấu tiếng Việt). Ảnh và PDF xuất theo cùng phong cách, vẫn luôn dùng bảng màu Sáng và không bao giờ kèm ảnh đại diện. Thêm ở cuối danh sách theme; theme mặc định không đổi; ba theme cũ giữ nguyên từng điểm ảnh (đã so 73 ảnh và PDF). Trạng thái: đã làm, có test trên Windows, đã xem ảnh và PDF bằng mắt trên máy tính; **chưa kiểm trên iPhone thật, chưa in ra giấy**. **Chưa làm:** bộ linh vật pixel riêng (tạm dùng bộ Brave Explorer), bộ icon pixel (giữ icon hiện có). |
+| 1.14 | 09/12/2026 | BR-12: ảnh xuất một ngày dùng khổ dọc (bề ngang 380) thay vì chung bề ngang 640 với bản tuần, vì bản ngày chỉ có một cột nên thừa nhiều chỗ trống. PDF một ngày vốn đã là A4 dọc. Trạng thái: đã làm, đã xem ảnh bằng mắt trên máy tính; **chưa kiểm trên iPhone thật**. |
+| 1.13 | 09/12/2026 | Sửa 4 lỗi ở bản xuất thời khóa biểu (BR-12, BR-21, quy tắc 10 mục 21.6, AC-21.29 và AC-21.31). (1) **Bỏ công tắc "In kèm ảnh đại diện"** thêm ở 1.12: PDF và ảnh xuất không bao giờ kèm ảnh đại diện, khớp BR-21, `CLAUDE.md`, trang chính sách `web/privacy.html` và ghi chú cho người duyệt Apple (`docs/app-store/listing.md`); công tắc từng trái các chỗ này và chưa có yêu cầu của chủ dự án. Góc phải tờ ảnh luôn là linh vật của theme. (2) PDF và tờ ảnh luôn dùng bảng màu Sáng của theme, dù máy ở chế độ Tối: màu nhấn bản Tối chỉ đạt 1,8 đến 2,4:1 trên giấy trắng, bản Sáng đạt từ 5,1:1. (3) Bản tiếng Anh hết gãy chữ giữa từ ("N.Dun/g", "Cancel/led"): giờ học ghi hai dòng, tiêu đề cột ngày hai dòng, từ nào không vừa cột thì thu nhỏ chữ. (4) Ô môn tô màu cao bằng cả hàng, không so le. Trạng thái: đã làm, có test trên Windows, đã xem ảnh PNG (cả chế độ Tối) và PDF tuần, PDF ngày bằng mắt trên máy tính; **chưa kiểm trên iPhone thật, chưa in ra giấy**. |
+| 1.12 | 09/12/2026 | Làm lại giao diện bản xuất thời khóa biểu (BR-12, BR-21, quy tắc 10 mục 21.6). Chủ dự án chê bản cũ xấu so với ảnh mẫu. Bản mới: tiêu đề lớn màu theme, nhãn lớp và tuần dạng viên thuốc, mỗi buổi một bảng bo góc có nhãn riêng, ô môn tô màu nhạt theo màu môn, ghi tên giáo viên dưới tên môn (theo tiết, không có thì theo môn), tiết nghỉ gạch ngang và ghi chữ "Nghỉ". Ảnh xuất và PDF cùng bố cục. Ảnh đại diện: thêm công tắc "In kèm ảnh đại diện" ở màn Xuất và in, **mặc định tắt**, chỉ hiện khi hồ sơ có ảnh; khi bật, ảnh nằm ở góc phần đầu tờ, không bao giờ đè lên bảng. Khi tắt (mặc định) ảnh và PDF vẫn dùng linh vật của theme ở ảnh, không có ảnh ở PDF. Mã chia sẻ, file chia sẻ vẫn loại trừ ảnh. Trạng thái: đã làm, có test trên Windows; **chưa kiểm trên iPhone thật, chưa kiểm in ra giấy**. |
+| 1.11 | 09/12/2026 | ASO cho App Store Việt Nam (khách hàng: phụ huynh và học sinh lớp 1 đến 12). Mục 2.3: tên tiếng Việt đổi từ `iHuou - Lịch học của em` sang `iHuou: Thời khóa biểu học sinh` (30/30), phụ đề tiếng Việt đổi sang `Lịch học, bài tập, nhắc nhở` (27/30), bộ từ khóa viết lại không lặp từ với tên và phụ đề (bộ cũ lãng phí 35 ký tự), thêm mục "Dành cho phụ huynh" vào mô tả, dòng quảng bá nói rõ "lớp 1 đến 12". Chỉ đổi chữ trên store và `web/privacy.html`, không đổi chức năng. Bằng chứng và điểm số: `docs/app-store/aso-review.md`. Trạng thái: **đã sửa tài liệu, chưa dán lên App Store Connect, chưa có số liệu tìm kiếm thật** (app chưa lên store). |
+| 1.10 | 08/12/2026 | Thêm 5 yêu cầu giao diện theo bản review Apple HIG, đợt 2. Mục 8.7: (1) màu nhấn chỉ dùng cho thứ bấm được, dòng trạng thái "Đang học..." ở thẻ Trang chủ và nhãn "Đang dùng" của năm học không dùng màu nhấn; (2) công tắc dùng bản thích ứng theo nền tảng, trên iPhone và iPad vẽ kiểu iOS, vẫn mang màu chủ đạo của theme; (3) hộp xác nhận (xóa, thay thế, khôi phục) dùng bản thích ứng, trên iPhone và iPad vẽ kiểu iOS, luôn có nút Hủy bên trái, chữ nút đạt 4,5:1; (4) chạm không có gợn sóng kiểu Android, thay bằng lớp màu nhẹ khi nhấn giữ; (5) icon tab "Khác" rỗng khi không chọn, đặc khi chọn. Trạng thái: đã làm, có test trên Windows; **chưa kiểm trên iPhone hay iPad thật**. Không làm: đổi nhãn tab "Việc cần làm", nối "đã sửa" cho form chỉ có ô chọn. |
+| 1.9 | 08/12/2026 | BR-07: thêm âm nhắc vui nhộn riêng của iHuou (chuông mềm khoảng 2,1 giây, chọn ngày 09/12/2026 sau khi bản đầu bị chê đanh tai; tự tạo, không dùng âm của hãng khác) thay cho âm mặc định của iPhone, kèm công tắc "Âm nhắc vui nhộn của iHuou" ở màn Nhắc nhở (mặc định bật; tắt thì dùng âm mặc định của iPhone). Cài đặt của cả máy, lưu trong cài đặt chung. Nút "Gửi thông báo thử" dùng cùng âm. Trạng thái: đã làm, có test trên Windows; chủ dự án đã nghe thử trên máy tính; **chưa kiểm trên iPhone thật**. |
+| 1.8 | 07/12/2026 | Thêm 5 yêu cầu giao diện theo bản review Apple HIG, đợt 1. Mục 7: thêm quy tắc 21 (thông báo quan trọng không tự tắt, xếp hàng, chỉ mất khi bấm "Đã hiểu") và quy tắc 22 (bảng nhập liệu đóng được bằng vuốt xuống, chạm ngoài, nút Hủy bên trái, phím Back; đã sửa thì hỏi "Bỏ thay đổi?"). Mục 8.7: thêm nhãn VoiceOver cho ô chọn màu môn (cũng ghi ở BR-03), tiêu đề nhiều từ không bị bóp nhỏ hơn chữ thân bài (thường xuống 2 dòng, hiếm khi 3 dòng ở màn 320pt với chữ x3), đáp ứng "Tăng độ tương phản" (viền >= 3:1) và "Giảm chuyển động". Trạng thái: đã làm, có test trên Windows; **chưa kiểm trên iPhone hay iPad thật**. Đợt 2 (đổi diện mạo) chưa làm, chờ chủ dự án duyệt. |
 | 1.7 | 04/12/2026 | Thêm mục 25.13 (quyết định của chủ sản phẩm). F25-12: BR-24 đổi tên thành "Kiểu ra chơi", ghi chú ở đầu BR-24 và mục 25.0 (thêm điểm 9) rằng BR-24 bị ẩn khi hồ sơ có khung giờ BR-25; sửa tên ở BR-02, BR-13, 24.4, 24.6, AC-24.01, quy tắc 17 mục 7, tiêu chí 20 mục 10, mục 11, mục 12. F25-13: sửa quy tắc 25.6.7 (mã chia sẻ dùng khung giờ chung). F25-07: sửa 25.11 quy tắc 4 và AC-25.18 (bỏ cả khung giờ, có báo). F25-21: ghi "không làm". F25-06, F25-14: ghi trong 25.13. Ghi kết quả kiểm B25-L-10 (chưa quyết). |
 | 1.6 | 04/12/2026 | Thêm mục 25.12: sửa theo bản kiểm tra BR-25 (F25-01 đến F25-05, F25-08 đến F25-11, F25-15): số tiết và giờ theo từng ngày ở bảng tuần, file xuất và biểu mẫu; sửa tay giờ bắt đầu tiết; báo trước tiết mất giờ; câu xác nhận khôi phục; nút Tùy chỉnh; tên tiếng Anh của truy bài; báo lỗi số nhập sai; ảnh App Store khớp đồng hồ 9:41. |
 | 1.5 | 03/12/2026 | Thêm mục 25.11 (khung giờ mặc định theo giờ học của chủ sản phẩm, có truy bài đầu mỗi buổi; dùng cho hồ sơ THCS, THPT mới, hồ sơ mẫu và ảnh App Store). Sửa mục 25.10. |
@@ -112,8 +165,8 @@ các công cụ quản lý học tập khác.
 
 | Thành phần | Tiếng Việt | English |
 |---|---|---|
-| App Name đề xuất | iHuou - Thời khóa biểu | iHuou - School Planner |
-| Subtitle đề xuất | Lịch học, bài tập & kiểm tra | Timetable, Homework & Exams |
+| App Name đề xuất | iHuou: Thời khóa biểu học sinh | iHuou: School Planner |
+| Subtitle đề xuất | Lịch học, bài tập, nhắc nhở | Timetable, Homework & Exams |
 | Tagline | Bạn học nhỏ – Lịch học thông minh | Learn · Plan · Grow |
 
 Các tên hiển thị trên là định hướng metadata sản phẩm cho từng ngôn ngữ;
@@ -322,6 +375,10 @@ code độc lập.
 -   Môn có icon gợi ý theo tên môn (ví dụ Hóa là bình thí nghiệm, Lý là tia
     điện). Cách nhận tên không được nhầm môn có tên chứa tên môn khác: "Địa
     lí" không được nhận icon của "lí".
+-   Mỗi ô chọn màu nhận diện có nhãn VoiceOver là tên màu (11 màu: xanh
+    dương, chàm, xanh lơ, bạc hà, xanh lá, vàng, cam, đỏ, hồng, tím, nâu)
+    và báo ô nào đang được chọn. Tên màu là nhãn giao diện nên có đủ tiếng
+    Việt và tiếng Anh; tên môn do người dùng nhập thì không dịch (BRD 1.8).
 
 ### BR-04. Quản lý lịch học đặc biệt
 
@@ -385,6 +442,25 @@ code độc lập.
     gần nhất (số nhắc lỗi và thông điệp lỗi đã cắt ngắn của hệ điều hành) và
     hiện một dòng nhỏ ở cuối màn Nhắc nhở. Dòng này không chứa tên hay nội
     dung của học sinh.
+-   **Âm nhắc vui nhộn (BRD 1.9, chốt âm "chuông mềm" ngày 09/12/2026).** Lời
+    nhắc kêu một tiếng chuông ngắn riêng của iHuou (bốn nốt Đô-Mi-Sol-Đô nối
+    thong thả, khoảng 2,1 giây, quãng nốt thấp và mở đầu mềm để không đanh tai;
+    file `assets/sounds/ihuou_reminder.wav`, tạo bằng
+    `tool/make_reminder_sound.py`, không dùng âm của app hay hãng khác)
+    thay cho âm mặc định của iPhone. Công tắc "Âm nhắc vui nhộn của iHuou" ở
+    màn Nhắc nhở, mặc định bật; tắt thì dùng âm mặc định của iPhone. Công tắc
+    là cài đặt của cả máy, vì 60 thông báo dùng chung mọi hồ sơ. Quy tắc:
+    -   Âm đi kèm thông báo, không dùng chế độ chạy nền hay phát nhạc nền để
+        giả làm báo thức (Apple có thể từ chối).
+    -   Âm chỉ phát một lần, tối đa 30 giây, theo công tắc im lặng, chế độ Tập
+        trung và âm lượng chuông của máy. App không có quyền Critical Alerts.
+    -   Lúc mở app, chép file âm sang `Library/Sounds` của app (không sửa
+        `project.pbxproj`). Chép không được thì dùng âm mặc định, lời nhắc vẫn
+        tới.
+    -   Nút "Gửi thông báo thử" dùng cùng âm, nên nghe được thử là nghe đúng âm
+        của lời nhắc thật.
+    -   Chủ dự án đã nghe bản "chuông mềm" trên máy tính và chọn. **Chưa kiểm
+        trên iPhone thật** (âm qua loa iPhone và qua iOS có thể khác).
 -   Cho phép bật/tắt từng nhóm nhắc nhở.
 -   Cho phép cấu hình thời gian nhắc trước.
 -   Nội dung nhắc phải dựa trên dữ liệu hiện có và tôn trọng cài đặt
@@ -468,7 +544,30 @@ code độc lập.
 -   Có tùy chọn đưa QR chia sẻ vào ảnh/PDF.
 -   Nội dung xuất phải phản ánh đúng lịch đã điều chỉnh và hồ sơ đang
     chọn.
--   Ảnh/PDF xuất không kèm ảnh đại diện (xem BR-21).
+-   Ảnh/PDF xuất KHÔNG BAO GIỜ kèm ảnh đại diện (xem BR-21), kể cả khi hồ sơ
+    có ảnh. Màn Xuất và in không có công tắc nào về ảnh đại diện. Góc phải
+    phần đầu tờ ảnh luôn là linh vật của theme; PDF không có hình.
+-   Ảnh xuất một ngày (từ 1.14) dùng khổ dọc, bề ngang 380; ảnh cả tuần giữ 640.
+-   Màu bản in (từ 1.13): ảnh và PDF luôn dùng bảng màu SÁNG của theme đang
+    chọn, dù máy ở chế độ Tối, vì giấy và ảnh gửi người khác nền trắng. Màu
+    nhấn và chữ trên nền nhấn đạt tối thiểu 4,5:1 trên nền trắng ở cả 3 theme.
+-   Chữ trên tờ không bị bẻ giữa từ (từ 1.13): giờ học ghi hai dòng (bắt đầu,
+    kết thúc), từ nào không vừa cột thì thu nhỏ chữ. Ô môn tô màu cao bằng cả
+    hàng, không so le.
+-   Theme Pixel Pop (từ 1.15, xem 20.5): ảnh và PDF cùng phong cách khối:
+    nền giấy kem sáng, góc vuông, khung bảng và nhãn buổi viền đen dày có
+    bóng đặc (PDF vẽ bóng bằng hình chữ nhật đen lệch 4pt), ô viền mảnh, ô
+    môn là khối màu đặc với chữ đen hoặc trắng tự chọn, nhãn ngắn chữ pixel
+    viết hoa. PDF nhúng Nunito và Tiny5 (đủ dấu tiếng Việt). Vẫn luôn dùng
+    bảng màu Sáng và không bao giờ kèm ảnh đại diện; góc tờ là linh vật của
+    theme. Bản ngày (khổ dọc) và bản tuần (khổ ngang) đều đúng phong cách. Ba
+    theme cũ ra PNG và PDF giống hệt bản 1.14. Trạng thái: đã xem PNG và PDF
+    (chuyển thành ảnh) bằng mắt trên máy tính; **chưa in ra giấy, chưa kiểm
+    trên iPhone thật**.
+-   Bố cục (từ 1.12): tiêu đề lớn màu theme, nhãn lớp và tuần dạng viên thuốc,
+    mỗi buổi một bảng bo góc có nhãn riêng, ô môn tô màu nhạt theo màu môn, có
+    tên giáo viên dưới tên môn, tiết nghỉ gạch ngang kèm chữ "Nghỉ". Ảnh và
+    PDF cùng bố cục. Màu chỉ là dấu phụ, trạng thái luôn có chữ (mục 8.7).
 -   Nội dung xuất dùng đợt thời khóa biểu có hiệu lực của ngày hoặc tuần
     được xuất (xem BR-22).
 
@@ -632,6 +731,52 @@ Một theme có thể định nghĩa:
 -   Màn hình chờ lúc mở app dùng cùng icon với icon trên màn hình chính.
     Đổi icon thì phải làm lại ảnh màn hình chờ.
 
+#### 20.5. Theme Pixel Pop (từ 1.15)
+
+Mục tiêu: thêm một lựa chọn vui, kiểu trò chơi điện tử xưa, cho học sinh
+thích phong cách mạnh. Không đổi theme mặc định.
+
+Quy tắc:
+
+-   Mã `pixel`, tên hiển thị "Pixel Pop" (giữ nguyên ở cả hai ngôn ngữ),
+    nhóm gợi ý Playful. Thêm ở CUỐI danh sách theme. Bản app cũ gặp mã
+    `pixel` thì dùng theme mặc định (quy tắc 20.4).
+-   Hình dạng là một phần của theme (token): bo góc, độ dày viền, bóng đặc,
+    phông nhãn, kiểu nền. Ba theme cũ giữ đúng giá trị cũ ở mọi token.
+-   Góc vuông cho thẻ, nút, ô ngày, nhãn, khung avatar vuông.
+-   Viền dày 2,5pt màu chữ chính cho phần cần nổi: tiết đang học, ngày đang
+    chọn, thẻ đầu Trang chủ, nút chính, tab đang chọn, nút Ngày/Tuần đang
+    chọn. Viền mảnh 1,4pt cho mọi thẻ và nút khác.
+-   Bóng đổ đặc lệch 4pt sang phải và xuống dưới, không mờ, CHỈ ở phần viền
+    dày. Không có kính mờ.
+-   Nền kem (Tối: tím than) có lưới chấm thưa 24pt, rất nhạt (dưới 1,3:1
+    so với nền), chỉ để trang trí.
+-   Màu môn là dữ liệu người dùng: không đổi màu đã lưu. Theme chỉ vẽ ô môn
+    thành khối màu đặc có viền; chữ trên ô tự chọn đen hoặc trắng cho đủ
+    4,5:1.
+-   Màu nào dùng làm chữ phải đạt 4,5:1, icon và viền đạt 3:1. Vàng và hồng
+    chỉ dùng làm nền khối có viền, không làm màu chữ trên nền kem.
+-   Nhãn ngắn viết hoa ("ĐANG HỌC", "BUỔI SÁNG", "XEM TUẦN", tên thứ) dùng
+    phông pixel Tiny5 (giấy phép OFL, đã kiểm đủ dấu tiếng Việt), nhỏ nhất
+    13pt; VoiceOver đọc chữ thường gốc. Tên môn, giờ, tên người, tiêu đề
+    lớn và chữ dưới thanh tab giữ Nunito.
+-   "Tăng độ tương phản" của iOS vẫn áp dụng. Vùng chạm tối thiểu 44pt.
+    Không đặt chiều cao cố định cho chỗ có chữ.
+-   Linh vật: theme cần bộ ảnh linh vật pixel riêng (7 tư thế), cũng là ảnh
+    đại diện mặc định. **Chưa làm**: hiện tạm dùng bộ Brave Explorer.
+-   Icon: giữ bộ icon hiện có. Bộ icon pixel **chưa làm**.
+
+Tiêu chí chấp nhận:
+
+-   **AC-20.5.1.** Given hồ sơ chọn Pixel Pop, When mở bất kỳ màn hình nào ở
+    chế độ Sáng hoặc Tối, Then mọi thẻ và nút góc vuông, phần nổi có viền dày
+    và bóng đặc, chữ đạt 4,5:1.
+-   **AC-20.5.2.** Given chọn một theme cũ, Then giao diện, ảnh xuất và PDF
+    giống hệt bản 1.14 (so từng điểm ảnh).
+-   **AC-20.5.3.** Given chữ hệ thống cỡ 2,0, Then không chữ nào bị cắt.
+
+Trạng thái: đã làm, có test trên Windows. **Chưa kiểm trên iPhone thật.**
+
 ### BR-21. Quản lý ảnh đại diện hồ sơ (Profile Avatar Management)
 
 Mã yêu cầu: **BR-21**. Thêm vào BRD ở phiên bản 1.2 (01/12/2026).
@@ -723,8 +868,9 @@ Mã yêu cầu: **BR-21**. Thêm vào BRD ở phiên bản 1.2 (01/12/2026).
 9.  Ảnh chỉ vào file sao lưu khi người dùng bật "Kèm ảnh đại diện"
     (mặc định bật). Khôi phục từ file có ảnh thì nạp ảnh về đúng hồ sơ.
 10. Ảnh đại diện không bao giờ nằm trong mã chia sẻ, file chia sẻ, Smart
-    Share, PDF hay ảnh thời khóa biểu xuất ra. Bản 1 không có tùy chọn bật
-    việc này.
+    Share, PDF hay ảnh thời khóa biểu xuất ra. Không có tùy chọn bật việc
+    này. (BRD 1.12 từng thêm công tắc "In kèm ảnh đại diện"; BRD 1.13 đã bỏ
+    vì trái trang chính sách quyền riêng tư và ghi chú cho người duyệt Apple.)
 11. Dữ liệu ảnh là dữ liệu cá nhân của học sinh và phải được ghi trong
     chính sách quyền riêng tư.
 
@@ -842,6 +988,9 @@ Mã yêu cầu: **BR-21**. Thêm vào BRD ở phiên bản 1.2 (01/12/2026).
     chứa dữ liệu ảnh.
 -   **AC-21.29.** Given hồ sơ có ảnh, When xuất PDF hoặc ảnh thời khóa biểu,
     Then nội dung xuất không có ảnh đại diện.
+-   **AC-21.31.** Given hồ sơ có ảnh, When mở màn Xuất và in, Then màn không
+    có công tắc nào về ảnh đại diện và tờ xuất không chứa ảnh đại diện. Test
+    khóa luật: `test/export_no_avatar_test.dart`.
 -   **AC-21.30.** Given Smart Share được triển khai ở bản sau, When tạo
     payload cho hồ sơ có ảnh, Then payload không chứa ảnh đại diện.
 
@@ -872,8 +1021,8 @@ Mã yêu cầu: **BR-21**. Thêm vào BRD ở phiên bản 1.2 (01/12/2026).
     ảnh lên và không có máy chủ nhận ảnh.
 -   Dùng bộ chọn ảnh của hệ điều hành để ứng dụng chỉ nhận đúng một ảnh
     người dùng chọn. Ứng dụng không có quyền xem các ảnh còn lại.
--   Mã chia sẻ, file chia sẻ, Smart Share, PDF và ảnh xuất luôn loại trừ ảnh
-    đại diện, nên người nhận không thấy ảnh.
+-   Mã chia sẻ, file chia sẻ và Smart Share luôn loại trừ ảnh đại diện, nên
+    người nhận không thấy ảnh. PDF và ảnh xuất cũng luôn loại trừ ảnh.
 -   File sao lưu kèm ảnh chứa ảnh cá nhân. Công tắc "Kèm ảnh đại diện" cho
     phép bỏ ảnh khỏi file; người dùng tự giữ file sao lưu ở nơi an toàn.
 -   Xóa ảnh, xóa hồ sơ, xóa toàn bộ dữ liệu hoặc gỡ ứng dụng đều xóa ảnh khỏi
@@ -1927,6 +2076,23 @@ Trạng thái: code đã làm ngày 04/12/2026, chưa chạy trên iPhone thật
 20. Hai hồ sơ hoặc hai môn trùng mã thì giữ bản đầu. Hai tiết trùng mã
     trong dữ liệu cũ được cấp mã mới khi nạp, giữ đủ tiết. Năm học hoặc học
     kỳ có ngày kết thúc trước ngày bắt đầu thì bỏ.
+21. Thông báo quan trọng (lưu chưa được, dữ liệu cũ không đọc được, khung
+    giờ hỏng đã bị bỏ) hiện thành một dải báo cố định ở đầu màn hình, kèm
+    icon và nút "Đã hiểu" cao tối thiểu 44pt. Dải báo không tự tắt, chỉ mất
+    khi người dùng bấm nút. VoiceOver đọc ngay khi dải báo hiện. Nhiều thông
+    báo cùng lúc thì xếp hàng và hiện lần lượt, không bỏ thông báo nào. Không
+    dùng hộp thoại lúc mở app. Các SnackBar xác nhận thành công ("Đã xuất",
+    "Đã đổi giao diện"...) giữ nguyên vì không mang thông tin quan trọng
+    (BRD 1.8).
+22. Bảng nhập liệu đóng được bằng nút Hủy (đặt bên trái), vuốt xuống, chạm
+    ra ngoài và phím Back. Mọi cách đóng đi qua cùng một chỗ: form chưa sửa
+    thì đóng ngay; form đã sửa thì hỏi "Bỏ thay đổi?" với hai nút "Bỏ" và
+    "Tiếp tục sửa". Chọn "Tiếp tục sửa" thì bảng còn nguyên chữ đã gõ. "Đã
+    sửa" tính theo các ô nhập chữ trong form; form có thay đổi không phải
+    chữ (chọn ngày, công tắc) có thể khai báo thêm (BRD 1.8). Hiện chưa
+    form nào khai báo thêm: nếu người dùng chỉ đổi ô chọn mà không gõ chữ
+    rồi vuốt xuống thì bảng đóng ngay, không hỏi. Chờ chủ dự án quyết có
+    nối thêm hay không.
 
 ## 8. Yêu cầu phi chức năng cấp BRD
 
@@ -2023,6 +2189,39 @@ Specification.
     đa 1,3 lần như nhãn của nó.
 -   Nhãn VoiceOver của nút tích (bài tập, đồ dùng) có tên mục được tích.
     Ô ngày ở màn Hôm nay đọc đủ ngày.
+-   Tiêu đề trang (Lịch học, Việc cần làm, Khác) không bị bóp nhỏ hơn chữ
+    thân bài khi chữ hệ thống lớn. Thứ tự: vừa một dòng thì giữ 30pt; thu
+    nhẹ để giữ một dòng, không dưới 26pt (ở cỡ chữ thường tiêu đề trông
+    giống hệt bản cũ); chữ lớn thì xuống 2 dòng (hiếm khi 3 dòng, ở màn 320pt với chữ x3), ngắt theo từ, tiêu
+    đề nhiều từ không nhỏ hơn 20pt (trước khi nhân hệ số chữ hệ thống),
+    luôn lớn hơn chữ thân bài 17pt. Chỉ khi một từ đơn không vừa chiều
+    ngang thì mới thu nhỏ dưới mức đó, và không gãy giữa chữ. Đo ở màn rộng
+    320, 375, 430pt và chữ x1, x2, x3, x3,12 (BRD 1.8). Còn sót: từ đơn rất
+    dài như "Schedule" ở màn 320pt với chữ x3 vẫn nhỏ hơn chữ thân bài
+    (khoảng 0,8 lần), vì không được gãy giữa chữ. Không tệ hơn bản cũ.
+-   Khi máy bật "Tăng độ tương phản": đường kẻ và viền thẻ đậm lên, đạt
+    ít nhất 3:1 so với cả nền thẻ và nền trang ở cả 3 theme, sáng và tối;
+    chữ phụ dùng màu chữ chính. Các màu còn lại của theme giữ nguyên.
+    Khi máy bật "Giảm chuyển động": đổi theme tức thì (không chuyển mượt).
+    (Hiệu ứng lấp lánh khi chạm đã bỏ hẳn ở BRD 1.10, không còn phụ thuộc
+    cài đặt này.) Hai cài đặt này được đọc lại khi người dùng đổi lúc app
+    đang mở (BRD 1.8).
+-   Màu nhấn của theme chỉ dùng cho thứ bấm được (tab đang chọn, nút, chữ
+    liên kết như "Xem tuần"). Chữ trạng thái không bấm được, như dòng
+    "Đang học: ..." ở thẻ Trang chủ hay nhãn "Đang dùng" của năm học, dùng
+    màu chữ thường. Không dùng một màu cho hai nghĩa khác nhau (BRD 1.10).
+-   Công tắc (Switch) và hộp xác nhận (xóa, thay thế, khôi phục) thích ứng
+    theo nền tảng: iPhone và iPad vẽ kiểu iOS, nền tảng khác vẽ kiểu
+    Material. Công tắc bật trên iOS vẫn mang màu chủ đạo của theme (đạt 3:1
+    so với nền thẻ). Hộp xác nhận kiểu iOS luôn có nút Hủy bên trái, nút xóa
+    không phải nút mặc định, chạm ra ngoài hộp là Hủy; chữ hai nút đạt 4,5:1
+    trên nền xấu nhất của hộp (nền hộp iOS bán trong suốt và làm mờ phía sau, trái nguyên tắc "nền đặc, không blur"; chờ chủ sản phẩm quyết). Hộp có ô nhập,
+    bộ chọn giờ hoặc danh sách chọn vẫn là hộp Material (BRD 1.10).
+-   Chạm không có hiệu ứng gợn sóng kiểu Android. Phản hồi khi nhấn giữ là
+    một lớp màu nhẹ (8% màu chữ) phủ lên dòng đang nhấn; chữ trên lớp phủ
+    vẫn đạt 4,5:1 ở cả 6 bảng màu (BRD 1.10).
+-   Icon tab "Khác" rỗng khi không chọn, đặc khi chọn, như ba tab còn lại
+    (BRD 1.10).
 
 ## 9. Ngoài phạm vi đã chốt của Giai đoạn 1
 
@@ -2292,4 +2491,4 @@ tên giáo viên viết tắt không dùng để nhận diện ai.
 
 ------------------------------------------------------------------------
 
-**Kết thúc BRD -- Version 1.7, Giai đoạn 1**
+**Kết thúc BRD -- Version 1.16, Giai đoạn 1**

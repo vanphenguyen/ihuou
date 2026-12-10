@@ -61,9 +61,8 @@ class RemindersScreen extends StatelessWidget {
       TestNotificationResult.denied => l10n.remindersTestDenied,
       TestNotificationResult.unavailable => l10n.remindersTestUnavailable,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Chọn giờ nhắc trong ngày.
@@ -170,7 +169,7 @@ class RemindersScreen extends StatelessWidget {
                   AppRow(
                     title: l10n.remindersNextLesson,
                     subtitle: l10n.remindersNextLessonHelp,
-                    trailing: Switch(
+                    trailing: Switch.adaptive(
                       value: r.nextLesson,
                       onChanged: (v) =>
                           _toggle(r.copyWith(nextLesson: v), turnOn: v),
@@ -190,9 +189,8 @@ class RemindersScreen extends StatelessWidget {
                           _Choice(
                             label: l10n.remindersMinutesBefore(m),
                             selected: r.nextLessonMinutesBefore == m,
-                            onTap: () => _save(
-                              r.copyWith(nextLessonMinutesBefore: m),
-                            ),
+                            onTap: () =>
+                                _save(r.copyWith(nextLessonMinutesBefore: m)),
                           ),
                       ],
                     ),
@@ -206,7 +204,7 @@ class RemindersScreen extends StatelessWidget {
                 children: [
                   AppRow(
                     title: l10n.remindersTomorrow,
-                    trailing: Switch(
+                    trailing: Switch.adaptive(
                       value: r.tomorrowSchedule,
                       onChanged: (v) =>
                           _toggle(r.copyWith(tomorrowSchedule: v), turnOn: v),
@@ -237,7 +235,7 @@ class RemindersScreen extends StatelessWidget {
                 children: [
                   AppRow(
                     title: l10n.remindersHomework,
-                    trailing: Switch(
+                    trailing: Switch.adaptive(
                       value: r.homeworkDue,
                       onChanged: (v) =>
                           _toggle(r.copyWith(homeworkDue: v), turnOn: v),
@@ -281,15 +279,13 @@ class RemindersScreen extends StatelessWidget {
                 children: [
                   AppRow(
                     title: l10n.remindersExams,
-                    trailing: Switch(
+                    trailing: Switch.adaptive(
                       value: r.exams,
                       onChanged: (v) =>
                           _toggle(r.copyWith(exams: v), turnOn: v),
                     ),
-                    onTap: () => _toggle(
-                      r.copyWith(exams: !r.exams),
-                      turnOn: !r.exams,
-                    ),
+                    onTap: () =>
+                        _toggle(r.copyWith(exams: !r.exams), turnOn: !r.exams),
                   ),
                   if (r.exams)
                     _ChoiceRow(
@@ -312,7 +308,7 @@ class RemindersScreen extends StatelessWidget {
                 children: [
                   AppRow(
                     title: l10n.remindersChanges,
-                    trailing: Switch(
+                    trailing: Switch.adaptive(
                       value: r.scheduleChanges,
                       onChanged: (v) =>
                           _toggle(r.copyWith(scheduleChanges: v), turnOn: v),
@@ -357,11 +353,28 @@ class RemindersScreen extends StatelessWidget {
               // Lần đặt nhắc gần nhất bị lỗi (A3): một dòng nhỏ để lần sau tìm
               // được nguyên nhân trên máy thật. Không hiện khi mọi thứ trót lọt.
               if (controller.reminderIssue != null) ...[
-                _IssueLine(
-                  text: _issueText(l10n, controller.reminderIssue!),
-                ),
+                _IssueLine(text: _issueText(l10n, controller.reminderIssue!)),
                 const SizedBox(height: Insets.lg),
               ],
+
+              // Âm nhắc: âm vui nhộn của iHuou hay âm mặc định của iPhone.
+              RowGroup(
+                children: [
+                  AppRow(
+                    title: l10n.remindersSoundTitle,
+                    subtitle: l10n.remindersSoundHelp,
+                    leading: const Icon(Icons.music_note_outlined),
+                    trailing: Switch.adaptive(
+                      value: controller.customReminderSound,
+                      onChanged: controller.setCustomReminderSound,
+                    ),
+                    onTap: () => controller.setCustomReminderSound(
+                      !controller.customReminderSound,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Insets.lg),
 
               // Thử thông báo ngay trên máy này.
               RowGroup(
@@ -446,8 +459,7 @@ class _ChoiceRow extends StatelessWidget {
 /// Chữ cho dòng lỗi đặt nhắc (A3). `total` bằng 0 nghĩa là lỗi xảy ra trước khi
 /// đặt được lời nhắc nào (khai báo plugin, hủy lời nhắc cũ), không phải lỗi của
 /// từng lời nhắc.
-String _issueText(AppLocalizations l10n, ReminderIssue issue) =>
-    issue.total > 0
+String _issueText(AppLocalizations l10n, ReminderIssue issue) => issue.total > 0
     ? l10n.remindersIssueSome(issue.failed, issue.total, issue.message)
     : l10n.remindersIssueSetup(issue.message);
 

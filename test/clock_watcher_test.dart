@@ -187,5 +187,94 @@ void main() {
       final l = AppLocalizations.of(tester.element(find.byType(Scaffold)));
       expect(find.text(l.noticeDataRecovered), findsOneWidget);
     });
+
+    testWidgets('thông báo không tự tắt: còn sau 20 giây, chỉ mất khi bấm Đã hiểu', (
+      tester,
+    ) async {
+      _freshPrefs();
+      final store = _Flaky();
+      final c = _make(store, NotificationService(enabled: false));
+      await c.restore(SampleData.appData(today: const DateKey(2026, 11, 23)));
+      await tester.pumpWidget(
+        wrapApp(
+          NoticeHost(controller: c, child: const Scaffold(body: SizedBox())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+
+      store.failSave = true;
+      await expectLater(c.setTheme('bloom'), throwsA(isA<StateError>()));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(l.noticeSaveFailed), findsOneWidget);
+
+      // Giả lập 20 giây (lâu hơn mọi SnackBar cũ): dải báo phải còn nguyên.
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pump(const Duration(seconds: 20));
+      expect(find.text(l.noticeSaveFailed), findsOneWidget);
+      expect(find.text(l.noticeAcknowledge), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+
+      // Nút đủ 44pt và dải báo là vùng đọc tự động của VoiceOver.
+      expect(
+        tester.getSize(find.byType(OutlinedButton)).height,
+        greaterThanOrEqualTo(44),
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.liveRegion == true,
+        ),
+        findsWidgets,
+      );
+
+      await tester.tap(find.text(l.noticeAcknowledge));
+      await tester.pump();
+      expect(find.text(l.noticeSaveFailed), findsNothing);
+      expect(find.text(l.noticeAcknowledge), findsNothing);
+    });
+
+    testWidgets('nhiều thông báo cùng lúc: xếp hàng, hiện lần lượt, không mất cái nào', (
+      tester,
+    ) async {
+      _freshPrefs();
+      final store = _Flaky();
+      final c = _make(store, NotificationService(enabled: false));
+      await c.restore(SampleData.appData(today: const DateKey(2026, 11, 23)));
+      await tester.pumpWidget(
+        wrapApp(
+          NoticeHost(controller: c, child: const Scaffold(body: SizedBox())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+
+      // Thông báo thứ nhất: lưu lỗi.
+      store.failSave = true;
+      await expectLater(c.setTheme('bloom'), throwsA(isA<StateError>()));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(l.noticeSaveFailed), findsOneWidget);
+
+      // Thông báo thứ hai đến khi thứ nhất còn đang hiện: dữ liệu cũ hỏng.
+      await SharedPreferencesAsync().setString(AppStore.dataKey, 'hong {{{');
+      await c.load();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(l.noticeSaveFailed), findsOneWidget);
+      expect(find.text(l.noticeDataRecovered), findsNothing);
+
+      // Bấm Đã hiểu: thông báo thứ nhất mất, thứ hai hiện ra.
+      await tester.tap(find.text(l.noticeAcknowledge));
+      await tester.pump();
+      expect(find.text(l.noticeSaveFailed), findsNothing);
+      expect(find.text(l.noticeDataRecovered), findsOneWidget);
+
+      // Bấm lần nữa: hết thông báo.
+      await tester.tap(find.text(l.noticeAcknowledge));
+      await tester.pump();
+      expect(find.text(l.noticeDataRecovered), findsNothing);
+      expect(find.text(l.noticeAcknowledge), findsNothing);
+    });
   });
 }

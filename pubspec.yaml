@@ -20,6 +20,12 @@ dependencies:
   # nếu không `flutter analyze` báo lỗi và CI không qua.
   material_ui: ^1.11.1
 
+  # Bộ widget kiểu iOS (`package:flutter/cupertino.dart` cũng bị khai tử từ
+  # Flutter 3.50). `material_ui` đã kéo gói này vào sẵn (cùng phiên bản trong
+  # pubspec.lock); khai báo trực tiếp để dùng `CupertinoDialogAction` cho hộp
+  # xác nhận và đặt màu theme cho công tắc trên iOS (Đợt 2, mục 2.2).
+  cupertino_ui: ^1.1.7
+
   # Định dạng ngày, giờ và số theo ngôn ngữ (BRD 8.6).
   intl: any
 
@@ -76,6 +82,9 @@ flutter:
     # Linh vật theo theme (1..7 là các tư thế, xem lib/style/mascot.dart).
     - assets/mascot/bloom/
     - assets/mascot/explorer/
+    # Âm lời nhắc vui nhộn (BR-07). Sinh bằng tool/make_reminder_sound.py;
+    # lúc mở app được chép sang Library/Sounds (lib/services/reminder_sound.dart).
+    - assets/sounds/
 
   fonts:
     # Nunito: chữ bo tròn, thân thiện với học sinh, có đủ dấu tiếng Việt.
@@ -91,6 +100,12 @@ flutter:
           weight: 800
         - asset: assets/fonts/Nunito-900.ttf
           weight: 900
+    # Tiny5: phông pixel cho nhãn ngắn viết hoa của theme Pixel Pop. Có đủ dấu
+    # tiếng Việt (đã kiểm cmap 201/201 ký tự). Bản tĩnh tách từ phông biến thiên
+    # gốc ở trục mặc định. Giấy phép OFL, bản gốc trong assets/fonts/OFL-Tiny5.txt.
+    - family: Tiny5
+      fonts:
+        - asset: assets/fonts/Tiny5-Regular.ttf
 
 # Biểu tượng app. Sửa ảnh trong assets/icon/ rồi chạy: dart run flutter_launcher_icons
 flutter_launcher_icons:

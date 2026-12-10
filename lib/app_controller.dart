@@ -268,6 +268,8 @@ class AppController extends ChangeNotifier {
     // Lời nhắc của MỌI hồ sơ (phụ huynh hay tạo hồ sơ cho nhiều con), không chỉ
     // hồ sơ đang mở. Widget thì vẫn chỉ theo hồ sơ đang mở.
     final before = _notifications.lastIssue;
+    // Âm lời nhắc (âm vui nhộn của iHuou hay âm mặc định của iPhone).
+    _notifications.useCustomSound = _data.settings.customReminderSound;
     await _notifications.reschedule(
       _data.profiles,
       languageCode: _data.settings.languageCode,
@@ -397,6 +399,17 @@ class AppController extends ChangeNotifier {
     ),
   );
 
+  /// Âm lời nhắc đang chọn (xem [setCustomReminderSound]).
+  bool get customReminderSound => _data.settings.customReminderSound;
+
+  /// Chọn âm lời nhắc: true là âm vui nhộn của iHuou, false là âm mặc định của
+  /// iPhone. Đi qua [_commit] nên lời nhắc đã xếp được đặt lại với âm mới.
+  Future<void> setCustomReminderSound(bool on) => _commit(
+    _data.copyWith(
+      settings: _data.settings.copyWith(customReminderSound: on),
+    ),
+  );
+
   Future<void> markWelcomeSeen() async {
     await _commit(
       _data.copyWith(settings: _data.settings.copyWith(seenWelcome: true)),
@@ -472,6 +485,7 @@ class AppController extends ChangeNotifier {
   /// Kết quả cũng cập nhật [notificationPermission], để màn Nhắc nhở hiện
   /// đúng khung "thông báo đang bị tắt" nếu iPhone từ chối.
   Future<TestNotificationResult> sendTestNotification() async {
+    _notifications.useCustomSound = _data.settings.customReminderSound;
     final result = await _notifications.sendTest(
       languageCode: _data.settings.languageCode,
     );

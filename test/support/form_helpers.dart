@@ -6,16 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'harness.dart';
 
 /// Tìm [text] chỉ bên trong bảng nhập đang mở.
-Finder inSheet(String text) => find.descendant(
-  of: find.byType(BottomSheet),
-  matching: find.text(text),
-);
+Finder inSheet(String text) =>
+    find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
 
 /// Cuộn bảng nhập cho tới khi [f] nằm trọn trong màn hình.
 Future<void> showInSheet(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
-  final screenH = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+  final screenH =
+      tester.view.physicalSize.height / tester.view.devicePixelRatio;
   final sc = find.descendant(
     of: find.byType(BottomSheet),
     matching: find.byType(Scrollable),
@@ -80,12 +79,8 @@ void expectCancelOnTop(WidgetTester tester) {
   expect(cancel.hitTestable(), findsOneWidget, reason: 'nút Hủy bị che');
 }
 
-/// Chạm ra vùng tối phía trên bảng: bảng phải còn mở.
-Future<void> expectNotDismissedByOutsideTap(WidgetTester tester) async {
-  await tester.tapAt(const Offset(187, 8));
-  await tester.pumpAndSettle();
-  expect(sheetOpen(), isTrue, reason: 'chạm ra ngoài làm đóng bảng');
-}
+// Đã bỏ `expectNotDismissedByOutsideTap`: từ đợt 1.3 chạm ra ngoài đóng được
+// bảng (hỏi xác nhận nếu đã sửa). Test mới ở test/form_sheet_dismiss_test.dart.
 
 /// Có câu lỗi [message] trong bảng.
 void expectSheetError(String message) =>
@@ -120,10 +115,9 @@ Future<void> pickDateInDialog(
 Future<void> enterTime(WidgetTester tester, int h, int m) async {
   final dialog = find.byType(TimePickerDialog);
   expect(dialog, findsOneWidget, reason: 'bộ chọn giờ chưa mở');
-  await tester.tap(find.descendant(
-    of: dialog,
-    matching: find.byIcon(Icons.keyboard_outlined),
-  ));
+  await tester.tap(
+    find.descendant(of: dialog, matching: find.byIcon(Icons.keyboard_outlined)),
+  );
   await tester.pumpAndSettle();
   final fields = find.descendant(of: dialog, matching: find.byType(TextField));
   await tester.enterText(fields.at(0), '$h');

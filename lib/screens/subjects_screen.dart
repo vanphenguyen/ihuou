@@ -149,15 +149,12 @@ class SubjectsScreen extends StatelessWidget {
               children: [
                 // Tên môn do người dùng nhập: hiện nguyên văn, không dịch.
                 Text(subject.name, style: text.bodyLarge),
-                if (subject.shortName != null &&
-                    subject.shortName!.isNotEmpty)
+                if (subject.shortName != null && subject.shortName!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       subject.shortName!,
-                      style: text.bodySmall?.copyWith(
-                        color: t.secondaryLabel,
-                      ),
+                      style: text.bodySmall?.copyWith(color: t.secondaryLabel),
                     ),
                   ),
                 if (details.isNotEmpty)
@@ -165,9 +162,7 @@ class SubjectsScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       details.join(' · '),
-                      style: text.bodySmall?.copyWith(
-                        color: t.secondaryLabel,
-                      ),
+                      style: text.bodySmall?.copyWith(color: t.secondaryLabel),
                     ),
                   ),
                 Padding(
@@ -176,9 +171,7 @@ class SubjectsScreen extends StatelessWidget {
                     l10n.subjectsInUse(
                       controller.lessonsUsingSubject(subject.id),
                     ),
-                    style: text.labelMedium?.copyWith(
-                      color: t.secondaryLabel,
-                    ),
+                    style: text.labelMedium?.copyWith(color: t.secondaryLabel),
                   ),
                 ),
               ],
@@ -270,6 +263,22 @@ const List<Color> _palette = [
   AppleColors.brownLight,
 ];
 
+/// Tên màu cho VoiceOver, theo đúng thứ tự của [_palette]. Là nhãn giao diện
+/// nên có dịch; tên môn do người dùng nhập thì không dịch.
+String _paletteName(AppLocalizations l10n, int index) => switch (index) {
+  0 => l10n.subjectColorBlue,
+  1 => l10n.subjectColorIndigo,
+  2 => l10n.subjectColorTeal,
+  3 => l10n.subjectColorMint,
+  4 => l10n.subjectColorGreen,
+  5 => l10n.subjectColorYellow,
+  6 => l10n.subjectColorOrange,
+  7 => l10n.subjectColorRed,
+  8 => l10n.subjectColorPink,
+  9 => l10n.subjectColorPurple,
+  _ => l10n.subjectColorBrown,
+};
+
 /// Biểu mẫu thêm hoặc sửa một môn học.
 class _SubjectForm extends StatefulWidget {
   const _SubjectForm({required this.controller, this.subject});
@@ -342,41 +351,49 @@ class _SubjectFormState extends State<_SubjectForm> {
           spacing: Insets.sm,
           runSpacing: Insets.sm,
           children: [
-            for (final c in _palette)
-              InkWell(
+            for (final (i, c) in _palette.indexed)
+              Semantics(
+                button: true,
+                selected: c.toARGB32() == _color,
+                label: _paletteName(l10n, i),
+                // Chỉ đọc nhãn này, không đọc thêm dấu tích trang trí bên trong.
+                excludeSemantics: true,
                 onTap: () => setState(() => _color = c.toARGB32()),
-                customBorder: const CircleBorder(),
-                child: SizedBox(
-                  // Ô chọn màu không chứa chữ nên cỡ cố định 44pt là đúng vùng
-                  // bấm tối thiểu của Apple.
-                  width: Insets.minTouch,
-                  height: Insets.minTouch,
-                  child: Center(
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: c,
-                        shape: CircleBorder(
-                          side: BorderSide(
-                            color: c.toARGB32() == _color
-                                ? t.label
-                                : Colors.transparent,
-                            width: 2,
+                child: InkWell(
+                  onTap: () => setState(() => _color = c.toARGB32()),
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    // Ô chọn màu không chứa chữ nên cỡ cố định 44pt là đúng vùng
+                    // bấm tối thiểu của Apple.
+                    width: Insets.minTouch,
+                    height: Insets.minTouch,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: c,
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: c.toARGB32() == _color
+                                  ? t.label
+                                  : Colors.transparent,
+                              width: 2,
+                            ),
                           ),
                         ),
-                      ),
-                      child: SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: c.toARGB32() == _color
-                            // Màu dấu tích phải đọc được trên chính ô màu môn
-                            // (ô vàng với dấu tích hồng nhạt chỉ đạt khoảng
-                            // 1,3:1), nên chỉnh theo màu ô, không dùng cứng.
-                            ? Icon(
-                                Icons.check,
-                                size: 16,
-                                color: readableOn(t.onAccent, c, min: 3),
-                              )
-                            : null,
+                        child: SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: c.toARGB32() == _color
+                              // Màu dấu tích phải đọc được trên chính ô màu môn
+                              // (ô vàng với dấu tích hồng nhạt chỉ đạt khoảng
+                              // 1,3:1), nên chỉnh theo màu ô, không dùng cứng.
+                              ? Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: readableOn(t.onAccent, c, min: 3),
+                                )
+                              : null,
+                        ),
                       ),
                     ),
                   ),
@@ -446,8 +463,10 @@ class _SubjectFormState extends State<_SubjectForm> {
   }
 }
 
-const _viFrom = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
-const _viTo = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
+const _viFrom =
+    'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+const _viTo =
+    'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
 
 /// Khóa so tên môn: bỏ khoảng trắng thừa, không phân biệt hoa thường và dấu
 /// tiếng Việt, để "toan " và "Toán" bị coi là trùng (F-11).

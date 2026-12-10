@@ -3,6 +3,239 @@
 Ghi theo ngày, mới nhất ở trên. Số phiên bản dùng dạng `x.y.z+build`, trong đó
 `build` do Codemagic tự sinh theo giờ UTC.
 
+## Đợt 10/12/2026: ảnh App Store 4 giao diện và ảnh cho phụ huynh
+
+Đặc tả: BRD 1.16 (mục 2.3). Chỉ đổi ảnh và chữ trên trang store, không đổi chức năng của app. Trạng thái: ảnh và
+chữ đã làm xong; **chưa tải lên App Store Connect, chưa kiểm trên iPhone thật**. Phần chụp ảnh và công cụ do một
+phiên AI khác làm; phiên đó ngừng ghi file sau 10:31 khi chưa sửa xong tài liệu (không rõ vì sao), nên phần chữ tài liệu do phiên review hoàn tất.
+
+- **42 ảnh chụp lại** (3 cỡ máy x 2 ngôn ngữ x 7 ảnh), đúng kích thước, hệ RGB, không kênh alpha. Dòng trạng
+  thái thẻ đầu Trang chủ giờ là chữ đen (đợt HIG 2), thanh tab có icon "Khác" mới.
+- **Ảnh số 2 mới: "Mỗi con một hồ sơ"** cho phụ huynh. Dùng hồ sơ bịa Hoàng Minh Khôi (lớp 4A, Tiểu học Sao Mai),
+  chỉ có trong `tool/screenshots_test.dart`, không thêm vào `SampleData`. Hai hồ sơ hiện linh vật, không dùng mặt thật.
+- **Ảnh chọn giao diện (nay là ảnh số 7)**: tiêu đề "Bốn giao diện" / "Four looks". Trên iPhone bốn thẻ không vừa
+  một màn hình, nên công cụ chụp cuộn danh sách để đọc được tên cả bốn; thẻ Pixel Pop thấy phần đầu, hai ô xem
+  trước bị cắt đáy. Trên iPad thấy đủ.
+- **Khuôn mặt thật** chỉ ở ảnh số 1 (BR-21). Chưa duyệt từng ảnh trong 42 ảnh ở kích thước đầy đủ.
+- **Chữ "3 giao diện" và "6 ảnh"** đã sửa thành 4 giao diện và 7 ảnh ở `docs/app-store/listing.md` (kể cả ghi chú
+  cho người duyệt Apple), `review-fields.md`, `docs/APP_STORE.md`, `aso-review.md`, BRD dòng 7 và chú thích
+  `lib/screens/theme_picker_screen.dart`. Đã đếm lại ký tự mô tả: EN 2369/4000, VI 2275/4000.
+- **Công cụ:** `tool/screenshots_test.dart` nạp phông Tiny5 và dựng hồ sơ bịa; `tool/check_shots.py` đọc biến
+  `STORE_SHOTS_RAW`; `tool/make_store_shots.py` có thứ tự 7 ảnh và không còn tạo ảnh gộp quá 2000 px.
+- **Lỗi xem ảnh:** công cụ xem ảnh báo `IMAGE_DIMENSION_EXCEEDED` và làm hỏng cuộc trò chuyện nếu một cạnh ảnh
+  quá 3000 px. Trong repo có ba ảnh gộp xem nhanh vượt mức này (rộng 3058, 3065 và 4885 px); chưa xác nhận
+  đó là ảnh gây lỗi lần này. Nay ảnh gộp tối đa 2000 px.
+- **`CLAUDE.md`:** mục "Ảnh App Store" sửa thành `1..7.png` kèm thứ tự 7 ảnh, lệnh chụp lại ghi ảnh thô ra
+  ngoài repo (`RAW_DIR`, `STORE_SHOTS_RAW`) và giữ `AVATAR_SRC`; thêm mục "Xem ảnh an toàn" (không mở ảnh có
+  cạnh trên 3000 px, thu nhỏ trước).
+- **Script xem ảnh an toàn:** `tool/view_safe.py` (mới, trong repo). Thu nhỏ ảnh về tối đa 1600 px, ghi bản sao ra
+  `D:\WORK\AI\tools\tmp\view-safe` (ngoài repo), không sửa ảnh gốc. Chạy từ thư mục gốc dự án:
+  `python -X utf8 tool/view_safe.py <ảnh>`. `CLAUDE.md` trỏ tới script này. Đã chạy thử: hai ảnh thu nhỏ đúng,
+  ảnh gốc không đổi (so mã băm).
+- **Chưa làm:** tải ảnh và chữ lên App Store Connect; thử Pixel Pop (chữ pixel, các con số) trên iPhone thật.
+
+## Đợt 09/12/2026 (5): theme Pixel Pop
+
+Đặc tả: BRD 1.15 (BR-20 mục 20.5, BR-12). Trạng thái: đã làm, có test trên Windows, đã xem ảnh các màn
+(Sáng và Tối), ảnh xuất và PDF (chuyển thành ảnh) bằng mắt trên máy tính. **Chưa kiểm trên iPhone thật,
+chưa in ra giấy.**
+
+- **Token hình dạng** (`lib/style/tokens.dart`): `ThemeShape` (bo góc, viền thường/nổi, bóng đặc, phông
+  nhãn, nền lưới chấm, ô môn đặc), `BlockBorder` (góc vuông + bóng đặc không mờ), `inkOnColor` (chữ đen
+  hoặc trắng trên ô màu). Mặc định `ThemeShape.rounded` bằng đúng giá trị cũ.
+- **Theme `pixel`** thêm ở cuối `ThemeCatalog.all` (`lib/style/themes.dart`), nhóm Playful. Màu theo
+  `neo_lib.py` bản 2. `primary` là màu mực để làm chữ đạt 4,5:1; vàng chỉ làm khối nền.
+- **Phông pixel Tiny5** (OFL, `assets/fonts/Tiny5-Regular.ttf`, giấy phép `assets/fonts/OFL-Tiny5.txt`):
+  đã kiểm cmap đủ 201/201 ký tự tiếng Việt cần dùng.
+- **Màn hình**: Trang chủ (thẻ vàng, dải ngày, mỗi tiết một thẻ), Lịch học ngày và tuần, Việc cần làm,
+  Khác, Chọn theme (có mô tả ngắn), các nút chọn trong form, thanh tab, ô nhập, hộp thoại. Ba theme cũ
+  đi đúng đường vẽ cũ.
+- **Xuất**: `ExportSheet` và `buildTimetablePdf` có kiểu khối; `ExportInk` có trường mới, mặc định giữ
+  kết quả cũ. PDF nhúng Tiny5, bóng vẽ bằng hình chữ nhật lệch.
+- **Linh vật**: tạm dùng bộ Brave Explorer qua `MascotArt.setByTheme` (bộ pixel chưa làm).
+- **Kiểm tra**: ba theme cũ so từng điểm ảnh với ảnh gốc: 73/73 giống hệt (ảnh 4 thẻ, Chọn theme, tờ
+  xuất PNG, PDF). Test mới `test/pixel_theme_test.dart`. Thêm `pixel` vào `tool/mockup/palette_check.py`
+  (0 cặp trượt). Công cụ chụp ảnh mới `tool/pixel_shots_test.dart`.
+
+## Đợt 09/12/2026 (4): ảnh xuất một ngày dùng khổ dọc
+
+Đặc tả: BRD 1.14 (BR-12). Ảnh một ngày hẹp lại còn 380 (trước là 640 như bản tuần nên thừa chỗ trống); ảnh cả tuần giữ 640. PDF một ngày vốn đã là A4 dọc. Đã xem ảnh tiếng Việt và tiếng Anh bằng mắt; **chưa kiểm trên iPhone thật**.
+
+## Đợt 09/12/2026 (3): sửa lỗi in thời khóa biểu
+
+Đặc tả: BRD 1.13 (BR-12, BR-21). Trạng thái: đã làm, có test trên Windows, đã xem ảnh PNG (cả chế độ Tối)
+và PDF tuần, PDF ngày bằng mắt trên máy tính. **Chưa kiểm trên iPhone thật, chưa in ra giấy.**
+
+- **A. Bỏ công tắc "In kèm ảnh đại diện"** (thêm ở đợt 2). Ảnh và PDF không bao giờ kèm ảnh đại diện, khớp
+  BR-21, `CLAUDE.md`, `web/privacy.html` và ghi chú cho người duyệt Apple. Xóa hai chuỗi khỏi `.arb`. Góc
+  tờ ảnh luôn là linh vật của theme. Test khóa luật: `test/export_no_avatar_test.dart`.
+- **B. Màu bản in luôn Sáng.** PDF và tờ ảnh dùng bảng màu Sáng của theme dù iPhone ở chế độ Tối (màu nhấn
+  bản Tối chỉ đạt 1,8 đến 2,4:1 trên giấy trắng). Hàm `exportInkFor` ở `lib/logic/export_table.dart`. Test:
+  `test/export_ink_test.dart` (3 theme, đạt 4,5:1).
+- **C. Hết gãy chữ ở bản tiếng Anh.** Giờ học ghi hai dòng (bắt đầu, kết thúc), tiêu đề cột ngày hai dòng,
+  từ nào không vừa cột thì thu nhỏ chữ (không đổi `_sheetWidth` 640). Test: `test/export_sheet_wrap_test.dart`
+  (tiếng Anh và Việt, chữ x1 và x1,3).
+- **D. Ô màu phủ kín hàng.** Ảnh dùng `TableCellVerticalAlignment.intrinsicHeight`, PDF dùng `full`.
+- **Thêm:** PDF tuần ngang bị thừa một trang trắng do khoảng cách sau bảng cuối; đã bỏ. Cột đầu PDF cố định
+  52pt để bảng sáng và chiều thẳng cột.
+- **Công cụ xem thử** (không vào app): `tool/export_preview_test.dart` (ảnh, Sáng và Tối),
+  `tool/export_pdf_preview_test.dart` (PDF).
+
+## Đợt 09/12/2026 (2): làm lại giao diện ảnh và PDF thời khóa biểu
+
+Đặc tả: BRD 1.12 (BR-12, BR-21). Chủ dự án chê bản xuất cũ xấu so với ảnh mẫu. Trạng thái: đã làm, có test
+trên Windows; **chưa kiểm trên iPhone thật, chưa kiểm in ra giấy**.
+
+- **Bố cục mới** (ảnh PNG và PDF giống nhau): tiêu đề lớn màu theme, nhãn lớp và tuần dạng viên thuốc, mỗi
+  buổi một bảng bo góc có nhãn riêng, ô môn tô màu nhạt theo màu môn, tên giáo viên dưới tên môn, tiết nghỉ
+  gạch ngang kèm chữ "Nghỉ". Nền chuyển màu nhẹ theo theme, linh vật ở góc.
+- **Ảnh đại diện:** công tắc mới "In kèm ảnh đại diện", mặc định tắt, chỉ hiện khi hồ sơ có ảnh. Ảnh nằm ở
+  góc phần đầu tờ, không đè lên bảng. Mã chia sẻ vẫn không có ảnh.
+- **Tách file:** dữ liệu bảng ở `lib/logic/export_table.dart`, tờ vẽ ở `lib/widgets/export_sheet.dart`, PDF ở
+  `lib/services/export_pdf.dart`. `export_screen.dart` chỉ còn màn hình.
+- **Kiểm:** `test/export_pdf_test.dart` mới; `flutter analyze` sạch; `flutter test` 865 test qua. Công cụ xem
+  thử: `tool/export_preview_test.dart`.
+
+## Đợt 09/12/2026: ASO cho App Store Việt Nam (phụ huynh và học sinh lớp 1 đến 12)
+
+Đặc tả: BRD 1.11 (mục 2.3). Chỉ đổi chữ trên trang store, không đổi chức năng của app. Trạng thái: đã sửa
+tài liệu; **chưa dán lên App Store Connect**, chưa có số liệu tìm kiếm thật vì app chưa lên store. Phép thử
+trên App Store Việt Nam ngày 09/12 (gợi ý tìm kiếm của Apple và danh sách app đứng đầu) nằm trong
+[docs/app-store/aso-review.md](docs/app-store/aso-review.md).
+
+- **Tên tiếng Việt:** `iHuou: Thời khóa biểu học sinh` (30/30), thay cho `iHuou: Lịch học của em`. Lý do:
+  "thời khóa biểu" là cụm có trong gợi ý tìm kiếm của Apple, trước đó chỉ nằm ở ô từ khóa. Nếu App Store
+  Connect báo quá dài thì dùng `iHuou: Thời khóa biểu` (21/30). Tên tiếng Anh giữ `iHuou: School Planner`.
+- **Phụ đề tiếng Việt:** `Lịch học, bài tập, nhắc nhở` (27/30). "Kiểm tra" chuyển xuống ô từ khóa.
+- **Từ khóa:** viết lại cả hai ngôn ngữ, mỗi ô 99/100 ký tự, không lặp từ với tên và phụ đề. Bản tiếng Việt
+  cũ lặp 35 ký tự. Thêm "phụ huynh", "tiểu", "thcs", "thpt", "lớp"; bỏ "bilingual", "pupil".
+- **Quảng bá và mô tả:** nói rõ "lớp 1 đến 12", thêm mục "Dành cho phụ huynh" (mỗi con một hồ sơ, biết
+  ngày mai con học gì, không cần tài khoản của trường), thêm dòng nói có mẫu giờ học cho tiểu học, THCS, THPT.
+  Mọi câu đều là chức năng đang có trong app.
+- **File sửa:** `docs/app-store/listing.md`, `review-fields.md`, `docs/APP_STORE.md` (tên tiếng Việt),
+  `web/privacy.html` (tên tiếng Việt trong câu mở đầu, trang này do GitHub Pages đăng). File mới:
+  `docs/app-store/aso-review.md`.
+- **Chưa làm:** thêm ảnh chụp "mỗi con một hồ sơ" cho phụ huynh (cần chạy lại bộ chụp ảnh).
+
+## Đợt 08/12/2026: âm nhắc vui nhộn riêng của iHuou
+
+Đặc tả: BRD 1.9 (BR-07). Trạng thái: code đã làm xong và có test trên Windows. Chủ dự án đã nghe thử
+bản "chuông mềm" trên máy tính và chốt ngày 09/12. **Chưa chạy trên iPhone thật**: máy Windows không
+kiểm được việc iOS có phát đúng file âm hay không.
+
+- **Âm mới ("chuông mềm", chốt 09/12).** `assets/sounds/ihuou_reminder.wav`: bốn nốt Đô-Mi-Sol-Đô nối
+  thong thả (C5 E5 G5 C6), chuông FM mềm, khoảng 2,1 giây, WAV 16-bit mono 44,1 kHz. Bản đầu (C6 đến C7,
+  mở đầu 4 ms, có nốt "boing") bị chê đanh tai và gấp khúc, nên đã thay: quãng nốt thấp hơn một quãng tám
+  (năng lượng trên 3 kHz giảm từ 4,7% xuống 0,5%), mở đầu mềm 12 ms, bỏ hài âm lệch và nốt trượt, thêm
+  vang nhẹ. Tự tổng hợp bằng `tool/make_reminder_sound.py` (cần numpy; kết quả giống hệt nhau mỗi lần
+  chạy; không dùng âm của Shopee hay hãng nào). Muốn đổi âm thì sửa script rồi chạy lại.
+- **Chép âm sang `Library/Sounds` lúc mở app** (`lib/services/reminder_sound.dart`), vì iOS chỉ phát âm
+  thông báo riêng từ gói app hoặc thư mục đó. Làm bằng Dart nên không sửa `project.pbxproj`. Chép lỗi thì
+  dùng âm mặc định của iPhone, lời nhắc vẫn tới.
+- **Gắn âm vào thông báo.** `lib/services/notifications.dart`: `DarwinNotificationDetails.sound` lấy tên
+  file khi âm đã cài và người dùng chọn. Nút "Gửi thông báo thử" đi cùng đường nên dùng cùng âm.
+- **Công tắc "Âm nhắc vui nhộn của iHuou"** ở màn Nhắc nhở, mặc định bật. Lưu ở cài đặt chung
+  (`AppSettings.customReminderSound`, khóa JSON `customSound`, chỉ ghi khi tắt; dữ liệu cũ không có khóa
+  thì là bật). Đổi công tắc đi qua `_commit` nên lời nhắc đã xếp được đặt lại với âm mới.
+  Chuỗi mới: `remindersSoundTitle`, `remindersSoundHelp` (đủ tiếng Việt và tiếng Anh).
+- **Test mới:** `test/reminder_sound_test.dart` (11 test: định dạng WAV, chép file, cài đặt).
+- **Giới hạn đã biết:** âm phát một lần, bị công tắc im lặng và chế độ Tập trung chặn; người dùng không
+  đổi được âm này trong Cài đặt iPhone.
+
+## Đợt 08/12/2026: sửa giao diện theo review Apple HIG (đợt 2, đổi diện mạo)
+
+Đặc tả: BRD 1.10 (mục 8.7). BRD 1.9 đã dùng cho âm nhắc ở đợt trên nên đợt này lấy số 1.10. Trạng thái: code
+đã làm xong và có test trên Windows. `flutter analyze` sạch, 863 test qua (trước đợt này 821), `flutter build web --base-href /iHuou/` thành công.
+**Chưa kiểm trên iPhone hay iPad thật**: công tắc, hộp thoại và cảm
+giác chạm chỉ thấy đúng trên máy thật.
+
+- **Màu nhấn chỉ cho thứ bấm được (2.1).** Dòng "Đang học: ..." ở thẻ Trang chủ không bấm được nên đổi từ
+  màu nhấn sang màu chữ chính. Nhãn "Đang dùng" của năm học (`school_year_screen.dart`) cũng không bấm được,
+  đổi sang `t.onHighlight`. Giữ nguyên: icon đầu dòng, "Đổi hồ sơ · Thêm hồ sơ" (cả thẻ bấm được), "Thêm
+  tiết" ở ô trống (cả ô bấm được), nhãn "Đang học" (là nhãn trạng thái nền đặc, không phải chữ nhấn).
+  Test: `test/accent_meaning_test.dart`.
+- **Công tắc kiểu iOS (2.2a).** 9 `Switch` và 3 `SwitchListTile` đổi sang bản `.adaptive` (7 file trong
+  `lib/screens/`). Trên iPhone vẽ kiểu iOS, nền tảng khác vẽ như cũ. `Switch.adaptive` của gói không dùng
+  `switchTheme` trên iOS và mặc định tô xanh lá hệ thống, nên `themes.dart` đặt thêm
+  `cupertinoOverrideTheme(applyThemeToAll: true)` để công tắc bật mang màu chủ đạo của từng theme. Đã đo
+  pixel thật: track bật đúng màu chủ đạo và đạt trên 3:1 với nền thẻ ở cả 6 bảng màu. Gói
+  `cupertino_ui` (đã nằm sẵn trong `pubspec.lock`, cùng phiên bản 1.1.7) được khai báo trực tiếp trong
+  `pubspec.yaml`, vì `package:flutter/cupertino.dart` cũng bị khai tử từ Flutter 3.50.
+  Test: `test/ios_adaptive_test.dart`.
+- **Hộp xác nhận kiểu iOS (2.2b).** `confirmAction` (`lib/widgets/common.dart`) dùng `showAdaptiveDialog` và
+  `AlertDialog.adaptive`. Trên iOS: nút Hủy bên trái, nút xóa màu `t.danger`, nút Hủy là nút mặc định (HIG:
+  nút mặc định không được là nút xóa), chạm ra ngoài hộp là Hủy. Hộp iOS có nền bán trong suốt, nên màu nút
+  được chỉnh cho đạt 4,5:1 trên nền xấu nhất của hộp. Chưa chỉnh thì "Hủy" của Little Forest sáng chỉ đạt
+  4,51:1 trên trang trống và 3,93:1 khi phía sau có mảng tối. Hộp Material trên Android giữ như cũ. Hộp "Bỏ
+  thay đổi?" của Đợt 1 đi qua cùng hàm này nên cũng đổi theo.
+  Các hộp thoại khác **chưa chuyển** vì có ô nhập, bộ chọn giờ hoặc danh sách chọn: `bell_edit_screen.dart`
+  (2 hộp), `bell_screen.dart` (chọn khung giờ), `periods_screen.dart` (chọn giờ). Test:
+  `test/ios_adaptive_test.dart`, `test/ios_dialog_contrast_test.dart`.
+- **Chạm không gợn sóng (2.2c).** `themes.dart` luôn dùng `NoSplash`, kèm lớp màu nhẹ khi nhấn giữ
+  (`highlightColor` = 8% màu chữ). Đã đo pixel thật: nhấn giữ làm nền dòng đổi khoảng 17 trên 255 mức, chữ
+  chính trên nền đang nhấn vẫn trên 11:1, chữ phụ vẫn trên 4,5:1. Tham số `reduceMotion` của `buildAppTheme` giữ lại nhưng
+  không còn đổi hiệu ứng chạm. Test: `test/tap_feedback_test.dart`.
+- **Icon tab "Khác" (2.3).** Rỗng khi không chọn (`pending_outlined`), đặc khi chọn (`pending`), như ba tab
+  còn lại. Thay cho `more_horiz` dùng chung cho cả hai trạng thái.
+- **Bo góc (2.3).** Thêm `Radii.banner = 24`. Thẻ Trang chủ dùng `Radii.banner`, ô icon ở màn Khác dùng
+  `Radii.chip` (đã bằng 10). Hình nhìn thấy không đổi.
+- **Test sửa cho khớp, không xóa:** `test/bell_screens_test.dart` (`byType(AlertDialog)` đổi thành
+  `bySubtype<AlertDialog>`, vì `AlertDialog.adaptive` là lớp con), `test/accessibility_settings_test.dart`
+  (hiệu ứng chạm luôn là `NoSplash`).
+- **Giới hạn đã biết (chờ chủ dự án quyết):** (1) hộp kiểu iOS có nền bán trong suốt và làm mờ phía sau, trái
+  nguyên tắc "nền đặc, không blur" (mã của dự án không thêm `BackdropFilter`, hiệu ứng nằm trong gói
+  `cupertino_ui`); (2) công tắc tắt kiểu iOS rất nhạt trên nền thẻ (khoảng 1,2:1, giống công tắc thật của
+  iOS), bản Material cũ có viền; (3) chữ nội dung của hộp kiểu iOS là 13pt, nhỏ hơn 16pt của hộp cũ;
+  (4) hình xem trước thanh tab ở màn Chọn giao diện còn dùng `more_horiz`; (5) bộ chụp ảnh App Store
+  (`tool/screenshots_test.dart`) không đặt nền tảng iOS nên công tắc trong ảnh vẫn có thể là kiểu Material.
+- **Công cụ chụp ảnh trước/sau:** `tool/hig_review_shots2_test.dart` (chạy riêng, ảnh ra
+  `tool/redesign_out/hig2_*.png`, đã bị `.gitignore`).
+
+
+## Đợt 07/12/2026: sửa giao diện theo review Apple HIG (đợt 1)
+
+Đặc tả: BRD 1.8 (mục 7 quy tắc 21 và 22, mục 8.7, BR-03). Nguồn: bản review giao diện của một AI khác,
+mỗi phát hiện đã được kiểm lại trong mã trước khi sửa. Trạng thái: code đã làm xong, `flutter analyze`
+sạch, 810 test qua, `flutter build web --base-href /iHuou/` thành công. Giao diện chưa chạy trên
+iPhone hay iPad thật. Đợt 2 (đổi diện mạo) chưa làm, chờ chủ dự án duyệt.
+
+- **Thông báo quan trọng không tự tắt (1.1).** "Chưa lưu được", "Dữ liệu đã khôi phục" và "Khung giờ
+  bị bỏ" không còn là SnackBar tự tắt. Nay là dải báo cố định ở đầu màn hình, có icon, chỉ mất khi bấm
+  "Đã hiểu" (cao tối thiểu 44pt, VoiceOver đọc ngay khi hiện). Nhiều thông báo thì xếp hàng, hiện lần
+  lượt. Chữ của ba thông báo giữ nguyên. SnackBar xác nhận thành công ở các màn khác giữ nguyên.
+  Dải báo đặt ở `builder` của `MaterialApp`, nên màn nào đẩy lên trên (Môn học, Sao lưu...) cũng
+  không che được nó. File: `lib/widgets/notice_host.dart`, `lib/app.dart`. Chuỗi mới:
+  `noticeAcknowledge`.
+- **Ô chọn màu môn có nhãn VoiceOver (1.2).** Mỗi ô đọc tên màu và báo ô đang chọn. 11 tên màu mới
+  (`subjectColorBlue` đến `subjectColorBrown`) có đủ tiếng Việt và tiếng Anh.
+  File: `lib/screens/subjects_screen.dart`.
+- **Bảng nhập liệu vuốt xuống để đóng được (1.3).** Bật vuốt xuống, chạm ra ngoài và phím Back. Form
+  chưa sửa thì đóng ngay. Form đã sửa thì hỏi "Bỏ thay đổi?" (nút "Bỏ", "Tiếp tục sửa"). Nút Hủy chuyển
+  sang bên trái, tiêu đề ở giữa. "Đã sửa" tính tự động theo các ô nhập chữ (`AppField`), nên không phải
+  sửa từng form. `showFormSheet` có thêm tham số `isDirty` cho form có thay đổi không phải chữ; chưa form
+  nào dùng, nên form chỉ đổi ô chọn (chip, ngày, công tắc) mà không gõ chữ thì vuốt xuống là đóng ngay,
+  không hỏi. Chờ chủ dự án quyết. File: `lib/widgets/common.dart`. Chuỗi mới: `formDiscardTitle`, `formDiscardMessage`,
+  `formDiscardConfirm`, `formKeepEditing`.
+- **Tiêu đề trang không bị bóp nhỏ (1.4).** Đã đo thật bằng phông Nunito: "Việc cần làm" ở chữ x3 trên
+  iPhone 375pt chỉ còn khoảng 39pt, trong khi chữ thân bài là 51pt. Nay: vừa một dòng thì giữ như
+  cũ (cỡ chữ thường trông giống hệt bản cũ, có test khóa); chữ hệ thống lớn thì xuống 2 dòng (hiếm khi 3 dòng, ở màn 320pt với chữ x3),
+  ngắt theo từ, nhiều từ thì không nhỏ hơn 20pt. Từ đơn không vừa vẫn thu nhỏ, không gãy giữa chữ
+  (L-07). Còn sót: từ đơn rất dài như "Schedule" ở màn 320pt với chữ x3 vẫn nhỏ hơn chữ thân bài
+  (khoảng 0,8 lần), không tệ hơn trước. File: `lib/widgets/ui_kit.dart`.
+- **Tăng độ tương phản và Giảm chuyển động (1.5).** Khi máy bật "Tăng độ tương phản": viền và đường kẻ
+  đậm lên, đạt từ 3,28:1 so với nền thẻ và nền trang ở cả 6 bảng màu (trước đó chỉ 1,22 đến 1,31:1);
+  chữ phụ dùng màu chữ chính. Khi bật "Giảm chuyển động": đổi theme tức thì và bỏ hiệu ứng InkSparkle.
+  Đọc cả hai cờ `reduceMotion` (iOS) và `disableAnimations` (Android), vì tài liệu Flutter ghi iOS chỉ
+  bật cờ đầu. File: `lib/app.dart`, `lib/style/themes.dart`, `lib/style/tokens.dart`,
+  `tool/mockup/palette_check.py`.
+- **Test mới:** `test/clock_watcher_test.dart` (2 test dải báo), `test/notice_banner_app_test.dart`,
+  `test/subject_color_semantics_test.dart`, `test/form_sheet_dismiss_test.dart`,
+  `test/form_sheet_long_test.dart`, `test/page_header_scale_test.dart`,
+  `test/page_header_normal_scale_test.dart`, `test/accessibility_settings_test.dart`. Bỏ hàm `expectNotDismissedByOutsideTap` trong
+  `test/support/form_helpers.dart` (không ai gọi, và hành vi đã đổi theo ý muốn).
+- **Ảnh trước/sau:** `tool/hig_review_shots_test.dart` (chạy riêng, ảnh ra `tool/redesign_out/hig_*.png`,
+  thư mục này đã bị `.gitignore`).
+
 ## Đợt 02/12/2026: thời khóa biểu thật, đợt thời khóa biểu, giáo viên, mẫu giờ học
 
 Đợt này làm theo ảnh thời khóa biểu thật của lớp 10I ("Áp dụng từ ngày 09/11/2026") và khảo sát nhỏ

@@ -22,6 +22,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionCancel => 'Cancel';
 
   @override
+  String get formDiscardTitle => 'Discard changes?';
+
+  @override
+  String get formDiscardMessage => 'What you just typed won\'t be saved.';
+
+  @override
+  String get formDiscardConfirm => 'Discard';
+
+  @override
+  String get formKeepEditing => 'Keep editing';
+
+  @override
   String get actionDelete => 'Delete';
 
   @override
@@ -349,6 +361,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subjectsColor => 'Colour';
+
+  @override
+  String get subjectColorBlue => 'Blue';
+
+  @override
+  String get subjectColorIndigo => 'Indigo';
+
+  @override
+  String get subjectColorTeal => 'Teal';
+
+  @override
+  String get subjectColorMint => 'Mint';
+
+  @override
+  String get subjectColorGreen => 'Green';
+
+  @override
+  String get subjectColorYellow => 'Yellow';
+
+  @override
+  String get subjectColorOrange => 'Orange';
+
+  @override
+  String get subjectColorRed => 'Red';
+
+  @override
+  String get subjectColorPink => 'Pink';
+
+  @override
+  String get subjectColorPurple => 'Purple';
+
+  @override
+  String get subjectColorBrown => 'Brown';
 
   @override
   String subjectsSuggested(String level) {
@@ -1382,6 +1427,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeExplorer => 'Brave Explorer';
 
   @override
+  String get themePixel => 'Pixel Pop';
+
+  @override
+  String get themePixelNote =>
+      'Square corners, bold outlines and pixel letters, like a retro video game.';
+
+  @override
   String get themeLight => 'Light';
 
   @override
@@ -1758,6 +1810,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'A bell schedule was damaged, so it was removed. Please check School bell schedule.';
 
   @override
+  String get noticeAcknowledge => 'Got it';
+
+  @override
   String get noticeImportTooBig =>
       'This file is far larger than an iHuou backup or timetable, so it was not read. You may have picked the wrong file.';
 
@@ -1794,6 +1849,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindersTestUnavailable =>
       'This device can\'t send notifications (for example in a web browser).';
+
+  @override
+  String get remindersSoundTitle => 'iHuou\'s playful reminder sound';
+
+  @override
+  String get remindersSoundHelp =>
+      'On: reminders play iHuou\'s cheerful chime. Off: the default iPhone sound. Nothing plays while the phone is on silent or a Focus is active.';
 
   @override
   String remindersAllProfilesNote(int count, String name) {

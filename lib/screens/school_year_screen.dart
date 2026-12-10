@@ -32,10 +32,8 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
     final draft = await showFormSheet<_RangeDraft>(
       context,
       title: l10n.yearAdd,
-      builder: (_) => _RangeForm(
-        nameLabel: l10n.yearName,
-        nameHint: l10n.yearNameHint,
-      ),
+      builder: (_) =>
+          _RangeForm(nameLabel: l10n.yearName, nameHint: l10n.yearNameHint),
     );
     if (draft == null) return;
     await _c.addYear(
@@ -156,9 +154,7 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
     );
     if (!ok) return;
     await _c.updateYear(
-      year.copyWith(
-        terms: year.terms.where((t) => t.id != term.id).toList(),
-      ),
+      year.copyWith(terms: year.terms.where((t) => t.id != term.id).toList()),
     );
   }
 
@@ -216,10 +212,14 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
               for (final year in years) ...[
                 SectionHeader(
                   year.name,
-                  subtitle: '${fmt.dayMonth(year.start)} – '
+                  subtitle:
+                      '${fmt.dayMonth(year.start)} – '
                       '${fmt.fullDate(year.end)}',
+                  // Nhãn trạng thái, không bấm được: không dùng màu nhấn (màu
+                  // nhấn chỉ dành cho thứ bấm được). Dùng màu chữ trên nền nhấn
+                  // nhẹ, giống nhãn "Học bù" ở màn Trang chủ.
                   trailing: year.id == activeId
-                      ? StatusPill(l10n.yearActive, color: t.accent)
+                      ? StatusPill(l10n.yearActive, color: t.onHighlight)
                       : null,
                 ),
                 RowGroup(
@@ -272,10 +272,7 @@ class _SchoolYearScreenState extends State<SchoolYearScreen> {
 
                     AppRow(
                       title: l10n.actionDelete,
-                      leading: Icon(
-                        Icons.delete_outline,
-                        color: t.danger,
-                      ),
+                      leading: Icon(Icons.delete_outline, color: t.danger),
                       onTap: () => _deleteYear(year),
                     ),
                   ],
@@ -400,9 +397,8 @@ class _RangeFormState extends State<_RangeForm> {
       });
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(_RangeDraft(name: name, start: _start, end: _end));
+    Navigator.of(context)
+        .pop(_RangeDraft(name: name, start: _start, end: _end));
   }
 
   @override
@@ -447,9 +443,8 @@ class _RangeFormState extends State<_RangeForm> {
             padding: const EdgeInsets.only(top: Insets.sm, left: 2),
             child: Text(
               l10n.yearEndBeforeStart,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: errorColor),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: errorColor),
             ),
           ),
         if (!_rangeInvalid && _outside)

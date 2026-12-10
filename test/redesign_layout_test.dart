@@ -41,9 +41,8 @@ Widget _app(Widget home, String themeId, bool dark, double scale) {
     ],
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: TextScaler.linear(scale)),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(scale)),
       child: child!,
     ),
     home: home,
@@ -55,11 +54,14 @@ void main() {
 
   group('mã theme cũ không làm app lỗi', () {
     test('mã cũ đổi sang theme mới, mã lạ về mặc định', () {
+      // Theme mới thêm ở CUỐI danh sách, thứ tự ba theme cũ không đổi.
       expect(ThemeCatalog.all.map((t) => t.id), [
         'default',
         'bloom',
         'explorer',
+        'pixel',
       ]);
+      expect(ThemeCatalog.byId('pixel').id, 'pixel');
       expect(ThemeCatalog.byId('blossom').id, 'bloom');
       expect(ThemeCatalog.byId('ink').id, 'explorer');
       expect(ThemeCatalog.byId('ocean').id, 'explorer');

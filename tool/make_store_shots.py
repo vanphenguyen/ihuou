@@ -37,6 +37,11 @@ OUT = (
 # Anh gop de xem nhanh: canh thu muc dich khi dung thu muc rieng.
 SHEETS = OUT.parent if _out_env else ROOT / 'tool' / 'screenshots'
 
+# Anh gop chi de xem nhanh. Cong cu xem anh cua AI bao loi
+# IMAGE_DIMENSION_EXCEEDED neu mot canh > 3000 px, va cuoc tro chuyen hong
+# luon. Giu moi canh cua anh gop <= 2000 px.
+MAX_SHEET_SIDE = 2000
+
 HEAD_FONT = str(ROOT / 'assets' / 'fonts' / 'Nunito-900.ttf')
 STATUS_FONT = str(ROOT / 'assets' / 'fonts' / 'Nunito-800.ttf')
 
@@ -54,8 +59,13 @@ IPHONE_SIZES = [(1290, 2796), (1206, 2622)]
 IPAD = (2064, 2752)
 
 # Thu tu anh tren store, va cau tieu de di kem.
+# Thu tu file ra 1.png..7.png theo thu tu trong danh sach nay, KHONG theo so
+# dau ten anh tho. '7-family' (moi con mot ho so, cho phu huynh) dung thu 2 vi
+# anh 1 den 3 la nhung anh nguoi xem thay dau tien; giu ten cu cua cac anh
+# khac de khoi vo cho khac.
 SHOTS = [
     '1-home',
+    '7-family',
     '2-day',
     '3-week',
     '4-tasks',
@@ -68,29 +78,41 @@ SHOTS = [
 HEADLINES = {
     'vi': [
         'Hôm nay học gì,\nmở ra là thấy',
+        'Nhà có hai con?\nMỗi con một hồ sơ',
         'Biết ngay\ntiết đang học',
         'Cả tuần học\ngọn trong một trang',
         'Bài tập và kiểm tra\nchung một danh sách',
         'Gửi thời khóa biểu\ncho bạn cùng lớp',
-        'Ba giao diện,\nchọn cái mình thích',
+        'Bốn giao diện,\nchọn cái mình thích',
     ],
     'en': [
         "Today's lessons,\nthe moment you open it",
+        'Two kids?\nOne profile each',
         "See which lesson\nis on right now",
         'Your whole week\non one screen',
         'Homework and tests\nin one list',
         'Send your timetable\nto classmates',
-        'Three looks.\nPick your favourite.',
+        'Four looks.\nPick your favourite.',
     ],
 }
 
-# Anh 3 tren iPhone: bang tuan rong hon man hinh, cac cot cuoi (sau thu Nam)
-# phai vuot ngang moi thay. Cau "ca tuan gon trong mot trang" chi dung tren
-# iPad, nen iPhone dung cau khac. Chi so la vi tri anh trong SHOTS (0-based).
+# Anh lich tuan tren iPhone (nay la anh 4, chi so 3 vi anh ho so chen vao vi
+# tri 2): bang tuan rong hon man hinh, cac cot cuoi (sau thu Nam) phai vuot
+# ngang moi thay. Cau "ca tuan gon trong mot trang" chi dung tren iPad, nen
+# iPhone dung cau khac. Chi so la vi tri anh trong SHOTS (0-based).
+#
+# Anh chon giao dien (anh 7): 4 the cao hon man hinh iPhone. Cong cu chup
+# cuon danh sach (tool/screenshots_test.dart, showAllThemeNames) de ca 4 ten
+# theme deu doc duoc, nen iPhone van dung cau "Bon giao dien" nhu iPad. Neu
+# sau nay ten the dau bi cat, them cau khong noi so vao day (chi so 6).
 IPHONE_HEADLINES = {
-    'vi': {2: 'Cả tuần học,\nvuốt là thấy'},
-    'en': {2: 'Your whole week,\njust swipe'},
+    'vi': {3: 'Cả tuần học,\nvuốt là thấy'},
+    'en': {3: 'Your whole week,\njust swipe'},
 }
+
+# Kiem som: moi ngon ngu du mot cau cho moi anh.
+for _lang, _heads in HEADLINES.items():
+    assert len(_heads) == len(SHOTS), f'{_lang}: {len(_heads)} cau, {len(SHOTS)} anh'
 
 
 def iphone_heads(lang: str) -> list[str]:
@@ -446,6 +468,11 @@ def main() -> None:
                     im.resize((tw, th), Image.LANCZOS),
                     (gap + i * (tw + gap), gap + row * (th + gap)),
                 )
+        if max(sheet.size) > MAX_SHEET_SIDE:
+            k = MAX_SHEET_SIDE / max(sheet.size)
+            sheet = sheet.resize(
+                (round(sheet.width * k), round(sheet.height * k)), Image.LANCZOS
+            )
         sheet.save(sheets / f'sheet_{W}x{H}.png')
 
     print(f'Anh gop de xem nhanh: {sheets}\\sheet_<co>.png')

@@ -39,13 +39,17 @@ class GlassSurface extends StatelessWidget {
     // Không làm mờ nữa (máy cũ chạy chậm, chữ trên kính khó đọc). Giữ tên lớp
     // để các màn hình cũ vẫn chạy; [sigma] và [opaque] được giữ cho tương
     // thích nhưng không còn tác dụng.
+    // Theme cũ: đúng hình squircle viền 1pt như trước. Pixel Pop: góc vuông,
+    // viền mảnh 1,4pt.
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: t.card,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: borderRadius,
-          side: BorderSide(color: t.separator),
-        ),
+        shape: t.square
+            ? t.box(radius, side: BorderSide(color: t.separator))
+            : RoundedSuperellipseBorder(
+                borderRadius: borderRadius,
+                side: BorderSide(color: t.separator),
+              ),
       ),
       child: content,
     );
@@ -65,6 +69,7 @@ class AppCard extends StatelessWidget {
     this.color,
     this.onTap,
     this.border,
+    this.raised = false,
   });
 
   final Widget child;
@@ -74,19 +79,25 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final BorderSide? border;
 
+  /// Thẻ cần nổi (tiết đang học, thẻ chính đầu Trang chủ). Chỉ có tác dụng ở
+  /// theme kiểu khối (Pixel Pop): viền dày màu chữ chính và bóng đặc. Theme cũ
+  /// bỏ qua tham số này.
+  final bool raised;
+
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
     // Thẻ nào cũng có viền mảnh, giống bản mẫu đã duyệt: nền thẻ trắng trên
-    // nền nhạt rất dễ lẫn nếu thiếu viền.
-    final shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.circular(radius),
+    // nền nhạt rất dễ lẫn nếu thiếu viền. Theme cũ: đúng squircle như trước.
+    final shape = t.box(
+      radius,
       side: border ?? BorderSide(color: t.separator),
+      raised: raised,
     );
     return Material(
       color: color ?? t.card,
       shape: shape,
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: t.clip,
       child: InkWell(
         onTap: onTap,
         child: Padding(padding: padding, child: child),
@@ -105,6 +116,55 @@ class GlassBackdrop extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      ColoredBox(color: context.glass.background, child: child);
+  Widget build(BuildContext context) {
+    final t = context.glass;
+    final grid = t.grid;
+    // Theme cũ: đúng một ColoredBox như trước.
+    if (!t.shape.dotGrid || grid == null) {
+      return ColoredBox(color: t.background, child: child);
+    }
+    // Pixel Pop: lưới chấm thưa 24pt, chỉ để trang trí. Chấm rất nhạt (đo ở
+    // test: dưới 1,3:1 so với nền) nên không làm chữ khó đọc.
+    return CustomPaint(
+      painter: DotGridPainter(background: t.background, dot: grid),
+      child: child,
+    );
+  }
+}
+
+/// Vẽ nền một màu kèm lưới chấm vuông thưa (Pixel Pop).
+class DotGridPainter extends CustomPainter {
+  const DotGridPainter({
+    required this.background,
+    required this.dot,
+    this.step = 24,
+    this.size = 1.5,
+  });
+
+  final Color background;
+  final Color dot;
+
+  /// Khoảng cách giữa hai chấm (pt).
+  final double step;
+
+  /// Cạnh của một chấm vuông (pt).
+  final double size;
+
+  @override
+  void paint(Canvas canvas, Size area) {
+    canvas.drawRect(Offset.zero & area, Paint()..color = background);
+    final p = Paint()..color = dot;
+    for (var y = step / 2; y < area.height; y += step) {
+      for (var x = step / 2; x < area.width; x += step) {
+        canvas.drawRect(Rect.fromLTWH(x, y, size, size), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(DotGridPainter old) =>
+      old.background != background ||
+      old.dot != dot ||
+      old.step != step ||
+      old.size != size;
 }

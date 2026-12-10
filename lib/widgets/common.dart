@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -37,9 +38,8 @@ class SectionHeader extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       subtitle!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: t.secondaryLabel,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: t.secondaryLabel),
                     ),
                   ),
               ],
@@ -108,9 +108,8 @@ class EmptyState extends StatelessWidget {
                 child: Text(
                   hint!,
                   textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: t.secondaryLabel),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: t.secondaryLabel),
                 ),
               ),
             if (action != null)
@@ -138,7 +137,11 @@ class ColorDot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    // Pixel Pop: chấm vuông như điểm ảnh. Theme cũ: chấm tròn như trước.
+    decoration: BoxDecoration(
+      color: color,
+      shape: context.glass.square ? BoxShape.rectangle : BoxShape.circle,
+    ),
   );
 }
 
@@ -156,8 +159,12 @@ class StatusPill extends StatelessWidget {
     final bg = Color.alphaBlend(color.withValues(alpha: 0.14), t.card);
     // Màu do chỗ gọi truyền vào có thể quá nhạt: chỉnh cho chữ đủ 4,5:1.
     final fg = readableOn(color, bg);
+    // Theme cũ: đúng viên thuốc như trước. Pixel Pop: nhãn vuông viền mảnh.
     return DecoratedBox(
-      decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
+      decoration: ShapeDecoration(
+        color: bg,
+        shape: t.pill(side: t.square ? t.thin(fg) : BorderSide.none),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         child: Row(
@@ -175,9 +182,8 @@ class StatusPill extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: fg),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: fg),
               ),
             ),
           ],
@@ -234,9 +240,8 @@ class AppRow extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         subtitle!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: t.secondaryLabel,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: t.secondaryLabel),
                       ),
                     ),
                 ],
@@ -286,6 +291,14 @@ class RowGroup extends StatelessWidget {
 ///
 /// BRD quy tắc 7.11 bắt buộc xác nhận với mọi thao tác xóa, thay thế hoặc khôi
 /// phục dữ liệu diện rộng.
+///
+/// Hộp thích ứng theo nền tảng (Đợt 2, mục 2.2b): iPhone và iPad vẽ hộp kiểu
+/// iOS (`CupertinoAlertDialog`), nền tảng khác vẽ hộp Material như cũ. Giữ
+/// nguyên: luôn có nút Hủy ở bên trái, nút xóa màu `t.danger`, đóng hộp mà
+/// không chọn thì trả về `false`.
+///
+/// Theo Apple HIG (Alerts): nút mặc định (chữ đậm) không được là nút xóa, nên
+/// khi [destructive] thì nút Hủy là nút mặc định.
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
@@ -295,97 +308,262 @@ Future<bool> confirmAction(
   bool destructive = true,
 }) async {
   final t = context.glass;
-  final answer = await showDialog<bool>(
+  final platform = Theme.of(context).platform;
+  final isIos =
+      platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+  // Hộp kiểu iOS tự đặt phông hệ thống riêng; chỉ đổi phông cho khớp phần còn
+  // lại của app (Nunito, có đủ dấu tiếng Việt), giữ nguyên cỡ và độ đậm.
+  const font = TextStyle(fontFamily: 'Nunito');
+  final confirmColor = destructive ? t.danger : t.accent;
+
+  // Hộp kiểu iOS có nền BÁN TRONG SUỐT (80% xám nhạt hoặc xám đậm, do gói
+  // cupertino_ui tự vẽ, có làm mờ phía sau), nên màu nền thật của nó đổi theo
+  // thứ nằm phía sau. Hộp Material cũ thì nền đặc `t.card`. Đo thật: nút "Hủy"
+  // của Little Forest sáng chỉ đạt 4,51:1 trên trang trống và 3,93:1 khi phía
+  // sau có mảng tối. Để chữ nút luôn đọc được (>= 4,5:1) dù phía sau là gì, đo
+  // trên nền XẤU NHẤT mà hộp có thể có, rồi chỉnh màu nút cho đạt:
+  //  - sáng: hộp phủ lên nền đen hoàn toàn = 80% của F2F2F2 = C2C2C2;
+  //  - tối: lớp phủ mờ của iOS làm tối nền phía sau nên khó hơn 404040.
+  // `readableOn` giữ nguyên sắc, chỉ đậm thêm một chút khi cần (tối đa khoảng
+  // 25% về phía đen). Nền thường (trang trống) vẫn đạt dư. Kiểm ở
+  // test/ios_dialog_contrast_test.dart.
+  final iosFloor = t.isDark ? const Color(0xFF404040) : const Color(0xFFC2C2C2);
+  final iosCancel = readableOn(t.accent, iosFloor);
+  final iosConfirm = readableOn(confirmColor, iosFloor);
+
+  final answer = await showAdaptiveDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: TextButton.styleFrom(
-            foregroundColor: destructive ? t.danger : t.accent,
-          ),
-          child: Text(confirmLabel),
-        ),
-      ],
+    // Chạm ra ngoài hộp = Hủy, như hộp xác nhận cũ (showAdaptiveDialog mặc
+    // định không cho đóng kiểu này trên iOS).
+    barrierDismissible: true,
+    builder: (context) => AlertDialog.adaptive(
+      title: Text(title, style: font),
+      content: Text(message, style: font),
+      actions: isIos
+          ? [
+              CupertinoDialogAction(
+                isDefaultAction: destructive,
+                textStyle: font.copyWith(color: iosCancel),
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(cancelLabel),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: !destructive,
+                isDestructiveAction: destructive,
+                // Không dùng đỏ hệ thống của iOS (tương phản không đo được);
+                // dùng `t.danger` của theme, đã chỉnh cho đạt 4,5:1.
+                textStyle: font.copyWith(color: iosConfirm),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(confirmLabel),
+              ),
+            ]
+          : [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(cancelLabel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: TextButton.styleFrom(foregroundColor: confirmColor),
+                child: Text(confirmLabel),
+              ),
+            ],
     ),
   );
   return answer ?? false;
 }
 
+/// Theo dõi xem các ô nhập chữ trong một bảng nhập đã bị sửa chưa.
+///
+/// [AppField] tự đăng ký ô của nó vào đây khi nằm trong [showFormSheet], nên
+/// các form dùng [AppField] không phải nối thêm gì. Mốc so sánh là chữ có sẵn
+/// lúc ô hiện lần đầu: mở form sửa rồi không đổi gì thì vẫn là "chưa sửa".
+class FormDirtyTracker {
+  final Map<TextEditingController, String> _initial = {};
+
+  void register(TextEditingController c) =>
+      _initial.putIfAbsent(c, () => c.text);
+
+  bool get isDirty => _initial.entries.any((e) => e.key.text != e.value);
+}
+
+/// Đưa [FormDirtyTracker] xuống các ô nhập bên trong một bảng nhập.
+class FormDirtyScope extends InheritedWidget {
+  const FormDirtyScope({
+    super.key,
+    required this.tracker,
+    required super.child,
+  });
+
+  final FormDirtyTracker tracker;
+
+  static FormDirtyTracker? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FormDirtyScope>()?.tracker;
+
+  @override
+  bool updateShouldNotify(FormDirtyScope oldWidget) =>
+      tracker != oldWidget.tracker;
+}
+
 /// Mở một bảng nhập liệu trượt lên từ dưới.
 ///
-/// Dùng cho mọi biểu mẫu thêm/sửa, để bàn phím không che nội dung và người
-/// dùng kéo xuống là đóng được.
+/// Dùng cho mọi biểu mẫu thêm/sửa, để bàn phím không che nội dung. Đóng được
+/// bằng nút Hủy (bên trái), vuốt xuống, chạm ra ngoài hoặc phím Back.
+///
+/// Trước đây bảng khóa hết các cách đóng trừ nút, vì vuốt nhầm từng làm mất
+/// chữ đang gõ. Nay mọi cách đóng đều đi qua một chỗ: form chưa sửa thì đóng
+/// ngay, đã sửa thì hỏi "Bỏ thay đổi?" (Apple HIG: sheets).
+///
+/// "Đã sửa" tính theo các [AppField] trong form, cộng thêm [isDirty] nếu form
+/// có thay đổi không phải chữ (chọn ngày, công tắc...). Null nghĩa là chỉ tính
+/// theo các ô chữ.
 Future<T?> showFormSheet<T>(
   BuildContext context, {
   required String title,
   required Widget Function(BuildContext) builder,
+  bool Function()? isDirty,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    // Chạm nhầm ra ngoài hay vuốt xuống lúc cuộn từng làm mất hết chữ đang
-    // gõ. Bảng đã có nút Hủy ở trên cùng, nên chỉ đóng bằng nút.
-    isDismissible: false,
+    // Chạm ra ngoài đi qua PopScope bên dưới (barrier gọi maybePop).
+    isDismissible: true,
+    // Tự xử lý vuốt xuống: kéo gốc của bảng gọi Navigator.pop thẳng, bỏ qua
+    // PopScope nên không hỏi xác nhận được.
     enableDrag: false,
-    builder: (context) {
-      final t = context.glass;
-      return Padding(
-        // Chừa chỗ cho bàn phím.
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(Insets.screen),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: Insets.md),
-                    decoration: ShapeDecoration(
-                      color: t.tertiaryLabel,
-                      shape: const StadiumBorder(),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Insets.screen),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: Theme.of(context).textTheme.headlineSmall,
+    builder: (context) =>
+        _FormSheet(title: title, builder: builder, isDirty: isDirty),
+  );
+}
+
+class _FormSheet extends StatefulWidget {
+  const _FormSheet({required this.title, required this.builder, this.isDirty});
+
+  final String title;
+  final Widget Function(BuildContext) builder;
+  final bool Function()? isDirty;
+
+  @override
+  State<_FormSheet> createState() => _FormSheetState();
+}
+
+class _FormSheetState extends State<_FormSheet> {
+  final FormDirtyTracker _tracker = FormDirtyTracker();
+  bool _asking = false;
+  double _dragged = 0;
+
+  bool get _dirty => (widget.isDirty?.call() ?? false) || _tracker.isDirty;
+
+  /// Bọc [child] để vuốt xuống đủ xa hoặc đủ nhanh thì đóng bảng.
+  ///
+  /// Đặt cả quanh bảng lẫn riêng quanh vạch kéo: form dài thì vùng cuộn bên
+  /// trong thắng cử chỉ, nên vạch kéo là chỗ chắc chắn vuốt được.
+  Widget _closeOnSwipeDown(Widget child) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onVerticalDragStart: (_) => _dragged = 0,
+    onVerticalDragUpdate: (d) => _dragged += d.primaryDelta ?? 0,
+    onVerticalDragEnd: (d) {
+      if (_dragged > 80 || d.velocity.pixelsPerSecond.dy > 700) {
+        _requestClose();
+      }
+    },
+    child: child,
+  );
+
+  /// Chỗ duy nhất đóng bảng theo yêu cầu của người dùng.
+  Future<void> _requestClose() async {
+    if (_asking) return;
+    final navigator = Navigator.of(context);
+    if (!_dirty) {
+      navigator.pop();
+      return;
+    }
+    _asking = true;
+    final l10n = AppLocalizations.of(context);
+    final discard = await confirmAction(
+      context,
+      title: l10n.formDiscardTitle,
+      message: l10n.formDiscardMessage,
+      confirmLabel: l10n.formDiscardConfirm,
+      cancelLabel: l10n.formKeepEditing,
+    );
+    _asking = false;
+    if (discard && mounted) navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.glass;
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestClose();
+      },
+      // Vùng cuộn bên trong thắng khi nội dung dài và đang cuộn, nên cuộn form
+      // không đóng nhầm bảng.
+      child: _closeOnSwipeDown(
+        Padding(
+          // Chừa chỗ cho bàn phím.
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(Insets.screen),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Vạch kéo: chỗ chắc chắn vuốt xuống được, kể cả form dài.
+                  _closeOnSwipeDown(
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: Insets.md),
+                        decoration: ShapeDecoration(
+                          color: t.tertiaryLabel,
+                          shape: t.pill(),
                         ),
                       ),
-                      // Luôn có lối thoát rõ ràng, không bắt người dùng phải
-                      // biết thao tác kéo xuống (Apple HIG: sheets).
-                      TextButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        child: Text(AppLocalizations.of(context).actionCancel),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                builder(context),
-              ],
+                  // Mẫu iOS: Hủy bên trái, tiêu đề ở giữa phần còn lại. Không
+                  // đặt ô đệm bên phải để tiêu đề dài không bị bóp hẹp.
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Insets.screen),
+                    child: Row(
+                      children: [
+                        TextButton(
+                          onPressed: _requestClose,
+                          child: Text(l10n.actionCancel),
+                        ),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              widget.title,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FormDirtyScope(
+                    tracker: _tracker,
+                    child: Builder(builder: widget.builder),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }
 
 /// Câu báo lỗi chữ đỏ, đặt ngay dưới chỗ bị sai trong biểu mẫu.
@@ -402,7 +580,11 @@ class FieldError extends StatelessWidget {
     final t = context.glass;
     final color = t.danger;
     return Padding(
-      padding: const EdgeInsets.only(top: Insets.xs, bottom: Insets.md, left: 2),
+      padding: const EdgeInsets.only(
+        top: Insets.xs,
+        bottom: Insets.md,
+        left: 2,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -413,9 +595,8 @@ class FieldError extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: color),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: color),
             ),
           ),
         ],
@@ -454,6 +635,8 @@ class AppField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
+    // Trong bảng nhập: báo cho bảng biết ô này để nó tính được "đã sửa chưa".
+    FormDirtyScope.maybeOf(context)?.register(controller);
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.md),
       child: Column(
@@ -476,9 +659,8 @@ class AppField extends StatelessWidget {
               padding: const EdgeInsets.only(top: Insets.xs, left: 2),
               child: Text(
                 help!,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: t.secondaryLabel),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: t.secondaryLabel),
               ),
             ),
         ],

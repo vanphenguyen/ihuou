@@ -83,10 +83,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
       body: SafeArea(
         bottom: false,
         child: profile == null || engine == null
-            ? EmptyState(
-                title: l10n.emptyNoData,
-                hint: l10n.timetableEmptyHint,
-              )
+            ? EmptyState(title: l10n.emptyNoData, hint: l10n.timetableEmptyHint)
             : _content(context, profile, engine),
       ),
     );
@@ -250,9 +247,13 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 ),
                 if (subtitle != null)
                   Text(
-                    subtitle,
+                    t.caps(subtitle),
+                    semanticsLabel: t.capsSemantics(subtitle),
                     textAlign: TextAlign.center,
-                    style: uiText(15, FontWeight.w600, t.secondaryLabel),
+                    style: t.pixelLabel(
+                      uiText(15, FontWeight.w600, t.secondaryLabel),
+                      size: 14,
+                    ),
                   ),
               ],
             ),
@@ -287,13 +288,8 @@ class _TimetableScreenState extends State<TimetableScreen> {
     // Đo chỗ trống thật (LayoutBuilder), không đo cả màn hình: trên iPad
     // thanh bên đã chiếm một phần bề ngang (L-04).
     return LayoutBuilder(
-      builder: (context, constraints) => _weekGridSized(
-        context,
-        profile,
-        week,
-        days,
-        constraints.maxWidth,
-      ),
+      builder: (context, constraints) =>
+          _weekGridSized(context, profile, week, days, constraints.maxWidth),
     );
   }
 
@@ -385,10 +381,13 @@ class _TimetableScreenState extends State<TimetableScreen> {
               child: Column(
                 children: [
                   Text(
-                    l10n.weekdayShort(d.date.weekday),
+                    t.caps(l10n.weekdayShort(d.date.weekday)),
                     textAlign: TextAlign.center,
-                    style: text.titleSmall?.copyWith(
-                      color: d.date == today ? t.accent : t.label,
+                    style: t.pixelLabel(
+                      text.titleSmall!.copyWith(
+                        color: d.date == today ? t.accent : t.label,
+                      ),
+                      size: 15,
                     ),
                   ),
                   Text(
@@ -414,13 +413,23 @@ class _TimetableScreenState extends State<TimetableScreen> {
       child: Row(
         children: [
           Text(
-            label,
-            style: text.labelMedium?.copyWith(color: t.secondaryLabel),
+            t.caps(label),
+            semanticsLabel: t.capsSemantics(label),
+            style: t.pixelLabel(
+              text.labelMedium!.copyWith(
+                color: t.square ? t.label : t.secondaryLabel,
+              ),
+              size: 14,
+            ),
           ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(left: Insets.sm),
-              child: Divider(height: 0.5, thickness: 0.5, color: t.separator),
+              child: Divider(
+                height: 0.5,
+                thickness: t.square ? t.shape.borderWidth : 0.5,
+                color: t.separator,
+              ),
             ),
           ),
         ],
@@ -546,21 +555,28 @@ class _TimetableScreenState extends State<TimetableScreen> {
     // Ô không có tiết: nền trong, chỉ một viền nhạt, KHÔNG có chữ. Chữ "Tiết
     // trống" lặp ở mọi ô làm bảng rối mắt và che mất các tiết thật (B9). Ô vẫn
     // bấm được để thêm tiết, và VoiceOver vẫn đọc "Tiết trống" (xem bên dưới).
+    // Pixel Pop: ô môn là khối màu ĐẶC có viền mảnh (màu người dùng chọn,
+    // không đổi); chữ trong ô đen hoặc trắng tự chọn cho đủ 4,5:1.
+    final solid = t.shape.solidSubjects && found != null && subject != null;
     final fill = found == null
         ? Colors.transparent
+        : solid
+        ? Color(subject.colorValue).withAlpha(255)
         : Color.alphaBlend(color.withValues(alpha: 0.16), t.card);
+    final ink = solid ? inkOnColor(fill) : t.label;
+    final ink2 = solid ? inkOnColor(fill) : t.secondaryLabel;
 
     final cell = Padding(
       padding: const EdgeInsets.all(2),
       child: Material(
         color: fill,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(Radii.chip),
-          side: found == null
+        shape: t.box(
+          Radii.chip,
+          side: found == null || t.square
               ? BorderSide(color: t.separator)
               : BorderSide.none,
         ),
-        clipBehavior: Clip.antiAlias,
+        clipBehavior: t.clip,
         child: InkWell(
           onTap: () => _tapCell(day, part, index, found),
           child: Padding(
@@ -583,22 +599,22 @@ class _TimetableScreenState extends State<TimetableScreen> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 4,
-                                right: Insets.xs,
+                            // Ô đặc màu môn đã mang màu, không cần chấm màu.
+                            if (!solid)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: 4,
+                                  right: Insets.xs,
+                                ),
+                                child: ColorDot(color, size: 8),
                               ),
-                              child: ColorDot(color, size: 8),
-                            ),
                             Expanded(
                               child: Text(
                                 subject?.compactLabel ??
                                     l10n.timetableFreePeriod,
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: subjectStyle?.copyWith(
-                                  color: t.label,
-                                ),
+                                style: subjectStyle?.copyWith(color: ink),
                               ),
                             ),
                           ],
@@ -618,9 +634,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                               time,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: detailStyle?.copyWith(
-                                color: t.secondaryLabel,
-                              ),
+                              style: detailStyle?.copyWith(color: ink2),
                             ),
                           ),
                         // Giáo viên (viết tắt như trên bảng của trường) và phòng
@@ -632,9 +646,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                               _cellDetail(found),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: detailStyle?.copyWith(
-                                color: t.secondaryLabel,
-                              ),
+                              style: detailStyle?.copyWith(color: ink2),
                             ),
                           ),
                       ],
@@ -804,7 +816,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
       children: [
         for (final w in items)
           _constrain(
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: w),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: w,
+            ),
           ),
       ],
     );
@@ -820,11 +835,20 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
   Widget _breakRow(BuildContext context, int minutes) {
     final t = context.glass;
+    final label = AppLocalizations.of(context).timetableBreak(minutes);
+    // Pixel Pop: "RA CHƠI 15 PHÚT" chữ pixel, căn giữa (ảnh mẫu bản 2).
     return Padding(
-      padding: const EdgeInsets.fromLTRB(70, 0, 0, 8),
+      padding: t.square
+          ? const EdgeInsets.only(bottom: 8)
+          : const EdgeInsets.fromLTRB(70, 0, 0, 8),
       child: Text(
-        AppLocalizations.of(context).timetableBreak(minutes),
-        style: uiText(15, FontWeight.w600, t.secondaryLabel),
+        t.caps(label),
+        semanticsLabel: t.capsSemantics(label),
+        textAlign: t.square ? TextAlign.center : null,
+        style: t.pixelLabel(
+          uiText(15, FontWeight.w600, t.secondaryLabel),
+          size: 14,
+        ),
       ),
     );
   }
@@ -836,11 +860,8 @@ class _TimetableScreenState extends State<TimetableScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: Colors.transparent,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: t.separator, width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
+        shape: t.box(20, side: BorderSide(color: t.separator, width: 1.5)),
+        clipBehavior: t.clip,
         child: InkWell(
           onTap: () =>
               _openLessonForm(weekday: date.weekday, part: part, period: index),
@@ -877,7 +898,11 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return m >= slot.start.minutes && m < slot.end.minutes;
   }
 
-  Widget _dayCard(BuildContext context, ResolvedDay day, ResolvedLesson lesson) {
+  Widget _dayCard(
+    BuildContext context,
+    ResolvedDay day,
+    ResolvedLesson lesson,
+  ) {
     final l10n = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
     final t = context.glass;
@@ -899,34 +924,46 @@ class _TimetableScreenState extends State<TimetableScreen> {
       child: AppCard(
         padding: EdgeInsets.zero,
         color: now ? t.highlight : null,
-        border: BorderSide(color: now ? t.highlight : t.separator),
+        // Pixel Pop: viền mảnh màu chữ chính; tiết đang học viền dày có bóng.
+        border: t.square
+            ? t.thin(t.label)
+            : BorderSide(color: now ? t.highlight : t.separator),
+        raised: now,
         onTap: () => _tapCell(day, lesson.dayPart, lesson.periodIndex, lesson),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 6, color: bar),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 64),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (slot != null) ...[
-                        Text(
-                          fmt.time(slot.start),
-                          style: uiText(17, FontWeight.w800, t.label),
-                        ),
-                        Text(
-                          fmt.time(slot.end),
-                          style: uiText(15, FontWeight.w600, t.secondaryLabel),
-                        ),
+              if (t.square)
+                _pixelTimeBlock(context, subject?.colorValue, slot)
+              else ...[
+                Container(width: 6, color: bar),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 64),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (slot != null) ...[
+                          Text(
+                            fmt.time(slot.start),
+                            style: uiText(17, FontWeight.w800, t.label),
+                          ),
+                          Text(
+                            fmt.time(slot.end),
+                            style: uiText(
+                              15,
+                              FontWeight.w600,
+                              t.secondaryLabel,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
+              ],
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(4, 12, 8, 12),
@@ -949,7 +986,12 @@ class _TimetableScreenState extends State<TimetableScreen> {
                                       : null,
                                 ),
                           ),
-                          if (now) TagChip(l10n.lessonNow, bg: t.accent, fg: t.onAccent),
+                          if (now)
+                            TagChip(
+                              l10n.lessonNow,
+                              bg: t.accent,
+                              fg: t.onAccent,
+                            ),
                         ],
                       ),
                       if (details.isNotEmpty)
@@ -1006,6 +1048,40 @@ class _TimetableScreenState extends State<TimetableScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Khối giờ bên trái thẻ tiết của Pixel Pop (ảnh mẫu bản 2): nền màu môn
+  /// ĐẶC (màu người dùng chọn, không đổi), viền phải màu chữ chính, chữ giờ
+  /// đen hoặc trắng tự chọn cho đủ 4,5:1 ([inkOnColor]). Không đặt chiều cao
+  /// cố định: khối cao theo thẻ (IntrinsicHeight) và theo cỡ chữ.
+  Widget _pixelTimeBlock(
+    BuildContext context,
+    int? colorValue,
+    PeriodSlot? slot,
+  ) {
+    final fmt = Fmt.of(context);
+    final t = context.glass;
+    final fill = colorValue == null
+        ? t.background
+        : Color(colorValue).withAlpha(255);
+    final ink = colorValue == null ? t.label : inkOnColor(fill);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 64),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      decoration: BoxDecoration(
+        color: fill,
+        border: Border(right: t.thin(t.label)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (slot != null) ...[
+            Text(fmt.time(slot.start), style: uiText(17, FontWeight.w800, ink)),
+            Text(fmt.time(slot.end), style: uiText(15, FontWeight.w700, ink)),
+          ],
+        ],
       ),
     );
   }
@@ -1071,10 +1147,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
   /// Các buổi cần vẽ: buổi tối chỉ hiện khi hồ sơ bật, hoặc khi tuần này thật
   /// sự có tiết buổi tối (ví dụ tiết học bù).
-  List<DayPart> _visibleParts(
-    StudentProfile profile,
-    List<ResolvedDay> week,
-  ) {
+  List<DayPart> _visibleParts(StudentProfile profile, List<ResolvedDay> week) {
     final hasEvening = week.any(
       (d) => d.lessons.any((l) => l.dayPart == DayPart.evening),
     );

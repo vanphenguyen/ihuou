@@ -22,6 +22,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get actionCancel => 'Hủy';
 
   @override
+  String get formDiscardTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get formDiscardMessage => 'Chữ bạn vừa nhập sẽ không được lưu.';
+
+  @override
+  String get formDiscardConfirm => 'Bỏ';
+
+  @override
+  String get formKeepEditing => 'Tiếp tục sửa';
+
+  @override
   String get actionDelete => 'Xóa';
 
   @override
@@ -348,6 +360,39 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get subjectsColor => 'Màu nhận diện';
+
+  @override
+  String get subjectColorBlue => 'Xanh dương';
+
+  @override
+  String get subjectColorIndigo => 'Chàm';
+
+  @override
+  String get subjectColorTeal => 'Xanh lơ';
+
+  @override
+  String get subjectColorMint => 'Bạc hà';
+
+  @override
+  String get subjectColorGreen => 'Xanh lá';
+
+  @override
+  String get subjectColorYellow => 'Vàng';
+
+  @override
+  String get subjectColorOrange => 'Cam';
+
+  @override
+  String get subjectColorRed => 'Đỏ';
+
+  @override
+  String get subjectColorPink => 'Hồng';
+
+  @override
+  String get subjectColorPurple => 'Tím';
+
+  @override
+  String get subjectColorBrown => 'Nâu';
 
   @override
   String subjectsSuggested(String level) {
@@ -1368,6 +1413,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get themeExplorer => 'Nhà thám hiểm';
 
   @override
+  String get themePixel => 'Pixel Pop';
+
+  @override
+  String get themePixelNote =>
+      'Góc vuông, viền đậm, chữ pixel như trò chơi điện tử xưa.';
+
+  @override
   String get themeLight => 'Sáng';
 
   @override
@@ -1739,6 +1791,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một khung giờ bị lỗi nên đã bỏ. Kiểm tra lại Khung giờ theo trường.';
 
   @override
+  String get noticeAcknowledge => 'Đã hiểu';
+
+  @override
   String get noticeImportTooBig =>
       'File này quá lớn so với một bản sao lưu hay một thời khóa biểu của iHuou nên không được đọc. Có thể bạn chọn nhầm file.';
 
@@ -1776,6 +1831,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get remindersTestUnavailable =>
       'Máy này không gửi được thông báo (ví dụ khi chạy trên trình duyệt web).';
+
+  @override
+  String get remindersSoundTitle => 'Âm nhắc vui nhộn của iHuou';
+
+  @override
+  String get remindersSoundHelp =>
+      'Bật: lời nhắc kêu tiếng chuông vui của iHuou. Tắt: dùng âm mặc định của iPhone. Máy đang bật chế độ im lặng hoặc Tập trung thì không kêu.';
 
   @override
   String remindersAllProfilesNote(int count, String name) {

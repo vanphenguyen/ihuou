@@ -48,6 +48,11 @@ abstract final class MascotArt {
     'default': forestArtReady ? forestSet : 'explorer',
     'bloom': 'bloom',
     'explorer': 'explorer',
+    // Pixel Pop TẠM dùng bộ Brave Explorer: bộ ảnh pixel riêng chưa làm
+    // (xem báo cáo đợt Pixel Pop). Khi có 7 ảnh ở assets/mascot/pixel/:
+    // thêm dòng `- assets/mascot/pixel/` vào pubspec.yaml rồi đổi giá trị
+    // dưới đây thành 'pixel'. Không phải sửa màn hình nào khác.
+    'pixel': 'explorer',
   };
 
   static const String fallbackSet = 'explorer';
@@ -103,6 +108,19 @@ class MascotAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glass;
+    // Pixel Pop: khung vuông nền trang trí, viền màu chữ chính (ảnh mẫu bản 2).
+    if (t.square) {
+      return Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size * 0.08),
+        decoration: ShapeDecoration(
+          color: t.deco,
+          shape: t.box(0, side: t.strong),
+        ),
+        child: Mascot(MascotPose.face, size: size, set: set),
+      );
+    }
     return Container(
       width: size,
       height: size,

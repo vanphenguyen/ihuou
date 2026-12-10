@@ -85,7 +85,15 @@ extension Labels on AppLocalizations {
   String themeName(String id) => switch (ThemeCatalog.resolveId(id)) {
     ThemeCatalog.bloomId => themeBloom,
     ThemeCatalog.explorerId => themeExplorer,
+    ThemeCatalog.pixelId => themePixel,
     _ => themeForest,
+  };
+
+  /// Mô tả ngắn của theme, hiện dưới tên ở màn Chọn theme. Chỉ theme mới có
+  /// mô tả; theme cũ trả null để thẻ của chúng không đổi.
+  String? themeNote(String id) => switch (ThemeCatalog.resolveId(id)) {
+    ThemeCatalog.pixelId => themePixelNote,
+    _ => null,
   };
 
   String themeGroup(ThemeGroup v) => switch (v) {
@@ -158,22 +166,22 @@ class Fmt {
   bool get _vi => locale.toLowerCase().startsWith('vi');
 
   /// Ngày và tháng, ví dụ 29/11 hoặc Nov 29.
-  String dayMonth(DateKey d) => (_vi
-          ? DateFormat('d/M', locale)
-          : DateFormat.MMMd(locale))
-      .format(d.toDateTime());
+  String dayMonth(DateKey d) =>
+      (_vi ? DateFormat('d/M', locale) : DateFormat.MMMd(locale)).format(
+        d.toDateTime(),
+      );
 
   /// Ngày đầy đủ, ví dụ 29/11/2026 hoặc November 29, 2026.
-  String fullDate(DateKey d) => (_vi
-          ? DateFormat('d/M/y', locale)
-          : DateFormat.yMMMMd(locale))
-      .format(d.toDateTime());
+  String fullDate(DateKey d) =>
+      (_vi ? DateFormat('d/M/y', locale) : DateFormat.yMMMMd(locale)).format(
+        d.toDateTime(),
+      );
 
   /// Thứ và ngày, ví dụ Thứ Bảy, 29/11 hoặc Sat, Nov 29.
-  String weekdayAndDate(DateKey d) => (_vi
-          ? DateFormat('EEEE, d/M', locale)
-          : DateFormat.MMMEd(locale))
-      .format(d.toDateTime());
+  String weekdayAndDate(DateKey d) =>
+      (_vi ? DateFormat('EEEE, d/M', locale) : DateFormat.MMMEd(locale)).format(
+        d.toDateTime(),
+      );
 
   /// Giờ trong ngày. Tiếng Việt dùng 24 giờ, tiếng Anh dùng AM/PM.
   String time(MinuteOfDay m) {

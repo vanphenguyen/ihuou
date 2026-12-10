@@ -278,6 +278,7 @@ class AppSettings {
     this.languageCode,
     this.activeProfileId,
     this.seenWelcome = false,
+    this.customReminderSound = true,
   });
 
   /// Mã ngôn ngữ đang chọn: `vi`, `en`, hoặc null nghĩa là theo ngôn ngữ máy.
@@ -289,10 +290,16 @@ class AppSettings {
   /// Đã qua màn hình chào mừng chưa.
   final bool seenWelcome;
 
+  /// Lời nhắc kêu âm vui nhộn của iHuou (true) hay âm mặc định của iPhone
+  /// (false). Cài đặt của cả máy vì 60 chỗ nhắc dùng chung mọi hồ sơ. Dữ liệu
+  /// cũ không có khóa này thì là true.
+  final bool customReminderSound;
+
   AppSettings copyWith({
     String? languageCode,
     String? activeProfileId,
     bool? seenWelcome,
+    bool? customReminderSound,
     bool clearLanguage = false,
     bool clearActiveProfile = false,
   }) => AppSettings(
@@ -301,12 +308,15 @@ class AppSettings {
         ? null
         : (activeProfileId ?? this.activeProfileId),
     seenWelcome: seenWelcome ?? this.seenWelcome,
+    customReminderSound: customReminderSound ?? this.customReminderSound,
   );
 
   Map<String, Object?> toJson() => {
     if (languageCode != null) 'lang': languageCode,
     if (activeProfileId != null) 'active': activeProfileId,
     'seenWelcome': seenWelcome,
+    // Chỉ ghi khi người dùng tắt, để dữ liệu của người chưa đụng tới không đổi.
+    if (!customReminderSound) 'customSound': false,
   };
 
   static AppSettings fromJson(Map<String, Object?> json) {
@@ -316,6 +326,7 @@ class AppSettings {
       languageCode: (lang == 'vi' || lang == 'en') ? lang : null,
       activeProfileId: asStringOrNull(json['active']),
       seenWelcome: asBool(json['seenWelcome']),
+      customReminderSound: asBool(json['customSound'], fallback: true),
     );
   }
 }
