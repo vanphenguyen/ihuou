@@ -95,7 +95,12 @@ List<String> _brokenWords(WidgetTester tester) {
         textDirection: TextDirection.ltr,
         textScaler: p.textScaler,
       )..layout();
-      if (tp.width > p.size.width + 0.5) {
+      // Sai số 0,25 px (làm tròn khi vẽ). Trước đây là 0,5 px, đúng bằng mức lấn
+      // của từ "Cancelled" ở chữ x1,3 (0,496 px): máy Windows qua sát nút, còn
+      // máy Mac của Codemagic trượt (55,9 > 55,4) và làm hỏng bước Check and test.
+      // Lỗi gốc đã sửa ở `_fit` (thu nhỏ cả khoảng cách chữ), nên mức lấn thật
+      // bây giờ là 0; 0,25 vẫn đủ chặt để test báo đỏ nếu bản sửa bị bỏ đi.
+      if (tp.width > p.size.width + 0.25) {
         broken.add(
           '$word (${tp.width.toStringAsFixed(1)} > '
           '${p.size.width.toStringAsFixed(1)})',
