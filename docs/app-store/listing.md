@@ -82,37 +82,39 @@ Anh). Đường dẫn dạng `More > Share your timetable` nghĩa là: bấm th�
 dòng **Share your timetable**.
 
 ```
-iHuou is an offline school timetable and homework planner for students (grades 1 to 12) and their parents. Everything runs on the device: no account, no sign-in, no server, no analytics, no ads, no in-app purchases. The app makes no network requests and works in airplane mode.
+iHuou is an offline school timetable and homework planner for students in grades 1–12 and their parents. No account, sign-in, server, analytics, ads or in-app purchases are used. The app works without an internet connection.
 
-NO DEMO ACCOUNT IS NEEDED. There is no login and no locked content.
+NO DEMO ACCOUNT IS NEEDED. There is no login or locked content.
 
 SAMPLE DATA
-On the first screen, tap "Look around with sample data". This creates a fictional student profile, "Hoàng Thu Hương", class 10I, school "THPT Triệu Quang Phục", with a full week of lessons, homework and upcoming exams. (Tapping "Create my profile" instead starts with an empty timetable.)
+On the first screen, tap "Look around with sample data" to create a fictional profile: Hoàng Thu Hương, class 10I, THPT Triệu Quang Phục, with a week of lessons, homework and exams. "Create my profile" starts with an empty timetable.
 
-The app has 4 tabs at the bottom: Home, Schedule, To do, More. On iPad the same 4 sections appear in a side bar.
+NAVIGATION
+The app has four bottom tabs: Home, Schedule, To do and More. On iPad, these sections appear in the sidebar.
 
-STEP BY STEP
-1. Home: today's lessons, the next lesson, homework due soon and the next exam.
-2. Schedule: tap "Day" to see today, with the current lesson marked. Tap "Week" for the whole week. Tap a lesson to edit it, or use "Add lesson".
-3. To do: homework and exams in one list, grouped by date. Tick an item to mark it done. Use the + button to add homework or an exam.
-4. More > School: Subjects, School year, Period times, Week cycle (A/B or odd/even), Schedule changes (day off, period off, swap, make-up), My own schedule, What to pack. A schedule change only overlays the timetable; removing it restores the normal week.
-5. More > Share your timetable: choose "Text code" and tap Copy, or choose "File" and tap Share to open the iOS share sheet. The shared data holds only subjects, period times and lessons, never the student name, class, school, notes or profile picture. Teacher names are added only if you switch on "Include teacher names" (off by default).
-6. More > Receive a timetable: tap "Paste the code" (paste the code copied in step 5) or "Choose a file". A preview is shown, and nothing is saved until you confirm.
-7. More > Export and print: save the timetable as an image or a PDF through the iOS share sheet.
-8. More > Back up and restore: "Save a backup file" (share sheet) and "Restore from a file" (system file picker). A switch decides whether profile pictures go into the backup.
-9. More > Appearance: 4 looks (Little Forest by default, Sweet Bloom, Brave Explorer, Pixel Pop), each in light and dark following the iPhone setting. Mascot pictures are bundled with the app.
-10. More > Language: Same as device, Tiếng Việt or English. Both languages are complete.
-11. Reminders: all types are on from the moment a profile is created. After "Create my profile", iOS shows the notification permission prompt; please tap Allow. It is not shown at launch. (The same prompt appears after "Look around with sample data", once, for the first profile.) Reminders are local notifications; no push is used.
-12. The profile card at the top of More: switch profile or add a second student profile. Each profile keeps its own timetable, subjects and settings.
-13. Profile picture: More > tap the profile card at the top > tap the pencil (Edit) on a profile > "Profile photo" > "Choose photo". iOS opens its own system photo picker outside the app; no Photo Library permission is requested. Tap one photo, pick a square or round crop, drag and zoom, then Save. "Remove photo" (after a confirmation) restores the mascot face. The picture stays on the device and is never in share codes, files, PDFs or images.
+MAIN FEATURES
+1. Home: today's lessons, next lesson, upcoming homework and next exam.
+2. Schedule: use "Day" and "Week" to switch views. Tap a lesson to edit it, or tap "Add lesson".
+3. To do: homework and exams grouped by date. Tick an item when done; use + to add an item.
+4. More > School: manage Subjects, School year, Period times, Week cycle (A/B or odd/even), Schedule changes (day off, period off, swap and make-up), My own schedule and What to pack. Changes overlay the normal timetable; removing a change restores it.
+5. More > Share your timetable: choose "Text code" > Copy, or "File" > Share. Shared data contains subjects, period times and lessons, not the student's name, class, school, notes or photo. Teacher names are included only when "Include teacher names" is enabled (off by default).
+6. More > Receive a timetable: use "Paste the code" or "Choose a file". Review the preview; data is saved only after confirmation.
+7. More > Export and print: export the timetable as an image or PDF using the iOS share sheet.
+8. More > Back up and restore: use "Save a backup file" or "Restore from a file". A setting controls whether profile photos are included in backups.
+9. More > Appearance: choose Little Forest (default), Sweet Bloom, Brave Explorer or Pixel Pop. Each has light and dark appearances.
+10. More > Language: choose "Same as device", Tiếng Việt or English.
+11. Reminders: local notifications are enabled when a profile is created. The notification permission prompt appears once after the first profile is created (not at launch); please tap Allow. No push notifications are used.
+12. Profile management: tap the profile card at the top of More to switch profiles or add another student. Each profile has its own timetable, subjects and settings.
+13. Profile photo: More > profile card > pencil (Edit) > "Profile photo" > "Choose photo". The iOS system photo picker opens; select and crop a photo, then Save. "Remove photo" restores the mascot. The app receives only the selected photo; it does not request Photo Library or Camera permission. Photos remain on the device and are not included in shared timetables or exports. Backups include them only if the backup setting is enabled.
 
 PERMISSIONS
-- Notifications: asked once, right after the first profile is created (not at launch).
-- Profile picture: iOS system photo picker (PHPicker); the app gets only the one photo tapped. No Photo Library or Camera permission, and no such keys in Info.plist.
-- Photos (add only, NSPhotoLibraryAddUsageDescription): only if the user taps "Save Image" in the share sheet after exporting an image. The app never reads the library.
+- Notifications: requested once after the first profile is created.
+- Profile photo: iOS system photo picker (PHPicker); only the selected photo is provided to the app. No Photo Library or Camera permission is requested.
+- Add to Photos: NSPhotoLibraryAddUsageDescription is used only if the user chooses "Save Image" from the share sheet. The app does not read the photo library.
 
 PRIVACY
-App Privacy is "Data Not Collected". All data, including an optional profile picture, stays on the device; share codes, files, PDFs and images never contain the picture. The student name may be a nickname. Privacy policy: https://vanphenguyen.github.io/iHuou/privacy.html
+App Privacy is declared as "Data Not Collected". Timetable and profile data stay on the device. Shared timetable data excludes the student's identity and profile photo. Privacy policy: https://vanphenguyen.github.io/iHuou/privacy.html
+
 ```
 
 ---
