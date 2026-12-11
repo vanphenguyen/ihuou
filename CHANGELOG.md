@@ -3,6 +3,29 @@
 Ghi theo ngày, mới nhất ở trên. Số phiên bản dùng dạng `x.y.z+build`, trong đó
 `build` do Codemagic tự sinh theo giờ UTC.
 
+## Đợt 10/12/2026 (2): sửa test làm hỏng bước Check and test của Codemagic
+
+Đặc tả: BRD 1.17 (BR-12). Nguồn: file `check_and_test.log` do chủ dự án đẩy lên GitHub (commit e21151b). Trạng thái:
+đã sửa, có test trên Windows; **chưa chạy lại trên Codemagic**.
+
+- **Lỗi:** bước "Check and test" của workflow "iOS - App Store" dừng ở đúng một test:
+  `export_sheet_wrap_test.dart`, "không gãy chữ giữa từ (en, chữ x1.3)", báo `Cancelled (55.9 > 55.4)`.
+  925 test còn lại qua.
+- **Nguyên nhân thật (đã đo):** `_fit` thu nhỏ cỡ chữ cho từ vừa ô nhưng không thu khoảng cách giữa các chữ
+  (0,5 px ở chữ nhỏ, tính bằng px nên không đổi theo cỡ chữ). Từ "Cancelled" ở chữ x1,3 vì vậy lấn 0,496 px ra
+  ngoài ô và bị bẻ thành 2 dòng thật (ô cao 32 thay vì 16). Test cũ cho phép sai số 0,5 px nên máy Windows qua
+  sát nút (0,496), còn máy Mac của Codemagic trượt (0,5 trở lên).
+- **Sửa mã:** `lib/widgets/export_sheet.dart`, hàm `_fit`: khi phải thu nhỏ thì thu cả khoảng cách chữ cùng tỉ lệ.
+  Chữ vừa ô (scale bằng 1) không đổi.
+- **Sửa test:** `test/export_sheet_wrap_test.dart`: sai số từ 0,5 xuống 0,25 px. Đã thử hai chiều: test mới đỏ với
+  mã cũ (`Cancelled (56.1 > 55.6)`), xanh với mã mới.
+- **Đã thử để tìm lỗi:** chạy lại cả bộ test trên bản tải nguyên dạng từ GitHub với Flutter 3.50.0 (mặc định,
+  song song 4 và 8 tiến trình, giả giờ máy thứ Năm 10/12/2026): đều qua cả 926 test trên Windows. Vì vậy lỗi
+  chỉ hiện ở máy Mac, và đoạn log Codemagic là bằng chứng duy nhất.
+- **Chưa làm:** chạy lại build trên Codemagic để xác nhận bước Check and test qua.
+- **Ghi chú:** `check_and_test.log` đang nằm ở gốc repo GitHub (do upload). Đây là file log, không phải mã nguồn;
+  nên xóa trên GitHub sau khi build qua.
+
 ## Đợt 10/12/2026: ảnh App Store 4 giao diện và ảnh cho phụ huynh
 
 Đặc tả: BRD 1.16 (mục 2.3). Chỉ đổi ảnh và chữ trên trang store, không đổi chức năng của app. Trạng thái: ảnh và

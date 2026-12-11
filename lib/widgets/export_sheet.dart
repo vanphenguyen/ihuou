@@ -512,12 +512,23 @@ class ExportSheet extends StatelessWidget {
     if (longest > m.textWidth && longest > 0) {
       scale = math.max(0.55, m.textWidth / longest);
     }
+    // Thu nhỏ cả cỡ chữ lẫn khoảng cách giữa các chữ. Khoảng cách chữ
+    // (letterSpacing) tính bằng px và không đổi theo cỡ chữ, nên nếu giữ nguyên
+    // thì từ đã thu nhỏ vẫn rộng hơn ô một chút. Đã đo ở theme mặc định: chữ
+    // nhỏ (labelSmall) có khoảng cách 0,5; "Cancelled" ở chữ x1,3 lấn 0,496 px
+    // ra ngoài ô nên bị bẻ thành 2 dòng thật (cao 32 thay vì 16). Kiểu pixel
+    // cũng đặt khoảng cách 0,5 (`pixelLabel`). Chỉ đổi khi từ phải thu nhỏ
+    // (scale khác 1); chữ vừa ô thì giữ nguyên như cũ.
+    final spacing = base.letterSpacing;
     return Text(
       text,
       textAlign: align,
       style: scale == 1
           ? base
-          : base.copyWith(fontSize: (base.fontSize ?? 14) * scale),
+          : base.copyWith(
+              fontSize: (base.fontSize ?? 14) * scale,
+              letterSpacing: spacing == null ? null : spacing * scale,
+            ),
     );
   }
 

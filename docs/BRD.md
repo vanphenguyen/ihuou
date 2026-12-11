@@ -44,6 +44,11 @@
 > chạm không gợn sóng, icon tab "Khác" đặc khi chọn. Xem mục 8.7. Code đã làm và
 > có test trên máy Windows. **Chưa kiểm trên iPhone hay iPad thật.**
 >
+> **BRD 1.17 (10/12/2026)** sửa lỗi nhỏ ở bản xuất thời khóa biểu (BR-12): chữ bị thu nhỏ cho vừa ô
+> nhưng khoảng cách giữa các chữ không thu theo, nên từ "Cancelled" ở bản tiếng Anh, chữ hệ thống x1,3,
+> lấn 0,5 px ra ngoài ô và bị bẻ thành 2 dòng. Đã sửa, test khóa chặt hơn. Lỗi này làm hỏng bước
+> "Check and test" của Codemagic ngày 10/12 (máy Windows qua sát nút, máy Mac trượt). Xem BR-12.
+>
 > **BRD 1.16 (10/12/2026)** bộ ảnh App Store làm lại cho khớp app có 4 giao diện: 7 ảnh mỗi bộ,
 > thêm ảnh số 2 "Mỗi con một hồ sơ" cho phụ huynh (dùng hồ sơ bịa, không dùng mặt thật), ảnh chọn
 > giao diện có Pixel Pop. Chữ trên trang store nói 4 giao diện. Xem mục 2.3 và
@@ -80,14 +85,14 @@
   Sản phẩm                            Ứng dụng quản lý thời khóa biểu và
                                       học tập
 
-  Phiên bản                           1.16 -- Giai đoạn 1
+  Phiên bản                           1.17 -- Giai đoạn 1
 
   Trạng thái                          Baseline cập nhật: thương hiệu, song ngữ
                                       và dữ liệu demo UI/UX
 
   Ngày lập                            29/11/2026
 
-  Cập nhật gần nhất                   10/12/2026 (phiên bản 1.16)
+  Cập nhật gần nhất                   10/12/2026 (phiên bản 1.17)
 
   Đối tượng bàn giao                  BA, Product Designer, AI Developer,
                                       QA
@@ -102,6 +107,7 @@
 
 | Phiên bản | Ngày | Nội dung thay đổi |
 |---|---|---|
+| 1.17 | 10/12/2026 | Sửa lỗi bản xuất thời khóa biểu (BR-12). Khi từ quá dài so với ô, bản xuất thu nhỏ chữ cho vừa nhưng không thu khoảng cách giữa các chữ (0,5 px ở chữ nhỏ), nên ở bản tiếng Anh với chữ hệ thống x1,3 từ "Cancelled" lấn 0,496 px ra ngoài ô và bị bẻ thành 2 dòng. Nay thu cả khoảng cách chữ, từ nằm vừa ô. Test `test/export_sheet_wrap_test.dart` siết sai số từ 0,5 xuống 0,25 px: test cũ qua sát nút trên Windows (0,496 nhỏ hơn 0,5) nhưng trượt trên máy Mac của Codemagic (55,9 lớn hơn 55,4), làm hỏng bước Check and test ngày 10/12; test mới đỏ với mã cũ và xanh với mã mới. Trạng thái: đã làm, có test trên Windows; **chưa chạy lại trên Codemagic**. |
 | 1.16 | 10/12/2026 | Bộ ảnh App Store làm lại cho khớp app hiện tại (BR-20, mục 2.3). Mỗi bộ có 7 ảnh (trước là 6): 42 ảnh cho 3 cỡ máy và 2 ngôn ngữ. Thêm ảnh số 2 "Mỗi con một hồ sơ" cho phụ huynh, dùng một hồ sơ bịa (Hoàng Minh Khôi, lớp 4A) chỉ có trong công cụ chụp ảnh, không có trong dữ liệu mẫu của app. Ảnh chọn giao diện có đủ 4 giao diện kể cả Pixel Pop; trên iPhone cuộn để đọc được tên cả bốn. Chữ trên trang store (`listing.md`, ghi chú cho người duyệt Apple, `APP_STORE.md`, `review-fields.md`) nói 4 giao diện và 7 ảnh. Khuôn mặt thật của chủ dự án vẫn chỉ ở ảnh số 1 (BR-21). Công cụ tạo ảnh gộp xem nhanh không còn tạo ảnh quá 2000 px. Trạng thái: đã làm, đã xem một phần ảnh bằng mắt ở kích thước thu nhỏ; **chưa tải lên App Store Connect, chưa kiểm trên iPhone thật**. |
 | 1.15 | 09/12/2026 | Thêm theme thứ tư "Pixel Pop", mã `pixel` (BR-20: mục 20.5 mới; BR-12: thêm gạch đầu dòng bản xuất theo theme `pixel`). Phong cách Neo-brutalism + chữ pixel theo ảnh mẫu bản 2 của chủ dự án: góc vuông, viền dày 2,5pt màu chữ chính cho phần cần nổi (tiết đang học, ngày đang chọn, thẻ đầu Trang chủ, nút chính, tab đang chọn), viền mảnh 1,4pt cho phần còn lại, bóng đổ đặc lệch 4pt không mờ chỉ ở phần viền dày, nền kem có lưới chấm 24pt, ô môn là khối màu đặc (không đổi màu môn đã lưu), nhãn ngắn viết hoa bằng phông pixel Tiny5 (OFL, đủ dấu tiếng Việt). Ảnh và PDF xuất theo cùng phong cách, vẫn luôn dùng bảng màu Sáng và không bao giờ kèm ảnh đại diện. Thêm ở cuối danh sách theme; theme mặc định không đổi; ba theme cũ giữ nguyên từng điểm ảnh (đã so 73 ảnh và PDF). Trạng thái: đã làm, có test trên Windows, đã xem ảnh và PDF bằng mắt trên máy tính; **chưa kiểm trên iPhone thật, chưa in ra giấy**. **Chưa làm:** bộ linh vật pixel riêng (tạm dùng bộ Brave Explorer), bộ icon pixel (giữ icon hiện có). |
 | 1.14 | 09/12/2026 | BR-12: ảnh xuất một ngày dùng khổ dọc (bề ngang 380) thay vì chung bề ngang 640 với bản tuần, vì bản ngày chỉ có một cột nên thừa nhiều chỗ trống. PDF một ngày vốn đã là A4 dọc. Trạng thái: đã làm, đã xem ảnh bằng mắt trên máy tính; **chưa kiểm trên iPhone thật**. |
@@ -2491,4 +2497,4 @@ tên giáo viên viết tắt không dùng để nhận diện ai.
 
 ------------------------------------------------------------------------
 
-**Kết thúc BRD -- Version 1.16, Giai đoạn 1**
+**Kết thúc BRD -- Version 1.17, Giai đoạn 1**
